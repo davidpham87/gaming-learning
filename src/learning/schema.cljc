@@ -30,6 +30,47 @@
    [:source/url {:optional true} non-empty-string]
    [:usage/rights :map]])
 
+(def vec3
+  [:vector {:min 3 :max 3} [:fn number?]])
+
+(def unit-interval
+  [:and [:fn number?] [:fn #(<= 0.0 % 1.0)]])
+
+(def animation-keyframe
+  [:map
+   [:at-ms [:int {:min 0}]]
+   [:position vec3]
+   [:rotation vec3]
+   [:scale vec3]])
+
+(def animation-scene
+  [:schema
+   {:registry
+    {::animation-object
+     [:map
+      [:id non-empty-string]
+      [:shape [:enum :group :box :sphere :cylinder :cone :torus :octahedron
+               :plane :circle :star]]
+      [:geometry {:optional true} :map]
+      [:color {:optional true} non-empty-string]
+      [:position vec3]
+      [:rotation vec3]
+      [:scale vec3]
+      [:opacity {:optional true} unit-interval]
+      [:metalness {:optional true} unit-interval]
+      [:roughness {:optional true} unit-interval]
+      [:keyframes {:optional true} [:vector {:min 2} animation-keyframe]]
+      [:children {:optional true} [:vector [:ref ::animation-object]]]]
+     ::animation-scene
+     [:map
+      [:version [:= 1]]
+      [:duration-ms [:int {:min 1}]]
+      [:background non-empty-string]
+      [:camera-position vec3]
+      [:camera-look-at vec3]
+      [:objects [:vector [:ref ::animation-object]]]]}}
+   ::animation-scene])
+
 (def asset
   [:map
    [:schema/version schema-version]
@@ -42,6 +83,7 @@
    [:media/uri {:optional true} non-empty-string]
    [:locale {:optional true} locale]
    [:duration-ms {:optional true} [:int {:min 0}]]
+   [:animation/scene {:optional true} animation-scene]
    [:license license]
    [:upload/status {:optional true}
     [:enum :draft :quarantined :validating :approved :rejected]]])

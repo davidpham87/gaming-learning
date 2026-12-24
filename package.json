@@ -15,9 +15,10 @@
     "cli:clj": "clojure -M:cli"
   },
   "dependencies": {
+    "create-react-class": "^15.7.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "create-react-class": "^15.7.0"
+    "three": "0.180.0"
   },
   "devDependencies": {
     "shadow-cljs": "^3.5.14"

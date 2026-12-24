@@ -60,6 +60,10 @@
     (when (= 1 (count matches))
       (first matches))))
 
+(defn prompt-word [exercise]
+  (let [prompt (:prompt exercise)]
+    (or (:word prompt) (:example prompt))))
+
 (defn prompt-speech-text [exercise]
   (let [prompt (:prompt exercise)
         locale (:locale exercise)]

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240" role="img" aria-labelledby="title">
+<title id="title">diamant</title>
+<rect width="320" height="240" rx="24" fill="#e9f7ff"/>
+<path d="M160 25 L225 92 L160 160 L95 92 Z" fill="#48cae4"/>
+<text x="160" y="205" text-anchor="middle" font-family="system-ui,sans-serif" font-size="30" font-weight="700" fill="#17202a">diamant</text>
+</svg>

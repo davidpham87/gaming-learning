@@ -1,5 +1,6 @@
 (ns learning.content
-  (:require [learning.schema :as schema]))
+  (:require [learning.animation :as animation]
+            [learning.schema :as schema]))
 
 (def pack-view-keys
   [:schema/version
@@ -175,6 +176,17 @@
                  [:exercises exercise-index :hints hint-index :sync :tracks track-index]
                  "Hint track starts after it ends"
                  {:start-ms (:start-ms track) :end-ms (:end-ms track)}))
+        animation-errors
+        (mapcat (fn [[index asset]]
+                  (if (= :animation (:asset/kind asset))
+                    (if-let [scene (:animation/scene asset)]
+                      (animation/scene-errors scene [:assets index :animation/scene])
+                      [(issue :animation/missing-scene
+                              [:assets index :animation/scene]
+                              "Animation assets need an embedded scene"
+                              {})])
+                    []))
+                (map-indexed vector assets))
         position-errors
         (mapcat (fn [[lesson-index lesson]]
                   (duplicate-errors (map :position (:exercise-refs lesson))
@@ -198,6 +210,7 @@
       choice-errors
       asset-reference-errors
       timing-errors
+      animation-errors
       position-errors))))
 
 (defn validate-pack [pack exercise-types]

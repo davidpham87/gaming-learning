@@ -1,7 +1,7 @@
 ---
 layout: doc
 title: French lessons
-description: Playable draft French letter-sound lessons with bundled audio, optional vocal answers, and mobile-first fallbacks.
+description: Playable draft French letter-sound lessons with bundled audio, Three.js word animations, optional vocal answers, and mobile-first fallbacks.
 permalink: /docs/french-lessons/
 ---
 
@@ -19,7 +19,7 @@ Every target sound is taught before it appears in a short word or sound sequence
 
 The foundation uses a common 36-phoneme classroom inventory; it is not a universal count for every French accent:
 
-- **20 consonants:** `/p/` (papa), `/b/` (bébé), `/t/` (tulipe), `/d/` (dune), `/k/` (cas), `/ɡ/` (gare), `/f/` (famille), `/v/` (vallée), `/s/` (salut), `/z/` (zèbre), `/ʃ/` (chat), `/ʒ/` (jour), `/m/` (maman), `/n/` (non), `/ɲ/` (gnome), `/l/` (lune), `/ʁ/` (rouge), `/j/` (yeux), `/w/` (week-end), and `/ɥ/` (huit).
+- **20 consonants:** `/p/` (papa), `/b/` (bébé), `/t/` (tulipe), `/d/` (diamant), `/k/` (cas), `/ɡ/` (gare), `/f/` (famille), `/v/` (vallée), `/s/` (salut), `/z/` (zèbre), `/ʃ/` (chat), `/ʒ/` (jour), `/m/` (maman), `/n/` (non), `/ɲ/` (gnome), `/l/` (lune), `/ʁ/` (rouge), `/j/` (yeux), `/w/` (week-end), and `/ɥ/` (huit).
 - **12 oral vowels:** `/i/` (ici), `/y/` (lune), `/u/` (jou), `/e/` (été), `/ø/` (peu), `/o/` (beau), `/ə/` (le), `/ɛ/` (père), `/œ/` (peur), `/ɔ/` (porte), `/a/` (papa), and `/ɑ/` (pâte).
 - **4 nasal vowels:** `/ɛ̃/` (pain), `/ɑ̃/` (ange), `/ɔ̃/` (nom), and `/œ̃/` (brun).
 
@@ -45,19 +45,39 @@ scripts/download_mediapipe_tts.sh
 export MEDIAPIPE_PYTHON=/tmp/gaming-learning-mediapipe-venv/bin/python
 export MEDIAPIPE_KOKORO_MODEL=/tmp/gaming-learning-mediapipe/kokoro_int8_fp16.litertlm
 clojure -M:scripts -m generate-french-audio
+clojure -M:scripts -m generate-word-animations
 ```
 
 The downloader pins MediaPipe 1.5.0 and the [Kokoro-82M model](https://huggingface.co/litert-community/Kokoro-82M) at revision `8129e71b215716f408fc459ffc4b39cb98c9b8e0`, then verifies the model's SHA-256. The 294,783,298-byte model is cached under `/tmp` by default and is intentionally not committed to Git. Synthesis runs locally with the French `ff_siwis` neural voice at normal rate `1`; no cloud inference is used. The same model and voice were also verified through the [MediaPipe Web SDK](https://developers.google.com/edge/mediapipe/solutions/audio/text_to_speech#web) with self-hosted WASM, while batch generation uses the local Python runtime for speed.
 
-The generator replaces the previous robotic eSpeak audio with 24 kHz mono PCM encoded as 64-kbit/s MP3. Engine-specific `audio-fr-kokoro-<digest>` IDs prevent stale browser caches. The current run produces 73 unique files totaling 983,232 bytes; a second run produced identical pack and audio hashes. Provenance and the review requirement are recorded in `docs/assets/audio/fr/LICENSE.md` and in each pack asset. `lame` must be on `PATH`.
+The generator replaces the previous robotic eSpeak audio with 24 kHz mono PCM encoded as 64-kbit/s MP3. Engine-specific `audio-fr-kokoro-<digest>` IDs prevent stale browser caches. The current run produces 73 unique files totaling 986,112 bytes. Changing `dune` to `diamant` replaced only the two D audio files; every other MP3 hash remained identical. Provenance and the review requirement are recorded in `docs/assets/audio/fr/LICENSE.md` and in each pack asset. `lame` must be on `PATH`.
+
+## Three.js word animations
+
+Every exercise has a word hint, covering 42 exercises and 37 unique example words; repeated words such as `papa`, `lune`, `jour`, `pain`, and `beau` reuse the same asset. The D exercise now uses **diamant**, with newly generated prompt and reference audio. Scenes are original low-poly geometric art: for example, a spinning faceted diamond, a tulip, a station train, blinking eyes, and a rising sun. No downloaded models, textures, or font files are used.
+
+The renderer is topic-independent. `docs/packs/french-foundations.edn` embeds generic nested objects, geometry, colors, camera settings, transforms, and keyframes in each `:animation/scene`; French words exist only in content and captions. `src/app/animation.cljs` interprets those descriptors with pinned Three.js 0.180.0. Its MIT license is included at `docs/assets/three-LICENSE.txt`, and each scene/fallback records its license, review status, byte length, and SHA-256.
+
+- Standard and immersive **Lettres** modes display the scene and word caption with the lower/uppercase grapheme. **Son** mode hides both the grapheme and word hint so the visual cannot reveal the answer.
+- Authored HTMLAudio is the synchronization master. The renderer reads `currentTime` and normalizes it by the active clip duration, so prompt and reference playback seek the same keyframe timeline rather than running an unrelated timer. Without an authored-audio clock, including browser-TTS fallback, the scene remains on its static first frame.
+- `prefers-reduced-motion: reduce` displays a generated SVG fallback and does not start WebGL. WebGL initialization failure or context loss also falls back to the SVG. The word caption remains visible.
+- Changing exercises or leaving the lesson cancels animation frames and disconnects observers/listeners; geometries, materials, the renderer, and canvas are disposed. Layouts stack on narrow screens and place the letter and scene side-by-side when space permits.
+
+Regenerate only the hints, embedded scenes, and SVG fallbacks with:
+
+```bash
+clojure -M:scripts -m generate-word-animations
+```
+
+The audio generator preserves non-audio assets and refreshes word-hint audio IDs, so audio regeneration alone also leaves a valid pack. These procedural visuals and their simplified SVG fallbacks remain draft until French and accessibility review; validation does not prove that every metaphor is clear to every learner.
 
 ## Immersive first lesson
 
 **Les 36 sons du français** offers **Commencer en plein écran**. This initial gesture is required by browser fullscreen and audio policies. Its immersive layout is intentionally minimal:
 
-- **Lettres** shows only the lower/uppercase grapheme and the phoneme answers. Activating the grapheme replays the word.
-- **Son** hides the grapheme, plays the positioned audio cue, and asks for the matching lower/uppercase grapheme. A replay icon remains available.
-- Only essential mode, microphone, replay, next, restart, and exit icons supplement the learning content. Verbose instructions, metadata, draft notices, and visual feedback paragraphs are hidden; screen-reader status text remains available.
+- **Lettres** shows the lower/uppercase grapheme, its captioned Three.js word scene, and the phoneme answers. Activating the grapheme replays the word and drives the animation from the audio clock.
+- **Son** hides the grapheme and word hint, plays the positioned audio cue, and asks for the matching lower/uppercase grapheme. A replay icon remains available.
+- Only essential mode, microphone, replay, next, restart, and exit icons supplement the learning content and word visual. Verbose instructions, metadata, draft notices, and visual feedback paragraphs are hidden; screen-reader status text remains available.
 - Leaving immersive mode restores the full standard manual view and the letter mode. Sound mode needs authored prompt audio or a suitable local voice; this draft includes authored audio, so it remains available when device TTS has no voice.
 
 Once started, the first lesson:
@@ -105,12 +125,16 @@ Before publication:
 
 - `docs/packs/french-foundations.edn` — versioned draft curriculum, voice aliases, answer metadata, and authored-audio provenance.
 - `docs/assets/audio/fr/` — 73 generated MP3 files and their license/review guide.
+- `docs/assets/animations/fr/` — 37 generated SVG fallbacks and their license/review guide.
+- `scripts/generate_word_animations.clj` and `scripts/pack_edit.clj` — reproducible original scene/SVG generation and form-preserving pack updates.
 - `scripts/download_mediapipe_tts.sh` and `scripts/requirements-mediapipe.txt` — pinned local SDK/model download and SHA-256 verification.
 - `scripts/mediapipe_tts.py` — local Kokoro synthesis with SDK/model/voice/PCM validation.
 - `scripts/generate_french_audio.clj` — reproducible batch orchestration, MP3 encoding, and pack asset metadata.
 - `src/learning/reading.cljc` — localized labels, deterministic choice checks, exact voice-alias matching, speech text, and reading metadata validation.
+- `src/learning/animation.cljc` — portable playback normalization, keyframe sampling, and scene validation.
 - `src/learning/session.cljc` — versioned exercise selection, answers with optional input method, scoring, progression, and restart behavior.
-- `src/app/audio.cljs` — authored HTMLAudio playback, rejection/error handling, and stale-callback isolation.
+- `src/app/audio.cljs` — authored HTMLAudio playback, rejection/error handling, stale-callback isolation, and playback-position reporting.
+- `src/app/animation.cljs` — generic Three.js scene construction, audio-clock rendering, reduced-motion fallback, and resource cleanup.
 - `src/app/tts.cljs` — local-voice selection, voice loading, fallback playback, and unsupported states.
 - `src/app/voice_input.cljs` — provisional browser SpeechRecognition configuration and transcript alternatives.
 - `src/app/core.cljs` — pack loading, authored-first playback, vocal answers, and the mobile-first Reagent lesson player.

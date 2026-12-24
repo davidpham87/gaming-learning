@@ -51,6 +51,47 @@ These are the initial contracts to implement and property-test. They intentional
    [:source/url {:optional true} non-empty-string]
    [:usage/rights :map]])
 
+(def vec3
+  [:vector {:min 3 :max 3} [:fn number?]])
+
+(def unit-interval
+  [:and [:fn number?] [:fn #(<= 0.0 % 1.0)]])
+
+(def animation-keyframe
+  [:map
+   [:at-ms [:int {:min 0}]]
+   [:position vec3]
+   [:rotation vec3]
+   [:scale vec3]])
+
+(def animation-scene
+  [:schema
+   {:registry
+    {::animation-object
+     [:map
+      [:id non-empty-string]
+      [:shape [:enum :group :box :sphere :cylinder :cone :torus :octahedron
+               :plane :circle :star]]
+      [:geometry {:optional true} :map]
+      [:color {:optional true} non-empty-string]
+      [:position vec3]
+      [:rotation vec3]
+      [:scale vec3]
+      [:opacity {:optional true} unit-interval]
+      [:metalness {:optional true} unit-interval]
+      [:roughness {:optional true} unit-interval]
+      [:keyframes {:optional true} [:vector {:min 2} animation-keyframe]]
+      [:children {:optional true} [:vector [:ref ::animation-object]]]]
+     ::animation-scene
+     [:map
+      [:version [:= 1]]
+      [:duration-ms [:int {:min 1}]]
+      [:background non-empty-string]
+      [:camera-position vec3]
+      [:camera-look-at vec3]
+      [:objects [:vector [:ref ::animation-object]]]]}}
+   ::animation-scene])
+
 (def asset
   [:map
    [:schema/version schema-version]
@@ -63,6 +104,7 @@ These are the initial contracts to implement and property-test. They intentional
    [:media/uri {:optional true} non-empty-string]
    [:locale {:optional true} locale]
    [:duration-ms {:optional true} [:int {:min 0}]]
+   [:animation/scene {:optional true} animation-scene]
    [:license license]
    [:upload/status {:optional true}
     [:enum :draft :quarantined :validating :approved :rejected]]])
@@ -195,9 +237,11 @@ For provisional letter-to-sound voice input, every `:response :choices` entry ma
 
 `content-pack-view` and `exercise-view` are closed. The exercise view deliberately contains neither `:answer-key` nor `:grading`. `learning.content/learner-view` constructs the pack view through top-level and exercise allowlists, dropping unknown authoring metadata as well as answer keys. Offline practice packages may use `exercise-authoring`, but their results are marked provisional.
 
-`learning.content/validate-pack` adds semantic checks for duplicate identities, versioned lesson references, registered exercise types, supported locales, difficulty references, answer choices, asset references, unique lesson positions, and hint-track timing. These checks are shared by the JVM and Node CLIs and are covered by portable property-based tests.
+`learning.content/validate-pack` adds semantic checks for duplicate identities, versioned lesson references, registered exercise types, supported locales, difficulty references, answer choices, asset references, unique lesson positions, hint-track timing, and embedded animation-scene geometry/keyframes. These checks are shared by the JVM and Node CLIs and are covered by portable property-based tests.
 
 Open asset metadata can record the engine, voice, rate, sample rate, model repository/revision/SHA-256, encoder, source-text SHA-256, and review status in addition to the required license and optional file checksum/byte/duration fields. The French generator uses local MediaPipe TextToSpeech with Kokoro-82M and stable `audio-fr-kokoro-<digest>` IDs derived from NFC-normalized source text, not mutable titles. Engine-specific IDs prevent stale caches. Its pack tests compare those digests with the actual prompt/reference text and verify every MP3's file checksum, length, and model provenance.
+
+An `:asset/kind :animation` may embed an `:animation/scene` instead of referencing an external model. The versioned descriptor contains a duration, background, camera, and recursive geometric objects with local position/rotation/scale and optional keyframes. Semantic validation requires unique object IDs, positive geometry dimensions, RGB hex colors, and strictly increasing keyframes bounded by zero and the scene duration. This keeps rendering independent of the learning topic while allowing each asset to carry its own checksum, license, caption reference, and static fallback. The current player samples keyframes from normalized authored-audio `currentTime`; reduced motion, missing audio clocks, and WebGL failure retain static presentation. The generator converts mathematically integral doubles to EDN integers so JVM and ClojureScript validation/learner-view outputs remain identical; fractional transforms are preserved.
 
 ## 3. Exercise examples
 

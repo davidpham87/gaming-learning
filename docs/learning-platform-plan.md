@@ -151,7 +151,7 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 
 ### French foundations vertical slice — playable draft
 
-**Implementation status:** the versioned pack, deterministic choice grading, session progression, mobile player, 73-file local MediaPipe/Kokoro audio generator/player, local browser TTS fallback, and provisional browser voice-answer adapter are implemented. French audio review, runtime on-device TTS playback, production on-device recognition, generic upload caching, and authorized/ranked delivery remain open. Offline neural generation is not represented as a completed runtime TTS or Phase 4 recognition integration.
+**Implementation status:** the versioned pack, deterministic choice grading, session progression, mobile player, 73-file local MediaPipe/Kokoro audio generator/player, 37 original Three.js word scenes with 42 captioned hints and static fallbacks, local browser TTS fallback, and provisional browser voice-answer adapter are implemented. French audio review, runtime on-device TTS playback, production on-device recognition, generic upload caching, and authorized/ranked delivery remain open. Offline neural generation is not represented as a completed runtime TTS or Phase 4 recognition integration.
 
 #### Learning sequence
 
@@ -298,7 +298,7 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 | Upper/lower case and different fonts | Design §4–§5; schema §2–§3 | Phase 3; visual input tests, glyph coverage, and license checks |
 | Difficulty levels | Design §5.1; schema §2 | Phase 3; independent dimension and progression tests |
 | Optional timers | Design §4; schema §2 and §5 | Phase 3; start/pause/extend/disable and accessibility tests |
-| Three.js hints linked to sound | Design §4; schema §2–§3 | Phase 3; audio-clock pause/seek/sync, captions, and reduced-motion tests |
+| Three.js hints linked to sound | Design §4; schema §2–§3 | Playable French draft: 37 original scenes referenced by 42 exercises, authored-audio clock normalization, captions, checksums, SVG/reduced-motion/WebGL fallbacks, and cleanup tests; device battery and French metaphor review remain |
 | Topic-independent design | Design §3; schema §1–§2 | Phases 1 and 3; fake third-subject adapter without core changes |
 | CLJC and REPL inside app | Design §2 and §11 | Phase 1; dual-platform tests, nREPL/browser REPL, production evaluator exclusion |
 | Upload lessons, questions, choices, answers, audio | Design §7; schema §4 | Phase 2; validation, consent, licensing, preview, moderation, and authorization tests |

@@ -1,5 +1,6 @@
 (ns app.core
-  (:require [app.audio :as audio]
+  (:require [app.animation :as animation]
+            [app.audio :as audio]
             [app.config :as config]
             [app.tts :as tts]
             [app.voice-input :as voice-input]
@@ -215,6 +216,7 @@
        (let [result (audio/play!
                      src
                      {:on-end handle-end
+                      :duration-ms (:duration-ms asset)
                       :on-error (fn [_]
                                   (speak-browser! text
                                                   {:on-end on-end :on-error on-error}))})]
@@ -378,6 +380,24 @@
 
 (defn- sound-mode? [state]
   (= :sound->grapheme (:response-mode state)))
+
+(defn- word-animation-view [exercise state]
+  (when-not (sound-mode? state)
+    (when-let [[hint asset]
+               (some (fn [candidate]
+                       (let [asset (asset-by-id state (:animation-asset/id candidate))]
+                         (when (= :word-hint (:asset/role asset))
+                           [candidate asset])))
+                     (:hints exercise))]
+      (let [fallback (asset-by-id state (:static-fallback-asset/id hint))
+            word (reading/prompt-word exercise)]
+        (when word
+          [animation/view
+           {:key (:asset/id asset)
+            :asset asset
+            :fallback-uri (:media/uri fallback)
+            :word word
+            :clock audio/playback-position}])))))
 
 (defn sound-mode-supported? [exercise]
   (seq (get-in exercise [:presentation :sound-choices])))
@@ -549,14 +569,13 @@
 (defn- prompt-view [exercise state]
   (let [prompt (:prompt exercise)
         locale (current-locale state)
-        word (:word prompt)
         grapheme (:grapheme prompt)
         upper (:grapheme-upper prompt)]
     [:div.exercise-prompt
-     (if word
-       [:p.word-display {:lang locale} word]
-       [:p.grapheme-display {:lang locale}
-        (if upper (str grapheme " · " upper) grapheme)])
+     [:div.prompt-visual
+      [:p.grapheme-display {:lang locale}
+       (if upper (str grapheme " · " upper) grapheme)]
+      [word-animation-view exercise state]]
      [:p.app-lead
       (reading/localized-text (:instruction/i18n prompt) locale)]
      (if (auto-mode? state)
@@ -713,7 +732,9 @@
       :data-exercise-total total
       :data-response-mode (name (:response-mode state))}
      [minimal-toolbar exercise state]
-     [minimal-prompt-view exercise state]
+     [:div.minimal-prompt-visual
+      [minimal-prompt-view exercise state]
+      [word-animation-view exercise state]]
      [:div.answer-list.minimal-answers {:role "group" :aria-label "Réponses"}
       (for [choice (response-choices exercise state)]
         ^{:key (:choice/id choice)}
@@ -864,8 +885,8 @@
    [:p.app-eyebrow "French reading · mobile first"]
    [:h1 "Read, calculate, and play."]
    [:p.app-lead
-    "Practice French letter sounds and short words with local browser audio "
-    "and text-based fallbacks."]
+    "Practice French letter sounds and short words with bundled audio, "
+    "animated Three.js word hints, and text-based fallbacks."]
    [:div.app-actions
     [action-link "#lesson-player" "Start French lessons"]]])
 
@@ -880,7 +901,7 @@
     [:li "Property-based tests on JVM Clojure and Node ClojureScript"]
     [:li "Matching JVM and Node command-line workflows"]
     [:li "Reusable components with switchable skins and color themes"]
-    [:li "French letter-sound lessons with local browser TTS"]]])
+    [:li "French letter-sound lessons with bundled audio and Three.js word animations"]]])
 
 (defn app
   ([] (app @(rf/subscribe [::theme/current]) @practice-state))
@@ -903,7 +924,7 @@
      [hero]
      [foundation-status]]
     [:footer.app-footer
-     [:span "Built with Clojure, ClojureScript, and Three.js planned next."]
+     [:span "Built with Clojure, ClojureScript, and Three.js."]
      [:a {:href "https://github.com/davidpham87/gaming-learning"} "GitHub"]]]))
 
 (defn init-theme! []

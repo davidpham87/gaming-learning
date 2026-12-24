@@ -60,6 +60,33 @@
                       {:asset/id "reference-audio"
                        :media/uri "assets/audio/fr/reference.mp3"}])))
 
+(def animated-pack
+  (-> authored-pack
+      (assoc-in [:exercises 0 :prompt :example] "moi")
+      (assoc-in [:exercises 0 :hints]
+                [{:hint/id "hint-ex-oi-word"
+                  :animation-asset/id "animation-moi"
+                  :audio-asset/id "reference-audio"
+                  :locale "fr-FR"
+                  :caption/i18n {"fr-FR" {:text "moi"}}
+                  :static-fallback-asset/id "fallback-moi"
+                  :sync {:master-clock :audio}}])
+      (update :assets conj
+              {:asset/id "animation-moi"
+               :asset/kind :animation
+               :asset/role :word-hint
+               :duration-ms 1000
+               :animation/scene {:version 1
+                                 :duration-ms 1000
+                                 :background "#ffffff"
+                                 :camera-position [0 0 5]
+                                 :camera-look-at [0 0 0]
+                                 :objects []}}
+              {:asset/id "fallback-moi"
+               :asset/kind :image
+               :asset/role :word-hint-fallback
+               :media/uri "assets/animations/fr/moi.svg"})))
+
 (defn ready-state []
   (merge (core/initial-state)
          {:status :ready
@@ -218,6 +245,23 @@
     (is (not (str/includes? html "minimal-grapheme")))
     (is (not (str/includes? html "Quel son ?")))
     (is (not (str/includes? html "draft-notice")))))
+
+(deftest letter-modes-render-the-word-animation-and-static-fallback
+  (doseq [state [(assoc (ready-state) :pack animated-pack)
+                 (assoc (minimal-state) :pack animated-pack)]]
+    (let [html (render-state state)]
+      (is (str/includes? html "data-animation-id=\"animation-moi\""))
+      (is (str/includes? html "word-animation-canvas"))
+      (is (str/includes? html "assets/animations/fr/moi.svg"))
+      (is (str/includes? html "<figcaption>moi</figcaption>"))
+      (is (str/includes? html "oi · OI")))))
+
+(deftest sound-mode-hides-the-word-animation-with-the-grapheme
+  (doseq [state [(assoc (ready-state) :pack animated-pack :response-mode :sound->grapheme)
+                 (assoc (minimal-state) :pack animated-pack :response-mode :sound->grapheme)]]
+    (let [html (render-state state)]
+      (is (not (str/includes? html "data-animation-id")))
+      (is (not (str/includes? html "<figcaption>moi</figcaption>"))))))
 
 (deftest sound-mode-uses-alternate-choices-and-answer-ids
   (let [exercise (first (:exercises sample-pack))
