@@ -68,6 +68,19 @@
                  :entry/delta -1
                  :reverses/entry-id nil)))))
 
+(deftest learner-rules-schema-supports-independent-options-and-bounds
+  (let [rules {:scoring? false
+               :timer? true
+               :correct-points 0
+               :mistake-points 0
+               :completion-bonus 0
+               :time-bonus-per-second 0
+               :time-limit-ms 1000}]
+    (is (schema/valid-learner-rules? rules))
+    (is (schema/valid-learner-rules? (assoc rules :scoring? true :timer? false)))
+    (is (not (schema/valid-learner-rules? (assoc rules :correct-points -1))))
+    (is (not (schema/valid-learner-rules? (assoc rules :time-limit-ms 999))))))
+
 (deftest lesson-playback-validates-automatic-timing
   (let [lesson {:schema/version 1
                 :lesson/id "lesson-1"

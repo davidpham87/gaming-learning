@@ -1,7 +1,7 @@
 ---
 layout: doc
 title: French lessons
-description: Playable draft French letter-sound and alphabet lessons with prosody-aware bundled audio, Three.js word animations, a timed scoring lesson, optional vocal answers, and mobile-first fallbacks.
+description: Selectable French lessons with configurable timers and scoring, local DataScript/SQLite diagnostics, prosody-aware audio, Three.js hints, optional vocal answers, and mobile-first fallbacks.
 permalink: /docs/french-lessons/
 ---
 
@@ -14,7 +14,7 @@ The webapp includes a playable `fr-FR` draft with **four lessons and 68 exercise
 3. **Mots avec « ou », « ain » et « eau »** — three intermediate exercises with `jour`, `pain`, and `beau`.
 4. **Les 26 lettres — écoute et choisis** — 26 spoken French letter names, four visible choices per exercise, a 60-second countdown, retries, and score bonuses.
 
-Every target sound is taught before it appears in an intermediate word. The first three lessons are untimed. A correct answer advances immediately in every lesson; the alphabet lesson also requires a correct answer before advancement and offers **Réessayer** after a mistake.
+Every target sound is taught before it appears in an intermediate word. By default, the first three lessons are untimed and unscored; the alphabet has the timed scoring rules below. All four lessons are directly selectable, and each has independent timer and scoring controls. A correct answer advances immediately in every lesson; the alphabet lesson also requires a correct answer before advancement and offers **Réessayer** after a mistake.
 
 ## Sound inventory
 
@@ -82,6 +82,27 @@ The alphabet lesson opens on a start screen. The deadline is created only when t
 
 The completion view separates attempt points, completion bonus, and time bonus. This is local practice scoring only: it awards no credits and creates no ranking entry.
 
+## Lesson selection, rules, and local diagnostics
+
+The lesson picker exposes all four lessons directly instead of requiring linear progression. **Minuteur et score** edits the selected lesson independently of the others:
+
+| Lesson | Default timer | Default scoring |
+| --- | --- | --- |
+| 36 foundation sounds | Off | Off |
+| Short `oi` words | Off | Off |
+| `ou`, `ain`, and `eau` words | Off | Off |
+| 26 letter names | 60 seconds | +10 correct, −3 mistake, +50 completion, +1/second |
+
+Scoring and the timer have separate switches, so a lesson can be scored without a deadline or timed without points. Correct points and mistake points may be zero; bonuses and the time multiplier are non-negative. **Appliquer et recommencer** validates the integer bounds, saves the rules for that lesson, and starts a fresh session. Applying rules or changing lessons during an active run marks that run **Interrompue** rather than silently discarding it.
+
+Every answer records its run, lesson, exercise ID/version, choice ID, correctness, input method, response mode, points delta, timestamp, and whether it is a retry. Runs record attempt points, correct/total answers, completion and time bonuses, remaining time, and one of **En cours**, **Terminée**, **Temps écoulé**, or **Interrompue**. Correct-answer advancement does not erase the attempt. Restart and lesson changes close an active run as interrupted; startup also reconciles any previously active run left by a reload as interrupted, preserving its attempts and penalties.
+
+`src/learning/diagnostics.cljc` uses **DataScript 1.8.1 and Datalog** for overall totals, per-lesson accuracy/best scores, score evolution, recent runs, and answer history. DataScript is an in-memory query database, not a SQL database and not durable by itself. `src/app/storage.cljs` synchronizes the same entities to the official **SQLite WASM 3.55.0-build1** `JsStorageDb` local key/value filesystem. The `gl_runs`, `gl_attempts`, and `gl_settings` tables use transactional writes and stable unique IDs, making retries and restores idempotent. Startup loads SQLite rows into DataScript; subsequent mutations update DataScript immediately and SQLite transactionally.
+
+The Pages build copies the pinned native ES modules, WASM binary, and license into `docs/assets/js/sqlite/` with `scripts/copy_sqlite_wasm.clj`. A small native bootstrap loads SQLite without asking Closure to transpile `import.meta`; DataScript’s required externs are configured on each affected shadow-cljs build. This works on static GitHub Pages without COOP/COEP headers. Browser-local storage is origin-scoped: clearing site data removes the history, and there is no account, server synchronization, credit award, or ranking entry.
+
+If SQLite WASM or its local storage cannot initialize or write, the app keeps DataScript usable in memory and displays an explicit warning that **new results will not survive reload**. It does not claim durable persistence in that mode.
+
 ## Three.js word animations
 
 The 42 foundation/intermediate word exercises reference **37 original scenes and 37 SVG fallbacks**. Repeated words reuse assets. Alphabet exercises intentionally have no animation hint because a pictured word could reveal the letter answer. The C exercise has a moving cargo-truck scene for **camion**, and the D exercise has a faceted **diamant** scene.
@@ -112,17 +133,19 @@ Authored MP3 audio is always preferred. Browser `SpeechSynthesis` is only a fall
 
 Letter-to-sound exercises show **Micro** only when the browser exposes SpeechRecognition and every visible choice has voice aliases. Alphabet letter-name choices do not enable microphone input. Denial, an unsupported browser, or an uncertain transcript leaves visible choices usable.
 
-The provisional adapter uses the browser's recognition provider, which may process audio on-device or remotely. The app stores no microphone audio and keeps no transcript after the answer transition. Only final results are considered; case, surrounding whitespace, punctuation, and repeated whitespace are normalized without removing accents. Conflicting alternatives do not answer. Accepted answers retain the authoritative choice ID and `:input/method :voice`, then follow the same immediate-correct or incorrect-feedback path as visible choices.
+The provisional adapter uses the browser's recognition provider, which may process audio on-device or remotely. The app stores no microphone audio or raw transcript; local diagnostics retain only the authoritative choice ID and input method after the answer transition. Only final results are considered; case, surrounding whitespace, punctuation, and repeated whitespace are normalized without removing accents. Conflicting alternatives do not answer. Accepted answers retain the authoritative choice ID and `:input/method :voice`, then follow the same immediate-correct or incorrect-feedback path as visible choices.
 
 This is **not** an on-device MediaPipe/LiteRT transcription claim. Production recognition still requires explicit permission and privacy disclosure, structured alternatives/confidence/provenance, an evaluated on-device model, and locale/accent/device uncertainty testing.
 
 ## Verification and draft boundaries
 
-JVM and ClojureScript tests cover schema/PBT contracts, pack/media checksums, prosody IDs, alphabet composition, deterministic session scoring, retry history, deadline expiry, one-time bonuses, immediate advancement, audio fallback, and learner-view redaction. The current suites pass 77 JVM tests with 5,719 assertions and 111 ClojureScript tests with 450 assertions. All 68 prompt/reference pairs have identical durations at 1x. Loopback Chromium completed all 68 exercises with 74 layout audits at 320 pixels, no horizontal overflow or undersized targets, and no unexpected page, console, or HTTP errors. Correct-answer transitions completed in under 500 ms including browser actions. The same run verified countdown expiry with zero bonuses, retry penalties, completion scoring, sound-mode answer keys, reduced motion, context loss, and WebGL failure.
+JVM and ClojureScript tests cover schema/PBT contracts, pack/media checksums, prosody IDs, alphabet composition, deterministic session scoring, independent learner rules, retry history, deadline expiry, one-time bonuses, immediate advancement, DataScript queries/restores, SQLite row conversion/fallback, and learner-view redaction. The current suites pass 85 JVM tests with 5,777 assertions and 128 ClojureScript tests with 551 assertions. All 68 prompt/reference pairs have identical durations at 1x. Loopback Chromium completed all 68 exercises with 74 layout audits at 320 pixels, no horizontal overflow or undersized targets, and no unexpected page, console, or HTTP errors. Correct-answer transitions completed in under 500 ms including browser actions. The same run verified countdown expiry with zero bonuses, retry penalties, completion scoring, sound-mode answer keys, reduced motion, context loss, and WebGL failure.
 
 Real Chromium HTMLAudio/Web Audio playback produced non-zero analyser data for `papa`, `bébé`, `tulipe`, `diamant`, and `camion`, without inserting reference clips after correct answers. A separate incorrect-answer check measured the `papa` prompt and reference at rate 1 and exactly 0.9 seconds each (0 ms duration difference), then advanced to the next prompt. Chromium decoded all 129 MP3s (1,084,032 bytes) to non-silent PCM; independent LAME decoding also passed. These checks establish playable non-silent output, not perceptual quality or audibility on every phone.
 
-This static draft contains answer keys so the browser can grade local provisional practice. Anyone who downloads the EDN can read those answers; it is not an access-control boundary. The app stores no attempts and awards no credits or rankings.
+A separate loopback Chromium diagnostics flow selected all four lessons, applied custom rules, and completed a three-exercise lesson with one mistake for an exact 32-point result and 2/3 accuracy. Direct SQL inspection confirmed one completed run, three attempts with deltas −2/+7/+7, and the saved rules. Reload restored the same DataScript diagnostics and settings. Another run reloaded after a mistake/retry/correct sequence and restored 50% accuracy, the retry marker, and an interrupted outcome. Blocking SQLite produced the disclosed memory fallback and no durable claim. The advanced release build completed with zero warnings; these flows reported no page, console, or unexpected HTTP errors and no 320-pixel root overflow. Selected-lesson hover contrast measured 4.94:1.
+
+This static draft contains answer keys so the browser can grade local provisional practice. Anyone who downloads the EDN can read those answers; it is not an access-control boundary. Attempts, runs, and per-lesson rules are stored only in the browser-local SQLite WASM store described above, with the disclosed in-memory fallback. The app awards no credits and creates no rankings.
 
 Before publication, a French reviewer must approve every mapping, word, letter name, emphasis region, prompt, and reference answer on representative devices. Answer keys must move behind an authorized service, with learners receiving redacted views. Generic lesson-upload caching, retention controls, license workflows, production on-device recognition, and authorized/ranked delivery remain open.
 
@@ -134,6 +157,9 @@ Before publication, a French reviewer must approve every mapping, word, letter n
 - `scripts/generate_lesson_content.clj` and `scripts/audio_metadata.clj` — reproducible word prompts, alphabet content, and text/prosody IDs.
 - `scripts/generate_french_audio.clj` and `scripts/mediapipe_tts.py` — local synthesis, rate grouping, emphasis, PCM validation, MP3 encoding, and pack updates.
 - `scripts/generate_word_animations.clj` and `scripts/pack_edit.clj` — reproducible scenes/SVG assets and structured, idempotent EDN updates.
-- `src/learning/session.cljc` — versioned selection, attempts, retries, scoring, countdown ticks, expiry, progression, and restart.
-- `src/app/core.cljs` — authored-first playback, immediate advancement, timed start/score UI, vocal answers, and the mobile-first player.
+- `src/learning/session.cljc` — versioned selection, independent learner rules, attempts, retries, scoring, countdown ticks, expiry, progression, and restart.
+- `src/learning/diagnostics.cljc` — run/attempt transitions, DataScript schema, restores, and Datalog diagnostic queries.
+- `src/app/storage.cljs` — transactional SQLite WASM writes, local settings, startup reconciliation, and memory fallback.
+- `src/app/core.cljs` — lesson picker, configurable rules, authored-first playback, immediate advancement, diagnostics, vocal answers, and the mobile-first player.
+- `scripts/copy_sqlite_wasm.clj` and `scripts/sqlite_bootstrap.mjs` — pinned native SQLite asset copying and browser module initialization.
 - `src/app/audio.cljs` and `src/app/animation.cljs` — stale-callback isolation, audio-clock rendering, fallbacks, and resource cleanup.

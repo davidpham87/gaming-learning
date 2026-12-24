@@ -1,0 +1,346 @@
+(ns app.storage
+  (:require [learning.diagnostics :as diagnostics]))
+
+(def schema-sql
+  "CREATE TABLE IF NOT EXISTS gl_runs (
+     run_id TEXT PRIMARY KEY,
+     lesson_id TEXT NOT NULL,
+     pack_id TEXT,
+     pack_version INTEGER,
+     status TEXT NOT NULL,
+     outcome TEXT,
+     started_at_ms INTEGER NOT NULL,
+     updated_at_ms INTEGER NOT NULL,
+     ended_at_ms INTEGER,
+     score INTEGER NOT NULL DEFAULT 0,
+     attempt_points INTEGER NOT NULL DEFAULT 0,
+     correct_count INTEGER NOT NULL DEFAULT 0,
+     exercise_count INTEGER NOT NULL DEFAULT 0,
+     completion_bonus INTEGER NOT NULL DEFAULT 0,
+     time_bonus INTEGER NOT NULL DEFAULT 0,
+     remaining_ms INTEGER,
+     rules_json TEXT NOT NULL
+   );
+   CREATE TABLE IF NOT EXISTS gl_attempts (
+     attempt_id TEXT PRIMARY KEY,
+     run_id TEXT NOT NULL,
+     lesson_id TEXT NOT NULL,
+     attempt_number INTEGER NOT NULL,
+     exercise_id TEXT NOT NULL,
+     exercise_version INTEGER NOT NULL,
+     choice_id TEXT,
+     correct INTEGER NOT NULL,
+     input_method TEXT NOT NULL,
+     response_mode TEXT NOT NULL,
+     points_delta INTEGER NOT NULL DEFAULT 0,
+     retry INTEGER NOT NULL DEFAULT 0,
+     attempted_at_ms INTEGER NOT NULL,
+     UNIQUE(run_id, attempt_number)
+   );
+   CREATE TABLE IF NOT EXISTS gl_settings (
+     lesson_id TEXT PRIMARY KEY,
+     rules_json TEXT NOT NULL,
+     updated_at_ms INTEGER NOT NULL
+   );")
+
+(def run-upsert-sql
+  "INSERT INTO gl_runs (
+     run_id, lesson_id, pack_id, pack_version, status, outcome,
+     started_at_ms, updated_at_ms, ended_at_ms, score, attempt_points,
+     correct_count, exercise_count, completion_bonus, time_bonus,
+     remaining_ms, rules_json
+   ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+   ON CONFLICT(run_id) DO UPDATE SET
+     lesson_id=excluded.lesson_id,
+     pack_id=excluded.pack_id,
+     pack_version=excluded.pack_version,
+     status=excluded.status,
+     outcome=excluded.outcome,
+     started_at_ms=excluded.started_at_ms,
+     updated_at_ms=excluded.updated_at_ms,
+     ended_at_ms=excluded.ended_at_ms,
+     score=excluded.score,
+     attempt_points=excluded.attempt_points,
+     correct_count=excluded.correct_count,
+     exercise_count=excluded.exercise_count,
+     completion_bonus=excluded.completion_bonus,
+     time_bonus=excluded.time_bonus,
+     remaining_ms=excluded.remaining_ms,
+     rules_json=excluded.rules_json")
+
+(def attempt-insert-sql
+  "INSERT OR IGNORE INTO gl_attempts (
+     attempt_id, run_id, lesson_id, attempt_number, exercise_id,
+     exercise_version, choice_id, correct, input_method, response_mode,
+     points_delta, retry, attempted_at_ms
+   ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+
+(def settings-upsert-sql
+  "INSERT INTO gl_settings (lesson_id, rules_json, updated_at_ms)
+   VALUES (?,?,?)
+   ON CONFLICT(lesson_id) DO UPDATE SET
+     rules_json=excluded.rules_json,
+     updated_at_ms=excluded.updated_at_ms")
+
+(defonce runtime
+  (atom {:status :loading :db nil :pending [] :error nil}))
+
+(defn error-message [error]
+  (or (.-message error) (str error)))
+
+(defn encode-rules [rules]
+  (js/JSON.stringify (clj->js rules)))
+
+(defn decode-rules [json]
+  (js->clj (js/JSON.parse json) :keywordize-keys true))
+
+(defn- sqlite-module-url []
+  (.-href (js/URL. "assets/js/sqlite/bootstrap.mjs" (.-baseURI js/document))))
+
+(defn- import-sqlite! []
+  (if-not (exists? js/document)
+    (js/Promise.reject (js/Error. "SQLite requires a browser document"))
+    (js/Promise.
+     (fn [resolve reject]
+       (let [script (.createElement js/document "script")
+             cleanup (fn []
+                       (when (.-parentNode script)
+                         (.removeChild (.-parentNode script) script)))]
+         (set! (.-type script) "module")
+         (set! (.-src script) (sqlite-module-url))
+         (set! (.-onload script)
+               (fn []
+                 (cleanup)
+                 (if-let [initialize (aget js/globalThis "__gamingLearningSqliteInit")]
+                   (do
+                     (aset js/globalThis "__gamingLearningSqliteInit" nil)
+                     (resolve initialize))
+                   (reject (js/Error. "SQLite initializer is unavailable")))))
+         (set! (.-onerror script)
+               (fn []
+                 (cleanup)
+                 (reject (js/Error. "SQLite module loading failed"))))
+         (.appendChild (or (.-head js/document) (.-documentElement js/document))
+                       script))))))
+
+(defn open-database! []
+  (-> (import-sqlite!)
+      (.then (fn [initialize] (initialize)))
+      (.then
+       (fn [sqlite]
+         (let [constructor (aget sqlite "oo1" "JsStorageDb")]
+           (when-not constructor
+             (throw (js/Error. "SQLite local storage is unavailable")))
+           (new constructor "local"))))))
+
+(defn- exec! [db sql bindings]
+  (.exec db sql (doto (js/Object.)
+                  (aset "bind" (into-array bindings)))))
+
+(defn row->clj [row]
+  (into {}
+        (map (fn [key] [(keyword key) (aget row key)]))
+        (array-seq (js/Object.keys row))))
+
+(defn- query! [db sql]
+  (let [rows (.exec db sql (doto (js/Object.)
+                             (aset "rowMode" "object")
+                             (aset "returnValue" "resultRows")))]
+    (mapv row->clj (array-seq rows))))
+
+(defn- keyword-value [value]
+  (when (some? value) (keyword value)))
+
+(defn- sql-boolean [value]
+  (if (number? value) (not (zero? value)) (true? value)))
+
+(defn- run-bindings [run]
+  [(:run/id run)
+   (:run/lesson-id run)
+   (:run/pack-id run)
+   (:run/pack-version run)
+   (name (:run/status run))
+   (some-> (:run/outcome run) name)
+   (:run/started-at-ms run)
+   (:run/updated-at-ms run)
+   (:run/ended-at-ms run)
+   (:run/score run)
+   (:run/attempt-points run)
+   (:run/correct-count run)
+   (:run/exercise-count run)
+   (:run/completion-bonus run)
+   (:run/time-bonus run)
+   (:run/remaining-ms run)
+   (encode-rules (:run/rules run))])
+
+(defn- attempt-bindings [attempt]
+  [(:attempt/id attempt)
+   (:attempt/run-id attempt)
+   (:attempt/lesson-id attempt)
+   (:attempt/number attempt)
+   (:attempt/exercise-id attempt)
+   (:attempt/exercise-version attempt)
+   (:attempt/choice-id attempt)
+   (if (:attempt/correct? attempt) 1 0)
+   (name (:attempt/input-method attempt))
+   (name (:attempt/response-mode attempt))
+   (:attempt/points-delta attempt)
+   (if (:attempt/retry? attempt) 1 0)
+   (:attempt/at-ms attempt)])
+
+(defn write-entities! [db {:keys [runs attempts]}]
+  (.exec db "BEGIN IMMEDIATE")
+  (try
+    (doseq [run runs]
+      (exec! db run-upsert-sql (run-bindings run)))
+    (doseq [attempt attempts]
+      (exec! db attempt-insert-sql (attempt-bindings attempt)))
+    (.exec db "COMMIT")
+    (catch :default error
+      (.exec db "ROLLBACK")
+      (throw error))))
+
+(defn write-settings! [db lesson-id rules now-ms]
+  (exec! db settings-upsert-sql
+         [lesson-id (encode-rules rules) now-ms]))
+
+(defn- row->run [row]
+  {:run/id (:run_id row)
+   :run/lesson-id (:lesson_id row)
+   :run/pack-id (:pack_id row)
+   :run/pack-version (:pack_version row)
+   :run/status (keyword-value (:status row))
+   :run/outcome (keyword-value (:outcome row))
+   :run/started-at-ms (:started_at_ms row)
+   :run/updated-at-ms (:updated_at_ms row)
+   :run/ended-at-ms (:ended_at_ms row)
+   :run/score (:score row)
+   :run/attempt-points (:attempt_points row)
+   :run/correct-count (:correct_count row)
+   :run/exercise-count (:exercise_count row)
+   :run/completion-bonus (:completion_bonus row)
+   :run/time-bonus (:time_bonus row)
+   :run/remaining-ms (:remaining_ms row)
+   :run/rules (decode-rules (:rules_json row))})
+
+(defn- row->attempt [row]
+  {:attempt/id (:attempt_id row)
+   :attempt/run-id (:run_id row)
+   :attempt/lesson-id (:lesson_id row)
+   :attempt/number (:attempt_number row)
+   :attempt/exercise-id (:exercise_id row)
+   :attempt/exercise-version (:exercise_version row)
+   :attempt/choice-id (:choice_id row)
+   :attempt/correct? (sql-boolean (:correct row))
+   :attempt/input-method (keyword-value (:input_method row))
+   :attempt/response-mode (keyword-value (:response_mode row))
+   :attempt/points-delta (:points_delta row)
+   :attempt/retry? (sql-boolean (:retry row))
+   :attempt/at-ms (:attempted_at_ms row)})
+
+(defn- load-runs [db]
+  (mapv row->run (query! db "SELECT * FROM gl_runs")))
+
+(defn- load-attempts [db]
+  (mapv row->attempt (query! db "SELECT * FROM gl_attempts")))
+
+(defn- load-settings [db]
+  (into {}
+        (map (fn [row]
+               [(:lesson_id row) (decode-rules (:rules_json row))]))
+        (query! db "SELECT * FROM gl_settings")))
+
+(defn- degrade! [error]
+  (let [db (:db @runtime)]
+    (when (and db (.isOpen ^js db)) (.close ^js db)))
+  (swap! runtime assoc
+         :status :memory
+         :db nil
+         :pending []
+         :error (error-message error)))
+
+(defn- flush-pending! []
+  (let [{:keys [db pending]} @runtime]
+    (swap! runtime assoc :pending [])
+    (doseq [[operation & args] pending]
+      (case operation
+        :entities (write-entities! db (first args))
+        :settings (apply write-settings! db args)))))
+
+(defn persist-entities! [entities]
+  (case (:status @runtime)
+    :loading
+    (do
+      (swap! runtime update :pending conj [:entities entities])
+      (js/Promise.resolve :loading))
+
+    :ready
+    (try
+      (write-entities! (:db @runtime) entities)
+      (js/Promise.resolve :ready)
+      (catch :default error
+        (degrade! error)
+        (js/Promise.resolve :memory)))
+
+    (js/Promise.resolve :memory)))
+
+(defn persist-settings! [lesson-id rules now-ms]
+  (case (:status @runtime)
+    :loading
+    (do
+      (swap! runtime update :pending conj [:settings lesson-id rules now-ms])
+      (js/Promise.resolve :loading))
+
+    :ready
+    (try
+      (write-settings! (:db @runtime) lesson-id rules now-ms)
+      (js/Promise.resolve :ready)
+      (catch :default error
+        (degrade! error)
+        (js/Promise.resolve :memory)))
+
+    (js/Promise.resolve :memory)))
+
+(defn init! []
+  (swap! runtime assoc :status :loading :error nil)
+  (-> (open-database!)
+      (.then
+       (fn [db]
+         (try
+           (.exec db schema-sql)
+           (let [now-ms (js/Date.now)
+                 runs (load-runs db)
+                 restored-runs (mapv #(diagnostics/abandon-interrupted % now-ms) runs)
+                 changed-runs (vec (keep (fn [[before after]]
+                                           (when-not (= before after) after))
+                                         (map vector runs restored-runs)))]
+             (write-entities! db {:runs changed-runs :attempts []})
+             (swap! runtime assoc :status :ready :db db :error nil)
+             (let [snapshot {:status :ready
+                             :runs restored-runs
+                             :attempts (load-attempts db)
+                             :settings (load-settings db)
+                             :error nil}]
+               (try
+                 (flush-pending!)
+                 snapshot
+                 (catch :default error
+                   (degrade! error)
+                   (assoc snapshot
+                          :status :memory
+                          :error (error-message error))))))
+           (catch :default error
+             (degrade! error)
+             {:status :memory
+              :runs []
+              :attempts []
+              :settings {}
+              :error (error-message error)}))))
+      (.catch
+       (fn [error]
+         (degrade! error)
+         {:status :memory
+          :runs []
+          :attempts []
+          :settings {}
+          :error (error-message error)}))))

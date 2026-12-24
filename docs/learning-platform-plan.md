@@ -76,7 +76,7 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 - Implement schema version 1 from [the schema]({{ '/docs/schema/' | relative_url }}), including registered exercise-type refinement and localized fallback.
 - Add JVM and ClojureScript test runners, old-version fixtures, and generative tests for schemas, normalization, session transitions, and sync commands.
 - Establish the mobile Reagent/re-frame shell, safe-area layouts, accessible controls, and separate Learning/Games navigation.
-- Define content, attempt, asset, and outbox storage ports; implement an in-memory test adapter and an IndexedDB adapter.
+- Define content, attempt, asset, and outbox storage ports; implement an in-memory test adapter and a browser-local SQLite WASM adapter with a disclosed memory fallback.
 - Document the existing JVM nREPL and shadow-cljs browser REPL workflows.
 - Spike the in-app REPL with a sandboxed interpreter and an explicit pure-function allowlist; keep it disabled and out of production builds.
 - Add a local guest profile with no public ranking or reward eligibility.
@@ -151,7 +151,7 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 
 ### French foundations vertical slice — playable draft
 
-**Implementation status:** the four-lesson/68-exercise versioned pack, deterministic choice grading, immediate correct-answer advancement, session progression, mobile player, 129-file prosody-aware local MediaPipe/Kokoro audio generator/player, 37 original Three.js word scenes with 42 captioned hints and static fallbacks, local browser TTS fallback, and provisional browser voice-answer adapter are implemented. The 26-letter alphabet lesson adds an explicit start gesture, four choices, a 60-second countdown, retry penalties, and one-time completion/time bonuses. French listening review, runtime on-device TTS playback, production on-device recognition, generic upload caching, and authorized/ranked delivery remain open. Offline neural generation is not represented as a completed runtime TTS or Phase 4 recognition integration.
+**Implementation status:** the four-lesson/68-exercise versioned pack, deterministic choice grading, immediate correct-answer advancement, session progression, mobile player, 129-file prosody-aware local MediaPipe/Kokoro audio generator/player, 37 original Three.js word scenes with 42 captioned hints and static fallbacks, local browser TTS fallback, and provisional browser voice-answer adapter are implemented. The 26-letter alphabet lesson adds an explicit start gesture, four choices, a 60-second countdown, retry penalties, and one-time completion/time bonuses. All four lessons are directly selectable with independent configurable timer/scoring rules. DataScript Datalog diagnostics are synchronized with browser-local SQLite WASM runs, attempts, and settings, including reload recovery, interrupted-run reconciliation, and a disclosed memory fallback. French listening review, runtime on-device TTS playback, production on-device recognition, generic upload caching, and authorized/ranked delivery remain open. Offline neural generation is not represented as a completed runtime TTS or Phase 4 recognition integration.
 
 #### Learning sequence
 
@@ -177,10 +177,18 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 - Normalize case, punctuation, and whitespace without removing accents. Accept only one unambiguous choice across all alternatives, retain the authoritative choice ID, and record `:input/method :voice` in the provisional session.
 - Replace or gate this adapter with the evaluated Phase 4 on-device recognizer, structured confidence/provenance, privacy consent, and locale/accent/device uncertainty tests before production vocal grading.
 
+#### Local rules and diagnostics
+
+- Keep pack scoring metadata as the default, but let learners select any lesson and independently enable scoring and/or a timer. Validate integer bounds in shared CLJC and preserve the alphabet's existing 60-second/+10/−3/+50/+1 defaults.
+- Record every attempt and retry with exercise version, choice, correctness, input method, response mode, points, and timestamp. Record run score, correct/total answers, bonuses, remaining time, and completed/expired/interrupted outcomes; correct-answer advancement must not erase history.
+- Use DataScript Datalog for runtime overall, per-lesson, evolution, run, and answer-history queries. Synchronize identical entities to official SQLite WASM `JsStorageDb` tables with stable IDs and transactional, idempotent writes; restore SQLite into DataScript at startup.
+- Mark runs interrupted on restart, lesson changes, and reload recovery rather than dropping them. If SQLite WASM is unavailable or a write fails, keep DataScript usable in memory and disclose that new results will not survive reload.
+- Load SQLite through pinned native browser assets rather than Closure-transpiled `import.meta`, and apply DataScript externs per build so advanced compilation preserves datoms and query values.
+
 #### Mobile-first deliverables and exit criteria
 
 - Deliver a versioned French pack with letter-sound foundations, intermediate short-word lessons, and the timed 26-letter alphabet challenge, plus pregenerated Kokoro audio, browser fallback, and optional runtime small-model TTS adapters with explicit capability/provenance reporting.
-- At 320 pixels and above, keep one-handed single-column flows, at least 44 by 44 pixel audio/answer targets, safe-area support, readable graphemes, and no horizontal overflow. Support touch, keyboard, screen readers, reduced motion, and light/dark themes.
+- At 320 pixels and above, keep one-handed single-column flows, at least 44 by 44 pixel audio/answer targets, safe-area support, readable graphemes, and no horizontal root overflow. Wide diagnostic tables scroll inside their own containers. Support touch, keyboard, screen readers, reduced motion, and light/dark themes, including readable selected/hover states.
 - A French reviewer approves every mapping, word, and generated reference answer before publication. Audio is used only for playback; deterministic `choice-ids` determine correctness, and every lesson remains usable when audio is denied, unavailable, offline, or muted.
 
 ## 7. Phase 4 — Audio, Gemma, MediaPipe, and LiteRT
