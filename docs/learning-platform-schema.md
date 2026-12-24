@@ -174,7 +174,16 @@ These are the initial contracts to implement and property-test. They intentional
    [:layout {:optional true} [:enum :standard :minimal]]
    [:auto-prompt? {:optional true} :boolean]
    [:auto-reference? {:optional true} :boolean]
+   [:requires-start? {:optional true} :boolean]
    [:auto-advance-ms {:optional true} [:int {:min 500 :max 60000}]]])
+
+(def lesson-scoring
+  [:map
+   [:correct-points [:int {:min 1}]]
+   [:mistake-points [:and :int [:fn neg?]]]
+   [:completion-bonus [:int {:min 0}]]
+   [:time-bonus-per-second [:int {:min 0}]]
+   [:time-limit-ms {:optional true} [:int {:min 1000}]]])
 
 (def lesson
   [:map
@@ -183,6 +192,8 @@ These are the initial contracts to implement and property-test. They intentional
    [:title/i18n localized-text]
    [:description/i18n {:optional true} localized-text]
    [:playback {:optional true} lesson-playback]
+   [:retry-on-error? {:optional true} :boolean]
+   [:scoring {:optional true} lesson-scoring]
    [:exercise-refs
     [:vector
      [:map
@@ -229,9 +240,11 @@ These are the initial contracts to implement and property-test. They intentional
    [:difficulty-profiles {:optional true} [:vector difficulty-profile]]])
 ```
 
-Optional lesson `:playback` metadata keeps presentation behavior topic-independent. `:immersive?` enables a fullscreen-capable view, `:layout` selects standard or minimal presentation, `:auto-prompt?` and `:auto-reference?` control local audio, and `:auto-advance-ms` sets the feedback delay after reference audio ends or fails. Playback is opt-in per lesson; browsers still require an initial learner gesture before fullscreen or audio can start. Reading exercises may also provide `:presentation :sound-choices` and a redacted `:answer-key :sound-choice-ids` for deterministic sound-to-grapheme mode.
+Optional lesson `:playback` metadata keeps presentation behavior topic-independent. `:immersive?` enables a fullscreen-capable view, `:layout` selects standard or minimal presentation, `:auto-prompt?` and `:auto-reference?` control local audio, and `:requires-start?` gates prompts and answers behind an explicit **Commencer** gesture. `:auto-advance-ms` is the optional delayed feedback path for incorrect answers after reference audio ends or fails; the current player advances correct answers immediately. Browsers still require an initial learner gesture before fullscreen or audio can start. Reading exercises may also provide `:presentation :sound-choices` and a redacted `:answer-key :sound-choice-ids` for deterministic sound-to-grapheme mode.
 
-When a prompt or reference answer has `:audio-asset/id`, the current player uses that authored asset first and local browser TTS only as a fallback for missing or failed playback. Authored audio therefore does not require a device voice. Automatic advancement still uses the same deterministic answer key and fires once after the selected playback path ends or fails.
+Optional `:retry-on-error?` requires another attempt after an incorrect answer without clearing attempt history or score penalties. Optional `:scoring` defines positive correct points, negative mistake points, a non-negative completion bonus, a non-negative time-bonus multiplier, and an optional fixed deadline. The shared session engine records every attempt, permits negative practice scores, applies completion/time bonuses once, rounds remaining seconds up, and awards neither bonus on expiry. Lessons without scoring retain their untimed behavior.
+
+When a prompt or reference answer has `:audio-asset/id`, the current player uses that authored asset first and local browser TTS only as a fallback for missing or failed playback. Authored audio therefore does not require a device voice. Correctness always comes from the deterministic answer key, never from audio playback or a generated transcript.
 
 For provisional letter-to-sound voice input, every `:response :choices` entry may declare `:voice-aliases`. Validation requires either aliases on every choice or none, rejects empty/blank/non-string aliases, and rejects a normalized alias owned by multiple choices. Only final results are matched; interim results are ignored, and final/error callbacks clear the active recognizer without depending on a later `onend`. Matching preserves accents and accepts only one unambiguous choice across all recognition alternatives; uncertain or conflicting transcripts do not answer. This browser-adapter metadata does not replace the production structured recognizer and grading provenance below.
 
@@ -239,7 +252,7 @@ For provisional letter-to-sound voice input, every `:response :choices` entry ma
 
 `learning.content/validate-pack` adds semantic checks for duplicate identities, versioned lesson references, registered exercise types, supported locales, difficulty references, answer choices, asset references, unique lesson positions, hint-track timing, and embedded animation-scene geometry/keyframes. These checks are shared by the JVM and Node CLIs and are covered by portable property-based tests.
 
-Open asset metadata can record the engine, voice, rate, sample rate, model repository/revision/SHA-256, encoder, source-text SHA-256, and review status in addition to the required license and optional file checksum/byte/duration fields. The French generator uses local MediaPipe TextToSpeech with Kokoro-82M and stable `audio-fr-kokoro-<digest>` IDs derived from NFC-normalized source text, not mutable titles. Engine-specific IDs prevent stale caches. Its pack tests compare those digests with the actual prompt/reference text and verify every MP3's file checksum, length, and model provenance.
+Open asset metadata can record the engine, voice, rate, emphasis region, sample rate, model repository/revision/SHA-256, encoder, source-text SHA-256, prosody SHA-256, and review status in addition to the required license and optional file checksum/byte/duration fields. The French generator uses local MediaPipe TextToSpeech with Kokoro-82M and stable `audio-fr-kokoro-<digest>` IDs, not mutable titles. Prompt IDs hash NFC-normalized text plus rate/emphasis; normal reference IDs hash text only. Engine- and prosody-specific IDs prevent stale caches when the same words are spoken at different rates. Pack tests independently recompute both digest forms and verify every MP3's file checksum, length, and model provenance.
 
 An `:asset/kind :animation` may embed an `:animation/scene` instead of referencing an external model. The versioned descriptor contains a duration, background, camera, and recursive geometric objects with local position/rotation/scale and optional keyframes. Semantic validation requires unique object IDs, positive geometry dimensions, RGB hex colors, and strictly increasing keyframes bounded by zero and the scene duration. This keeps rendering independent of the learning topic while allowing each asset to carry its own checksum, license, caption reference, and static fallback. The current player samples keyframes from normalized authored-audio `currentTime`; reduced motion, missing audio clocks, and WebGL failure retain static presentation. The generator converts mathematically integral doubles to EDN integers so JVM and ClojureScript validation/learner-view outputs remain identical; fractional transforms are preserved.
 

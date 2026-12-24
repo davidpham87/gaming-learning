@@ -89,6 +89,33 @@
     (is (not (schema/valid? schema/lesson
                             (assoc lesson :playback {:layout :compact}))))))
 
+(deftest lesson-scoring-and-retry-validate-their-rules
+  (let [lesson {:schema/version 1
+                :lesson/id "lesson-scored"
+                :title/i18n {"fr-FR" {:text "Alphabet"}}
+                :exercise-refs []
+                :completion-rule {}}
+        scoring {:correct-points 10
+                 :mistake-points -3
+                 :completion-bonus 50
+                 :time-bonus-per-second 1
+                 :time-limit-ms 60000}]
+    (is (schema/valid? schema/lesson
+                       (assoc lesson :scoring scoring
+                              :retry-on-error? true
+                              :playback {:requires-start? true})))
+    (doseq [invalid [{:correct-points 0}
+                     {:mistake-points 0}
+                     {:mistake-points 3}
+                     {:completion-bonus -1}
+                     {:time-bonus-per-second -1}
+                     {:time-limit-ms 999}
+                     {:time-limit-ms 1000.5}]]
+      (is (not (schema/valid? schema/lesson
+                              (assoc lesson :scoring (merge scoring invalid))))))
+    (is (not (schema/valid? schema/lesson
+                            (assoc lesson :retry-on-error? "yes"))))))
+
 (deftest supporting-schemas-accept-valid-values
   (testing "Attempt"
     (is (schema/valid-attempt?

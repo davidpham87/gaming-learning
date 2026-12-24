@@ -1,5 +1,8 @@
 (ns learning.session-test
   (:require [clojure.test :refer [deftest is]]
+            [clojure.test.check.clojure-test :refer [defspec]]
+            [clojure.test.check.generators :as gen]
+            [clojure.test.check.properties :as prop]
             [learning.session :as session]))
 
 (def pack
@@ -83,3 +86,110 @@
       (is (= 0 (:exercise-index restarted-following)))
       (is (empty? (:answers restarted-following)))
       (is (false? (session/next-lesson-available? pack following))))))
+
+(def scored-pack
+  {:lessons [{:lesson/id "lesson-scored"
+              :playback {:requires-start? true}
+              :retry-on-error? true
+              :scoring {:correct-points 10
+                        :mistake-points -3
+                        :completion-bonus 50
+                        :time-bonus-per-second 1
+                        :time-limit-ms 60000}
+              :exercise-refs [{:exercise/id "shared" :exercise/version 2 :position 0}
+                              {:exercise/id "second" :exercise/version 1 :position 1}]
+              :completion-rule {:required-correct 2}}]
+   :exercises (:exercises pack)})
+
+(deftest scored-lesson-starts-only-on-explicit-request
+  (let [initial (session/start)
+        started (session/start-lesson scored-pack initial 1000)
+        ticked (session/tick scored-pack started 11000)]
+    (is (= initial (session/answer scored-pack initial "new")))
+    (is (:lesson-started? started))
+    (is (= :running (:timer-status started)))
+    (is (= 60000 (:remaining-ms started)))
+    (is (= 61000 (:deadline-ms started)))
+    (is (= 60 (session/remaining-seconds started)))
+    (is (= started (session/start-lesson scored-pack started 2000)))
+    (is (= 50000 (:remaining-ms ticked)))
+    (is (= 50 (session/remaining-seconds ticked)))
+    (doseq [[milliseconds seconds] [[0 0] [1 1] [999 1] [1000 1]
+                                    [1001 2] [60000 60]]]
+      (is (= seconds (session/remaining-seconds {:remaining-ms milliseconds}))))))
+
+(deftest retries-preserve-penalties-and-completion-bonuses-apply-once
+  (let [started (session/start-lesson scored-pack (session/start) 1000)
+        wrong (session/answer scored-pack started "old" nil nil 2000)
+        retried (session/retry scored-pack wrong)
+        first-correct (session/answer scored-pack retried "new" nil nil 3000)
+        second (session/advance scored-pack first-correct 3000)
+        second-correct (session/answer scored-pack second "right" nil nil 4500)
+        completed (session/advance scored-pack second-correct 4500)]
+    (is (= -3 (:score wrong)))
+    (is (= 1 (count (:attempts wrong))))
+    (is (= wrong (session/advance scored-pack wrong 2000)))
+    (is (false? (:answered? retried)))
+    (is (nil? (:selected-choice retried)))
+    (is (= -3 (:score retried)))
+    (is (= 1 (count (:attempts retried))))
+    (is (= retried (session/retry scored-pack retried)))
+    (is (= 7 (:score first-correct)))
+    (is (= 1 (:exercise-index second)))
+    (is (= 17 (:score second-correct)))
+    (is (= 3 (count (:attempts completed))))
+    (is (= [-3 10 10] (map :points/delta (:attempts completed))))
+    (is (= 17 (:attempt-points completed)))
+    (is (= 50 (:completion-bonus completed)))
+    (is (= 56500 (:remaining-ms completed)))
+    (is (= 57 (:time-bonus completed)))
+    (is (= 124 (:score completed)))
+    (is (= :completed (:timer-status completed)))
+    (is (session/lesson-passed? scored-pack completed))
+    (is (= completed (session/advance scored-pack completed 4500)))
+    (is (= completed (session/tick scored-pack completed 99999)))))
+
+(deftest deadline-expires-without-completion-or-time-bonuses
+  (let [started (session/start-lesson scored-pack (session/start) 1000)
+        wrong (session/answer scored-pack started "old" nil nil 2000)
+        expired (session/tick scored-pack wrong 61000)]
+    (is (:lesson-complete? expired))
+    (is (= :expired (:timer-status expired)))
+    (is (= 0 (:remaining-ms expired)))
+    (is (= -3 (:score expired)))
+    (is (zero? (:completion-bonus expired)))
+    (is (zero? (:time-bonus expired)))
+    (is (= expired (session/answer scored-pack expired "new" nil nil 61001)))
+    (is (= expired (session/advance scored-pack expired 61001)))
+    (let [at-deadline (session/answer scored-pack started "new" nil nil 61000)]
+      (is (= :expired (:timer-status at-deadline)))
+      (is (empty? (:answers at-deadline)))
+      (is (zero? (:score at-deadline))))))
+
+(deftest scored-lesson-without-a-time-limit-does-not-expire
+  (let [untimed-pack (assoc-in scored-pack [:lessons 0 :scoring]
+                               (dissoc (:scoring (first (:lessons scored-pack)))
+                                       :time-limit-ms))
+        started (session/start-lesson untimed-pack (session/start) 1000)]
+    (is (nil? (:deadline-ms started)))
+    (is (= started (session/tick untimed-pack started 999999)))
+    (is (:answered? (session/answer untimed-pack started "new" nil nil 999999)))))
+
+(defspec answer-score-uses-the-configured-delta 100
+  (prop/for-all [correct? gen/boolean
+                 correct-points (gen/choose 1 100)
+                 mistake-points (gen/choose -100 -1)]
+    (let [rule {:correct-points correct-points
+                :mistake-points mistake-points
+                :completion-bonus 50
+                :time-bonus-per-second 1
+                :time-limit-ms 60000}
+          configured-pack (assoc-in scored-pack [:lessons 0 :scoring] rule)
+          started (session/start-lesson configured-pack (session/start) 0)
+          answered (session/answer configured-pack started
+                                   (if correct? "new" "old") nil nil 1)
+          expected (if correct? correct-points mistake-points)]
+      (and (= expected (:score answered))
+           (= expected (:attempt-points answered))
+           (= expected
+              (get-in answered [:attempts 0 :points/delta]))))))

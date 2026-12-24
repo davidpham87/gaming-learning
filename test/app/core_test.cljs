@@ -87,6 +87,52 @@
                :asset/role :word-hint-fallback
                :media/uri "assets/animations/fr/moi.svg"})))
 
+(defn alphabet-exercise [exercise-id letter correct-index]
+  (let [letters ["a" "b" "c" "d"]
+        speech-text (if (= "b" letter) "bé" letter)]
+    {:exercise/id exercise-id
+     :exercise/version 1
+     :exercise/type :reading/grapheme-recognition
+     :locale "fr-FR"
+     :prompt {:mode :sound->grapheme
+              :grapheme letter
+              :grapheme-upper (str/upper-case letter)
+              :instruction/i18n {"fr-FR" {:text "Choisis la lettre entendue."}}
+              :speech-text speech-text}
+     :response {:choices (mapv (fn [index candidate]
+                                 {:choice/id (str exercise-id "-choice-" index)
+                                  :label (str (str/upper-case candidate) " · " candidate)
+                                  :grapheme candidate})
+                               (range 4) letters)}
+     :answer-key {:choice-ids [(str exercise-id "-choice-" correct-index)]
+                  :expected {:grapheme letter :phoneme speech-text}
+                  :reference-answer {:text letter
+                                     :speech-text speech-text
+                                     :locale "fr-FR"
+                                     :audio-engine :author-supplied}}
+     :grading {:method :exact-choice}}))
+
+(def alphabet-pack
+  {:default-locale "fr-FR"
+   :lessons [{:lesson/id "lesson-alphabet"
+              :title/i18n {"fr-FR" {:text "Les 26 lettres"}}
+              :description/i18n {"fr-FR" {:text "Retrouve chaque lettre parmi quatre choix."}}
+              :playback {:layout :standard
+                         :requires-start? true
+                         :auto-prompt? true
+                         :auto-reference? false}
+              :retry-on-error? true
+              :scoring {:correct-points 10
+                        :mistake-points -3
+                        :completion-bonus 50
+                        :time-bonus-per-second 1
+                        :time-limit-ms 60000}
+              :exercise-refs [{:exercise/id "ex-a" :exercise/version 1 :position 0}
+                              {:exercise/id "ex-b" :exercise/version 1 :position 1}]
+              :completion-rule {:required-correct 2}}]
+   :exercises [(alphabet-exercise "ex-a" "a" 0)
+               (alphabet-exercise "ex-b" "b" 1)]})
+
 (defn ready-state []
   (merge (core/initial-state)
          {:status :ready
@@ -100,6 +146,12 @@
 
 (defn minimal-state []
   (assoc-in (immersive-state) [:pack :lessons 0 :playback :layout] :minimal))
+
+(defn alphabet-state []
+  (merge (ready-state) {:pack alphabet-pack} (session/start)))
+
+(defn started-alphabet-state []
+  (session/start-lesson alphabet-pack (alphabet-state) 1000))
 
 (defn render-app [theme]
   (server/render-to-static-markup [core/app theme]))
@@ -197,7 +249,7 @@
     (is (not (str/includes? html "Écouter la consigne")))
     (is (not (str/includes? html "Commencer en plein écran")))))
 
-(deftest automatic-answer-speaks-reference-and-schedules-advancement
+(deftest incorrect-answer-still-speaks-reference-and-schedules-advancement
   (reset! core/practice-state (immersive-state))
   (let [spoken (atom [])
         advancements (atom 0)]
@@ -206,12 +258,25 @@
                                (on-end)
                                :speaking)
                   core/schedule-auto-advance! (fn [] (swap! advancements inc))]
-      (core/answer! "wa"))
+      (core/answer! "o"))
     (is (= ["moi"] @spoken))
     (is (= 1 @advancements))
-    (is (:answered? @core/practice-state))))
+    (is (:answered? @core/practice-state))
+    (is (not (:lesson-complete? @core/practice-state)))))
 
-(deftest manual-answer-does-not-start-automatic-playback
+(deftest correct-answer-advances-immediately-without-reference-or-delay
+  (reset! core/practice-state (immersive-state))
+  (let [spoken (atom [])
+        advancements (atom 0)]
+    (with-redefs [tts/speak! (fn [& args] (swap! spoken conj args))
+                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+      (core/answer! "wa"))
+    (is (empty? @spoken))
+    (is (zero? @advancements))
+    (is (:lesson-complete? @core/practice-state))
+    (is (session/current-correct? sample-pack @core/practice-state))))
+
+(deftest manual-correct-answer-completes-without-automatic-playback
   (reset! core/practice-state (ready-state))
   (let [spoken (atom [])
         advancements (atom 0)]
@@ -220,7 +285,7 @@
       (core/answer! "wa"))
     (is (empty? @spoken))
     (is (zero? @advancements))
-    (is (:answered? @core/practice-state))))
+    (is (:lesson-complete? @core/practice-state))))
 
 (deftest minimal-letter-mode-contains-only-essential-learning-content
   (let [html (render-state (minimal-state))]
@@ -328,7 +393,7 @@
                                (swap! spoken conj args)
                                :speaking)
                   core/schedule-auto-advance! (fn [] (swap! advancements inc))]
-      (core/answer! "wa")
+      (core/answer! "o")
       ((:on-end @audio-callbacks)))
     (is (= ["assets/audio/fr/reference.mp3"] @played))
     (is (empty? @spoken))
@@ -373,7 +438,7 @@
                                (on-end)
                                :speaking)
                   core/schedule-auto-advance! (fn [] (swap! advancements inc))]
-      (core/answer! "wa"))
+      (core/answer! "o"))
     (is (= ["moi"] @spoken))
     (is (= 1 @advancements))
     (is (= :idle (:tts-status @core/practice-state)))))
@@ -449,3 +514,125 @@
                   tts/stop! #(swap! stops conj :tts)]
       (core/advance!))
     (is (= [:audio :voice :tts] @stops))))
+
+(deftest alphabet-start-screen-gates-prompt-and-choices
+  (let [state (alphabet-state)
+        html (render-state state)]
+    (is (str/includes? html "data-lesson-start=\"true\""))
+    (is (str/includes? html "Commencer"))
+    (is (str/includes? html "60 secondes"))
+    (is (str/includes? html "+10 par bonne réponse"))
+    (is (str/includes? html "-3 par erreur"))
+    (is (not (str/includes? html "answer-button")))
+    (is (not (str/includes? html "grapheme-display")))
+    (is (not (core/auto-prompt? state)))
+    (is (core/auto-prompt? (started-alphabet-state)))))
+
+(deftest start-button-starts-the-deadline-and-auto-prompt
+  (reset! core/practice-state (alphabet-state))
+  (let [countdowns (atom 0)
+        prompts (atom 0)]
+    (with-redefs [core/now-ms (constantly 1000)
+                  core/start-countdown! (fn [] (swap! countdowns inc))
+                  core/play-prompt! (fn [] (swap! prompts inc))]
+      (core/start-lesson!))
+    (is (= 1 @countdowns))
+    (is (= 1 @prompts))
+    (is (:lesson-started? @core/practice-state))
+    (is (= 61000 (:deadline-ms @core/practice-state)))
+    (is (= 60000 (:remaining-ms @core/practice-state)))
+    (is (= "lesson-alphabet"
+           (get-in @core/practice-state [:pack :lessons 0 :lesson/id])))))
+
+(deftest alphabet-prompt-hides-the-grapheme-and-renders-four-choices
+  (let [html (render-state (started-alphabet-state))]
+    (is (str/includes? html "Retrouve la lettre entendue"))
+    (is (str/includes? html "Lecture automatique du nom de la lettre"))
+    (is (not (str/includes? html "grapheme-display")))
+    (is (= 4 (count (re-seq #"answer-button" html))))
+    (is (str/includes? html "A · a"))
+    (is (str/includes? html "D · d"))))
+
+(deftest alphabet-retry-preserves-penalty-without-revealing-the-answer
+  (reset! core/practice-state (started-alphabet-state))
+  (with-redefs [core/now-ms (constantly 2000)]
+    (core/answer! "ex-a-choice-1"))
+  (let [wrong @core/practice-state
+        html (render-state wrong)]
+    (is (= -3 (:score wrong)))
+    (is (= 1 (count (:attempts wrong))))
+    (is (:answered? wrong))
+    (is (str/includes? html "Réessayer"))
+    (is (str/includes? html "Réécouter la lettre"))
+    (is (not (str/includes? html "Bonne réponse")))
+    (is (not (str/includes? html "Graphème :")))
+    (with-redefs [core/play-prompt! (fn [] nil)]
+      (core/retry!)))
+  (let [retried @core/practice-state]
+    (is (not (:answered? retried)))
+    (is (nil? (:selected-choice retried)))
+    (is (= -3 (:score retried)))
+    (is (= 1 (count (:attempts retried))))
+    (is (= 0 (:exercise-index retried)))))
+
+(deftest alphabet-correct-answer-advances-and-plays-the-next-prompt
+  (reset! core/practice-state (started-alphabet-state))
+  (let [prompts (atom 0)
+        spoken (atom [])
+        advancements (atom 0)]
+    (with-redefs [core/now-ms (constantly 3000)
+                  core/play-prompt! (fn [] (swap! prompts inc))
+                  tts/speak! (fn [& args] (swap! spoken conj args))
+                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+      (core/answer! "ex-a-choice-0"))
+    (is (= 1 (:exercise-index @core/practice-state)))
+    (is (not (:answered? @core/practice-state)))
+    (is (= 10 (:score @core/practice-state)))
+    (is (= 1 @prompts))
+    (is (empty? @spoken))
+    (is (zero? @advancements))))
+
+(deftest stale-choice-from-the-previous-exercise-is-ignored
+  (reset! core/practice-state (started-alphabet-state))
+  (with-redefs [core/now-ms (constantly 3000)
+                core/play-prompt! (fn [] nil)]
+    (core/answer! "ex-a-choice-0" nil ["ex-a" 1]))
+  (let [advanced @core/practice-state]
+    (is (= 1 (:exercise-index advanced)))
+    (with-redefs [core/now-ms (constantly 3001)]
+      (core/answer! "ex-a-choice-0" nil ["ex-a" 1]))
+    (is (= advanced @core/practice-state))
+    (is (= 10 (:score @core/practice-state)))
+    (is (= 1 (count (:attempts @core/practice-state))))))
+
+(deftest alphabet-completion-renders-the-score-breakdown
+  (let [started (started-alphabet-state)
+        wrong (session/answer alphabet-pack started "ex-a-choice-1" nil nil 2000)
+        retried (session/retry alphabet-pack wrong)
+        first-correct (session/answer alphabet-pack retried "ex-a-choice-0" nil nil 3000)
+        second (session/advance alphabet-pack first-correct 3000)
+        second-correct (session/answer alphabet-pack second "ex-b-choice-1" nil nil 4500)
+        completed (session/advance alphabet-pack second-correct 4500)
+        html (render-state completed)]
+    (is (= 124 (:score completed)))
+    (is (str/includes? html "Score final : 124 points"))
+    (is (str/includes? html "Points des réponses : 17"))
+    (is (str/includes? html "Bonus de fin : 50"))
+    (is (str/includes? html "Bonus de temps : 57"))))
+
+(deftest alphabet-expiry-and-restart-render-the-correct-state
+  (let [expired (session/tick alphabet-pack (started-alphabet-state) 61000)
+        html (render-state expired)]
+    (is (str/includes? html "Temps écoulé"))
+    (is (str/includes? html "Score final : 0 points"))
+    (is (str/includes? html "Bonus de fin : 0"))
+    (is (str/includes? html "Bonus de temps : 0")))
+  (reset! core/practice-state
+          (session/tick alphabet-pack (started-alphabet-state) 61000))
+  (core/restart!)
+  (is (= :ready (:status @core/practice-state)))
+  (is (some? (:pack @core/practice-state)))
+  (is (not (:lesson-started? @core/practice-state)))
+  (is (= :idle (:timer-status @core/practice-state)))
+  (is (zero? (:score @core/practice-state)))
+  (is (str/includes? (render-state @core/practice-state) "data-lesson-start")))

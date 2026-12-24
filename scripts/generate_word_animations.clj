@@ -277,14 +277,23 @@
                             :amount 1.08)
                      (star "diamant-sparkle-left" "#ffffff" [-1.65 1.25 0] 0.28 0.12)
                      (star "diamant-sparkle-right" "#ffffff" [1.55 -1.1 0] 0.22 0.1)])
-   "cas" (scene "#fff7e6"
-                [(box "cas-box-base" "#b8804a" [0 -0.85 0] [2.1 0.35 1.2])
-                 (box "cas-box-left" "#d89c60" [-1 0 0] [0.18 1.5 1.2])
-                 (box "cas-box-right" "#d89c60" [1 0 0] [0.18 1.5 1.2])
-                 (bob (group "cas-question" [0 0.65 0.4]
-                             [(torus "cas-question-hook" "#6c5ce7" [0 0.35 0] 0.42 0.11 :arc 4.7)
-                              (beam "cas-question-stem" "#6c5ce7" [0 0.05 0] [0 -0.35 0] 0.1)
-                              (circle "cas-question-dot" "#6c5ce7" [0 -0.65 0] 0.12)]))])
+   "camion" (scene "#eef6ff"
+                   [(animate (group "camion-truck" [0 0.15 0]
+                                    [(box "camion-cargo" "#e76f51" [-0.55 0.35 0] [2.2 1.45 1.0])
+                                     (box "camion-cab" "#457b9d" [1.05 -0.05 0.05] [1.05 1.15 1.0])
+                                     (box "camion-hood" "#457b9d" [1.75 -0.5 0.05] [0.55 0.45 1.0])
+                                     (box "camion-windshield" "#caf0f8" [1.15 0.25 0.56] [0.65 0.45 0.08])
+                                     (torus "camion-wheel-left" "#263238" [-1.1 -0.75 0.55] 0.32 0.11)
+                                     (torus "camion-wheel-middle" "#263238" [0.35 -0.75 0.55] 0.32 0.11)
+                                     (torus "camion-wheel-right" "#263238" [1.45 -0.75 0.55] 0.32 0.11)
+                                     (circle "camion-hub-left" "#adb5bd" [-1.1 -0.75 0.66] 0.12)
+                                     (circle "camion-hub-middle" "#adb5bd" [0.35 -0.75 0.66] 0.12)
+                                     (circle "camion-hub-right" "#adb5bd" [1.45 -0.75 0.66] 0.12)
+                                     (circle "camion-headlight" "#ffd166" [2.0 -0.4 0.56] 0.12)
+                                     (beam "camion-road" "#6c757d" [-2.4 -1.15 0] [2.4 -1.15 0] 0.06)])
+                            [[0 {:position [-0.35 0.15 0]}]
+                             [(/ duration-ms 2) {:position [0.35 0.15 0]}]
+                             [duration-ms {:position [-0.35 0.15 0]}]])])
    "gare" (scene "#edf6ff" [(train "gare-train" [0 0.25 0])
                             (box "gare-platform" "#adb5bd" [0 -1.25 0] [4.6 0.25 1.4])])
    "famille" (scene "#fff4e6"
@@ -630,8 +639,9 @@
   (let [pack-file (io/file (or pack-path "docs/packs/french-foundations.edn"))
         original (slurp pack-file)
         current (edn/read-string original)
-        words (mapv #(or (get-in % [:prompt :word]) (get-in % [:prompt :example]))
-                    (:exercises current))
+        exercises (:exercises current)
+        words (keep #(or (get-in % [:prompt :word]) (get-in % [:prompt :example]))
+                    exercises)
         missing (remove #(contains? scenes %) (distinct words))]
     (when (seq missing)
       (throw (ex-info "Missing word scenes" {:words missing})))
@@ -642,10 +652,13 @@
           fallbacks (into {} (map (fn [[word scene]]
                                     [word (fallback-asset word scene)])
                                   scenes-by-word))
-          hints (mapv (fn [exercise word]
-                        (hint exercise (get animations word) (get fallbacks word)))
-                      (:exercises current) words)
-          with-hints (pack/replace-key-values original :hints (mapv vector hints))
+          hints (mapv (fn [exercise]
+                        (if-let [word (or (get-in exercise [:prompt :word])
+                                          (get-in exercise [:prompt :example]))]
+                          [(hint exercise (get animations word) (get fallbacks word))]
+                          (:hints exercise)))
+                      exercises)
+          with-hints (pack/replace-key-values original :hints hints)
           new-assets (mapcat (fn [word]
                                [(get animations word) (get fallbacks word)])
                              (distinct words))
@@ -657,6 +670,7 @@
       (write-fallbacks! scenes-by-word)
       (spit pack-file updated)
       (println {:exercises (count hints)
+                :animated-exercises (count words)
                 :unique-words (count scenes-by-word)
                 :animation-assets (count animations)
                 :fallback-assets (count fallbacks)

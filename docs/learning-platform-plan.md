@@ -151,19 +151,21 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 
 ### French foundations vertical slice — playable draft
 
-**Implementation status:** the versioned pack, deterministic choice grading, session progression, mobile player, 73-file local MediaPipe/Kokoro audio generator/player, 37 original Three.js word scenes with 42 captioned hints and static fallbacks, local browser TTS fallback, and provisional browser voice-answer adapter are implemented. French audio review, runtime on-device TTS playback, production on-device recognition, generic upload caching, and authorized/ranked delivery remain open. Offline neural generation is not represented as a completed runtime TTS or Phase 4 recognition integration.
+**Implementation status:** the four-lesson/68-exercise versioned pack, deterministic choice grading, immediate correct-answer advancement, session progression, mobile player, 129-file prosody-aware local MediaPipe/Kokoro audio generator/player, 37 original Three.js word scenes with 42 captioned hints and static fallbacks, local browser TTS fallback, and provisional browser voice-answer adapter are implemented. The 26-letter alphabet lesson adds an explicit start gesture, four choices, a 60-second countdown, retry penalties, and one-time completion/time bonuses. French listening review, runtime on-device TTS playback, production on-device recognition, generic upload caching, and authorized/ranked delivery remain open. Offline neural generation is not represented as a completed runtime TTS or Phase 4 recognition integration.
 
 #### Learning sequence
 
 - Use `fr-FR` as the first pilot locale. Each lesson (lecture) maps visible letters or graphemes to their French sounds; distinguish letter names from letter sounds explicitly.
 - Start with single letters, then introduce French-reviewer-approved digraphs and trigraphs such as `oi`, `au`, and `eau`. Show upper- and lowercase forms, but never grade case or font recognition from voice alone.
 - Add intermediate lessons with short, familiar words rather than long reading passages. Draft examples include `moi`, `toi`, `roi`, `beau`, `jour`, and `pain`; every target grapheme must have been taught before the word appears, and the final word list requires French-reviewer approval.
+- Teach the 26 French letter names separately from letter sounds. The alphabet lesson speaks each name slowly, hides the written target, and asks for the letter among four unique choices without a word-animation hint.
 - Ask the learner to identify the sound for a shown grapheme, select the grapheme for a heard sound, and find the taught sound inside a short word. Keep textual and choice-based paths equivalent to audio paths.
 
 #### Authored, browser, and on-device answer audio
 
 - Keep the expected answer as versioned text, grapheme, and phoneme data graded deterministically in CLJC. Audio renders prompts and reference answers; it never decides correctness or awards credits.
-- Play authored prompt/reference assets first. The reproducible French generator runs MediaPipe TextToSpeech locally with Kokoro-82M `ff_siwis`, then creates versioned 24 kHz MP3 assets with locale, normalized source-text digest, file checksum, byte length, duration, engine, voice, rate, model revision/SHA-256, encoder, license, and draft review status. The pinned model is downloaded and verified locally rather than committed to Git.
+- Play authored prompt/reference assets first. The reproducible French generator runs MediaPipe TextToSpeech locally with Kokoro-82M `ff_siwis`, then creates versioned 24 kHz MP3 assets with locale, source-text and prosody digests, file checksum, byte length, duration, engine, voice, rate, emphasis, model revision/SHA-256, encoder, license, and draft review status. Word prompts say only the word at rate 0.75 with a draft target-region gain envelope; alphabet names use rate 0.65, and normal references use rate 1. Prompt IDs include prosody so they cannot collide with normal reference clips. The pinned model is downloaded and verified locally rather than committed to Git.
+- Start the alphabet's 60-second deadline only on **Commencer**. Award +10 per correct attempt, −3 per mistake, +50 once on completion, and +1 per remaining second rounded up. Preserve penalties across **Réessayer**, advance correct answers immediately, and award no completion/time bonus on expiry.
 - Use the browser/OS `SpeechSynthesis` voice for `fr-FR` only when authored playback is missing or fails and a suitable local voice is available. Handle asynchronous voice loading, a user gesture before playback, rate controls, replay, rejected promises, and unsupported voices.
 - When pregenerated Kokoro audio and browser voices are insufficient or rejected by the French reviewer, evaluate runtime on-device French TTS playback through the approved LiteRT/MediaPipe pipeline. Offline Kokoro generation is implemented; runtime model loading and playback remain separate work. Do not silently fall back to a cloud service.
 - Provide visible text, replay controls, and a choice-based fallback when audio is unavailable. Do not autoplay before explicit learner opt-in or require sound to understand feedback.
@@ -177,7 +179,7 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 
 #### Mobile-first deliverables and exit criteria
 
-- Deliver a versioned French pack with letter-sound foundations and intermediate short-word lessons, pregenerated Kokoro audio, browser fallback, and optional runtime small-model TTS adapters with explicit capability/provenance reporting.
+- Deliver a versioned French pack with letter-sound foundations, intermediate short-word lessons, and the timed 26-letter alphabet challenge, plus pregenerated Kokoro audio, browser fallback, and optional runtime small-model TTS adapters with explicit capability/provenance reporting.
 - At 320 pixels and above, keep one-handed single-column flows, at least 44 by 44 pixel audio/answer targets, safe-area support, readable graphemes, and no horizontal overflow. Support touch, keyboard, screen readers, reduced motion, and light/dark themes.
 - A French reviewer approves every mapping, word, and generated reference answer before publication. Audio is used only for playback; deterministic `choice-ids` determine correctness, and every lesson remains usable when audio is denied, unavailable, offline, or muted.
 
@@ -290,15 +292,15 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 | Storage | Design §9; schema §7–§8 | Phases 1, 2, and 6; offline, retry, backup/restore, deletion tests |
 | Rankings | Design §10; schema §6–§7 | Phase 6; eligibility, opt-in, rebuild, abuse, and privacy tests |
 | Teach reading and mental math | Design §5; schema §3 | Phase 3; complete pilot packs and exact grader tests |
-| French letter-sound lessons and audio answers | Phase 3 French foundations specification | Playable draft; deterministic grading, 73 local MediaPipe/Kokoro assets with pinned provenance, local-voice fallback, short words, decoded non-silent PCM, and muted fallbacks verified; reviewer, runtime on-device TTS, generic caching, and authorized delivery remain |
+| French letter-sound lessons and audio answers | Phase 3 French foundations specification | Four-lesson/68-exercise playable draft; deterministic grading and immediate correct advancement, 129 prosody-aware local MediaPipe/Kokoro assets with pinned provenance, local-voice fallback, short words, and a timed 26-letter alphabet lesson; listening review, runtime on-device TTS, generic caching, and authorized delivery remain |
 | Vocal input | Design §5–§6; schema §5 | Provisional browser adapter with exact/ambiguous alias, metadata, denial, and fallback tests; production on-device recognition and privacy/accent evaluation remain Phase 4 gates |
 | Math number pad | Design §5.2; schema §3.2 | Phase 3; touch/keyboard/accessibility and exact arithmetic tests |
 | Multiple languages | Design §4; schema §1–§4 | Phases 0, 2, 3, and 4; locale fallback, Unicode, reviewer, and accent evaluations |
 | Letters and diphthongs | Design §5.1; schema §3.1 | Phase 3; language-approved grapheme clusters and constrained matching tests |
 | Upper/lower case and different fonts | Design §4–§5; schema §2–§3 | Phase 3; visual input tests, glyph coverage, and license checks |
 | Difficulty levels | Design §5.1; schema §2 | Phase 3; independent dimension and progression tests |
-| Optional timers | Design §4; schema §2 and §5 | Phase 3; start/pause/extend/disable and accessibility tests |
-| Three.js hints linked to sound | Design §4; schema §2–§3 | Playable French draft: 37 original scenes referenced by 42 exercises, authored-audio clock normalization, captions, checksums, SVG/reduced-motion/WebGL fallbacks, and cleanup tests; device battery and French metaphor review remain |
+| Optional timers | Design §4; schema §2 and §5 | Fixed 60-second alphabet countdown implemented with explicit start, expiry, retry, and bonus tests; start/pause/extend/disable policies for other lessons and accessibility evaluation remain |
+| Three.js hints linked to sound | Design §4; schema §2–§3 | Playable French draft: 37 original scenes referenced by the 42 word-based exercises, authored-audio clock normalization, captions, checksums, SVG/reduced-motion/WebGL fallbacks, and cleanup tests; alphabet exercises intentionally have no pictured hint; device battery and French metaphor review remain |
 | Topic-independent design | Design §3; schema §1–§2 | Phases 1 and 3; fake third-subject adapter without core changes |
 | CLJC and REPL inside app | Design §2 and §11 | Phase 1; dual-platform tests, nREPL/browser REPL, production evaluator exclusion |
 | Upload lessons, questions, choices, answers, audio | Design §7; schema §4 | Phase 2; validation, consent, licensing, preview, moderation, and authorization tests |

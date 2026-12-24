@@ -43,8 +43,13 @@
       (recur (inc index))
       index)))
 
+(defn- key-label [key]
+  (if-let [namespace (namespace key)]
+    (str namespace "/" (name key))
+    (name key)))
+
 (defn key-value-span [text key]
-  (let [pattern (re-pattern (str ":" (name key) "\\b"))
+  (let [pattern (re-pattern (str ":" (key-label key) "\\b"))
         matcher (re-matcher pattern text)]
     (when (.find matcher)
       (let [start (skip-whitespace text (.end matcher))]
@@ -65,7 +70,7 @@
                            (str/split-lines text)))))
 
 (defn replace-key-values [text key values]
-  (let [pattern (re-pattern (str ":" (name key) "\\b"))
+  (let [pattern (re-pattern (str ":" (key-label key) "\\b"))
         spans (loop [offset 0
                      spans []]
                 (let [matcher (re-matcher pattern (subs text offset))]
@@ -75,7 +80,7 @@
                       (recur value-end (conj spans [value-start value-end])))
                     spans)))
         column (fn [[start _]]
-                 (- start (inc (str/last-index-of text "\n" (dec start)))))]
+                 (- start (inc (or (str/last-index-of text "\n" (dec start)) -1))))]
     (when-not (= (count spans) (count values))
       (throw (ex-info "EDN key count does not match replacements"
                       {:key key :found (count spans) :expected (count values)})))
@@ -93,6 +98,19 @@
       (let [end-index (form-end text index)]
         (recur (skip-whitespace text end-index)
                (conj spans [index end-index]))))))
+
+(defn replace-vector-forms [text key keep? new-values]
+  (let [span (key-value-span text key)
+        [start end] span
+        preserved (keep (fn [[form-start form-end]]
+                          (let [raw (subs text form-start form-end)
+                                value (edn/read-string raw)]
+                            (when (keep? value) raw)))
+                        (child-form-spans text start end))
+        replacement (str "[\n"
+                         (str/join "\n" (concat preserved (map render-edn new-values)))
+                         "\n]")]
+    (replace-span text span replacement)))
 
 (defn replace-assets [text keep? new-assets]
   (let [span (key-value-span text :assets)

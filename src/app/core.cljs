@@ -43,9 +43,13 @@
 (defonce tts-cleanup (atom nil))
 (defonce fullscreen-cleanup (atom nil))
 (defonce auto-advance-timer (atom nil))
+(defonce countdown-timer (atom nil))
 (defonce playback-generation (atom 0))
 
-(declare advance! stop-speech!)
+(declare advance! stop-speech! start-countdown! cancel-countdown!)
+
+(defn now-ms []
+  (js/Date.now))
 
 (defn action-link [href label]
   (let [props {:skin config/component-skin
@@ -126,9 +130,13 @@
 (defn auto-mode? [state]
   (and (:immersive? state) (immersive-lesson? state)))
 
+(defn requires-start? [state]
+  (true? (:requires-start? (lesson-playback state))))
+
 (defn auto-prompt? [state]
-  (and (auto-mode? state)
-       (true? (:auto-prompt? (lesson-playback state)))))
+  (and (true? (:auto-prompt? (lesson-playback state)))
+       (or (auto-mode? state)
+           (and (requires-start? state) (:lesson-started? state)))))
 
 (defn auto-reference? [state]
   (and (auto-mode? state)
@@ -143,6 +151,11 @@
   (when-let [timer @auto-advance-timer]
     (js/clearTimeout timer))
   (reset! auto-advance-timer nil))
+
+(defn cancel-countdown! []
+  (when-let [timer @countdown-timer]
+    (js/clearInterval timer))
+  (reset! countdown-timer nil))
 
 (defn- set-body-immersive! [enabled?]
   (when (and (exists? js/document) (.-body js/document))
@@ -270,8 +283,48 @@
   (tts/stop!)
   (swap! practice-state assoc :tts-status :idle :voice-input-status :idle))
 
+(defn start-countdown! []
+  (cancel-countdown!)
+  (let [state @practice-state]
+    (when (and (session/timer-running? state)
+               (some? (:deadline-ms state)))
+      (reset! countdown-timer
+              (js/setInterval
+               (fn []
+                 (let [previous @practice-state
+                       next-state (session/tick (:pack previous) previous (now-ms))]
+                   (when-not (identical? previous next-state)
+                     (reset! practice-state next-state))
+                   (when (and (not (:lesson-complete? previous))
+                              (:lesson-complete? next-state))
+                     (cancel-countdown!)
+                     (cancel-auto-advance!)
+                     (stop-speech!))))
+               200)))))
+
+(defn start-lesson! []
+  (cancel-auto-advance!)
+  (cancel-countdown!)
+  (stop-speech!)
+  (let [next-state (swap! practice-state
+                          (fn [state]
+                            (session/start-lesson (:pack state) state (now-ms))))]
+    (start-countdown!)
+    (when (auto-prompt? next-state)
+      (play-prompt!))))
+
+(defn retry! []
+  (cancel-auto-advance!)
+  (stop-speech!)
+  (let [next-state (swap! practice-state
+                          (fn [state]
+                            (session/retry (:pack state) state)))]
+    (when (auto-prompt? next-state)
+      (play-prompt!))))
+
 (defn exit-immersive! []
   (cancel-auto-advance!)
+  (cancel-countdown!)
   (stop-speech!)
   (set-body-immersive! false)
   (swap! practice-state assoc
@@ -285,6 +338,7 @@
   (swap! practice-state assoc :immersive? true :fullscreen-error? false)
   (set-body-immersive! true)
   (request-browser-fullscreen!)
+  (start-countdown!)
   (when (auto-prompt? @practice-state)
     (play-prompt!)))
 
@@ -309,34 +363,52 @@
   ([choice-id]
    (answer! choice-id nil))
   ([choice-id input-method]
+   (answer! choice-id input-method nil))
+  ([choice-id input-method expected-exercise-key]
    (let [state @practice-state
          exercise (session/current-exercise (:pack state) state)
+         current-key (when exercise [(:exercise/id exercise) (:exercise/version exercise)])
          correct-ids (reading/correct-choice-ids exercise (:response-mode state))]
-     (cancel-auto-advance!)
-     (stop-speech!)
-     (let [next-state (swap! practice-state
-                             (fn [current]
-                               (merge current
-                                      (session/answer (:pack current) current choice-id
-                                                      correct-ids input-method))))]
-       (cond
-         (auto-reference? next-state)
-         (play-reference!)
+     (when (or (nil? expected-exercise-key) (= expected-exercise-key current-key))
+       (cancel-auto-advance!)
+       (stop-speech!)
+       (let [next-state (swap! practice-state
+                               (fn [current]
+                                 (session/answer (:pack current) current choice-id
+                                                 correct-ids input-method (now-ms))))]
+         (cond
+           (and (:lesson-complete? next-state)
+                (not (:lesson-complete? state)))
+           (do
+             (cancel-countdown!)
+             (cancel-auto-advance!))
 
-         (some? (auto-advance-ms next-state))
-         (schedule-auto-advance!))))))
+           (session/current-correct? (:pack next-state) next-state)
+           (advance!)
+
+           (auto-reference? next-state)
+           (play-reference!)
+
+           (some? (auto-advance-ms next-state))
+           (schedule-auto-advance!)))))))
 
 (defn advance! []
   (cancel-auto-advance!)
   (stop-speech!)
   (let [next-state (swap! practice-state
                           (fn [state]
-                            (merge state (session/advance (:pack state) state))))]
+                            (session/advance (:pack state) state (now-ms))))]
+    (if (:lesson-complete? next-state)
+      (cancel-countdown!)
+      (when (and (session/timer-running? next-state)
+                 (nil? @countdown-timer))
+        (start-countdown!)))
     (when (auto-prompt? next-state)
       (play-prompt!))))
 
 (defn restart! []
   (cancel-auto-advance!)
+  (cancel-countdown!)
   (stop-speech!)
   (let [next-state (swap! practice-state
                           (fn [state]
@@ -381,8 +453,15 @@
 (defn- sound-mode? [state]
   (= :sound->grapheme (:response-mode state)))
 
+(defn- sound-prompt? [exercise state]
+  (or (sound-mode? state)
+      (= :sound->grapheme (get-in exercise [:prompt :mode]))))
+
+(defn- retry-lesson? [state]
+  (true? (get-in state [:pack :lessons (:lesson-index state) :retry-on-error?])))
+
 (defn- word-animation-view [exercise state]
-  (when-not (sound-mode? state)
+  (when-not (sound-prompt? exercise state)
     (when-let [[hint asset]
                (some (fn [candidate]
                        (let [asset (asset-by-id state (:animation-asset/id candidate))]
@@ -570,18 +649,25 @@
   (let [prompt (:prompt exercise)
         locale (current-locale state)
         grapheme (:grapheme prompt)
-        upper (:grapheme-upper prompt)]
+        upper (:grapheme-upper prompt)
+        letter-name? (= :sound->grapheme (:mode prompt))
+        hidden? (sound-prompt? exercise state)
+        audio-label (if letter-name? "Écouter la lettre" "Écouter la consigne")]
     [:div.exercise-prompt
      [:div.prompt-visual
-      [:p.grapheme-display {:lang locale}
-       (if upper (str grapheme " · " upper) grapheme)]
+      (when-not hidden?
+        [:p.grapheme-display {:lang locale}
+         (if upper (str grapheme " · " upper) grapheme)])
       [word-animation-view exercise state]]
      [:p.app-lead
       (reading/localized-text (:instruction/i18n prompt) locale)]
-     (if (auto-mode? state)
-       [:p.auto-playback-label "Lecture automatique de la consigne"]
+     (if (auto-prompt? state)
+       [:p.auto-playback-label
+        (if letter-name?
+          "Lecture automatique du nom de la lettre"
+          "Lecture automatique de la consigne")]
        [audio-button state (reading/prompt-speech-text exercise)
-        "Écouter la consigne" (get-in prompt [:audio-asset/id])])
+        audio-label (get-in prompt [:audio-asset/id])])
      [voice-input-button exercise state]
      (when-let [message (voice-status-message (:voice-input-status state))]
        [:p.tts-notice {:role "status"} message])]))
@@ -594,8 +680,10 @@
          selected? (= choice-id (:selected-choice state))
          answered? (:answered? state)
          correct? (reading/correct-choice? exercise choice-id (:response-mode state))
+         reveal-correct? (and answered? correct?
+                              (or (not (retry-lesson? state)) selected?))
          variant (cond
-                   (and answered? correct?) :primary
+                   reveal-correct? :primary
                    (and answered? selected?) :danger
                    :else :tonal)]
      [button/button
@@ -605,7 +693,8 @@
        :class (str "answer-button" (when minimal? " minimal-answer"))
        :disabled answered?
        :aria-pressed selected?
-       :on-click #(answer! choice-id)}
+       :on-click #(answer! choice-id nil
+                           [(:exercise/id exercise) (:exercise/version exercise)])}
       (reading/choice-label choice (current-locale state))])))
 
 (defn- correct-choice [exercise state]
@@ -620,6 +709,7 @@
           correct (correct-choice exercise state)
           expected (get-in exercise [:answer-key :expected])
           lesson (session/current-lesson (:pack state) state)
+          retry? (and (:retry-on-error? lesson) (not correct?))
           last? (= (:exercise-index state)
                    (dec (count (:exercise-refs lesson))))]
       [:div.feedback
@@ -627,13 +717,22 @@
         :role "status"
         :aria-live "polite"}
        [:h3 (if correct? "Bravo !" "Pas encore")]
-       [:p "Bonne réponse : "
-        [:strong (reading/choice-label correct (current-locale state))]]
-       (when expected
+       (if retry?
+         [:p "Écoute encore le nom de la lettre, puis réessaie."]
+         [:p "Bonne réponse : "
+          [:strong (reading/choice-label correct (current-locale state))]])
+       (when (and expected (not retry?))
          [:p (str "Graphème : " (:grapheme expected)
                   " · Son : " (:phoneme expected))])
-       (if (auto-mode? state)
+       (cond
+         retry?
+         [audio-button state (reading/prompt-speech-text exercise)
+          "Réécouter la lettre" (get-in exercise [:prompt :audio-asset/id])]
+
+         (auto-mode? state)
          [:p.auto-playback-label "Lecture automatique de la réponse"]
+
+         :else
          [audio-button state (reading/reference-speech-text exercise)
           "Écouter la réponse"
           (get-in exercise [:answer-key :reference-answer :audio-asset/id])])
@@ -642,8 +741,11 @@
          :variant :primary
          :size :lg
          :class "app-button"
-         :on-click #(advance!)}
-        (if last? "Terminer la leçon" "Exercice suivant")]])))
+         :on-click (if retry? #(retry!) #(advance!))}
+        (cond
+          retry? "Réessayer"
+          last? "Terminer la leçon"
+          :else "Exercice suivant")]])))
 
 (defn- minimal-toolbar [exercise state]
   (let [voice? (and (voice-input-available? exercise state)
@@ -789,21 +891,82 @@
           :on-click #(next-lesson!)}
          "→"])]]))
 
+(defn- scoring-rule [state]
+  (get-in state [:pack :lessons (:lesson-index state) :scoring]))
+
+(defn- scoreboard-view [state]
+  (when (scoring-rule state)
+    (let [remaining (session/remaining-seconds state)]
+      [:div.scoreboard {:aria-label "Score et temps"}
+       [:span.score-value {:data-score (:score state)
+                           :role "status" :aria-live "polite"}
+        (str "Score : " (:score state) " points")]
+       (when (some? remaining)
+         [:span.timer-value {:data-remaining-ms (:remaining-ms state)
+                             :role "timer" :aria-live "off"}
+          (str "Temps : " remaining " s")])])))
+
+(defn- lesson-start-view [state]
+  (let [lesson (session/current-lesson (:pack state) state)
+        rule (:scoring lesson)
+        total (count (:exercise-refs lesson))
+        locale (current-locale state)]
+    [card/card
+     {:skin config/component-skin
+      :class "app-status lesson-player lesson-start"
+      :data-lesson-start "true"
+      :aria-labelledby "lesson-start-title"}
+     [:p.draft-notice
+      "Brouillon d’entraînement local : audio à valider. Aucun crédit ni classement."]
+     [:h2 {:id "lesson-start-title"} (lesson-title state)]
+     [:p.app-lead
+      (reading/localized-text (:description/i18n lesson) locale)]
+     (when rule
+       [:ul.lesson-rules
+        [:li (str total " exercices"
+                  (when-let [limit-ms (:time-limit-ms rule)]
+                    (str " et " (quot limit-ms 1000) " secondes")) ".")]
+        [:li (str "+" (:correct-points rule) " par bonne réponse, "
+                  (:mistake-points rule) " par erreur.")]
+        [:li (str "+" (:completion-bonus rule) " à la fin et +"
+                  (:time-bonus-per-second rule) " par seconde restante.")]])
+     [button/button
+      {:skin config/component-skin
+       :variant :primary
+       :size :lg
+       :class "app-button start-lesson-button"
+       :on-click #(start-lesson!)}
+      "Commencer"]]))
+
+(defn- score-breakdown-view [state]
+  (when (scoring-rule state)
+    [:div.score-breakdown
+     [:p.final-score (str "Score final : " (:score state) " points")]
+     [:p (str "Points des réponses : " (:attempt-points state))]
+     [:p (str "Bonus de fin : " (:completion-bonus state))]
+     [:p (str "Bonus de temps : " (:time-bonus state))]]))
+
 (defn- standard-exercise-view [state]
   (let [exercise (session/current-exercise (:pack state) state)
         lesson (session/current-lesson (:pack state) state)
-        total (count (:exercise-refs lesson))]
+        total (count (:exercise-refs lesson))
+        letter-name? (= :sound->grapheme (get-in exercise [:prompt :mode]))]
     [card/card
      {:skin config/component-skin
-      :class "app-status lesson-player"
-      :aria-labelledby "exercise-title"}
+      :class (str "app-status lesson-player" (when letter-name? " alphabet-lesson"))
+      :aria-labelledby "exercise-title"
+      :data-exercise (inc (:exercise-index state))
+      :data-exercise-total total
+      :data-lesson-id (:lesson/id lesson)}
      [immersive-controls state]
      [:p.draft-notice
       "Brouillon d’entraînement local : audio à valider. Aucun crédit ni classement."]
      [:div.lesson-meta
       [:span (lesson-title state)]
       [:span (str "Exercice " (inc (:exercise-index state)) " / " total)]]
-     [:h2 {:id "exercise-title"} "Associe le graphème au son"]
+     [scoreboard-view state]
+     [:h2 {:id "exercise-title"}
+      (if letter-name? "Retrouve la lettre entendue" "Associe le graphème au son")]
      [prompt-view exercise state]
      [:div.answer-list {:role "group" :aria-label "Réponses"}
       (for [choice (response-choices exercise state)]
@@ -822,17 +985,22 @@
         lesson (session/current-lesson pack state)
         total (count (:exercise-refs lesson))
         correct (session/correct-count pack state)
-        passed? (session/lesson-passed? pack state)]
+        passed? (session/lesson-passed? pack state)
+        expired? (= :expired (:timer-status state))]
     [card/card
      {:skin config/component-skin
       :class "app-status lesson-player"
-      :aria-labelledby "lesson-complete-title"}
+      :aria-labelledby "lesson-complete-title"
+      :data-timer-status (:timer-status state)}
      [immersive-controls state]
-     [:h2 {:id "lesson-complete-title"} "Leçon terminée"]
+     [:h2 {:id "lesson-complete-title"}
+      (if expired? "Temps écoulé" "Leçon terminée")]
      [:p.lesson-score (str correct " / " total " bonnes réponses")]
-     [:p (if passed?
-           "Objectif atteint !"
-           "Continue à t’entraîner pour atteindre l’objectif.")]
+     [score-breakdown-view state]
+     [:p (cond
+           expired? "Recommence pour améliorer ton score."
+           passed? "Objectif atteint !"
+           :else "Continue à t’entraîner pour atteindre l’objectif.")]
      [:div.lesson-actions
       [button/button
        {:skin config/component-skin
@@ -874,6 +1042,9 @@
         :on-click #(retry-load!)}
        "Réessayer"]]]
 
+    (and (requires-start? state) (not (:lesson-started? state)))
+    [lesson-start-view state]
+
     (:lesson-complete? state)
     [lesson-complete-view state]
 
@@ -885,8 +1056,9 @@
    [:p.app-eyebrow "French reading · mobile first"]
    [:h1 "Read, calculate, and play."]
    [:p.app-lead
-    "Practice French letter sounds and short words with bundled audio, "
-    "animated Three.js word hints, and text-based fallbacks."]
+    "Practice French letter sounds, short words, and all 26 letter names with "
+    "bundled audio, a timed alphabet challenge, animated Three.js word hints, "
+    "and text-based fallbacks."]
    [:div.app-actions
     [action-link "#lesson-player" "Start French lessons"]]])
 
@@ -901,7 +1073,9 @@
     [:li "Property-based tests on JVM Clojure and Node ClojureScript"]
     [:li "Matching JVM and Node command-line workflows"]
     [:li "Reusable components with switchable skins and color themes"]
-    [:li "French letter-sound lessons with bundled audio and Three.js word animations"]]])
+    [:li "Four French lessons with prosody-aware bundled audio"]
+    [:li "Timed 26-letter alphabet practice with retries and score bonuses"]
+    [:li "Three.js word animations with static and reduced-motion fallbacks"]]])
 
 (defn app
   ([] (app @(rf/subscribe [::theme/current]) @practice-state))

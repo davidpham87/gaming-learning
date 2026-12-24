@@ -153,7 +153,16 @@
    [:layout {:optional true} [:enum :standard :minimal]]
    [:auto-prompt? {:optional true} :boolean]
    [:auto-reference? {:optional true} :boolean]
+   [:requires-start? {:optional true} :boolean]
    [:auto-advance-ms {:optional true} [:int {:min 500 :max 60000}]]])
+
+(def lesson-scoring
+  [:map
+   [:correct-points [:int {:min 1}]]
+   [:mistake-points [:and :int [:fn neg?]]]
+   [:completion-bonus [:int {:min 0}]]
+   [:time-bonus-per-second [:int {:min 0}]]
+   [:time-limit-ms {:optional true} [:int {:min 1000}]]])
 
 (def lesson
   [:map
@@ -162,6 +171,8 @@
    [:title/i18n localized-text]
    [:description/i18n {:optional true} localized-text]
    [:playback {:optional true} lesson-playback]
+   [:retry-on-error? {:optional true} :boolean]
+   [:scoring {:optional true} lesson-scoring]
    [:exercise-refs
     [:vector
      [:map
