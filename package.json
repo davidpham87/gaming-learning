@@ -6,7 +6,7 @@
     "build": "npm run build:component-styles && clojure -M:cljs:cljs-test:shadow-cljs compile app node-cli node-test",
     "build:app": "npm run build:component-styles && clojure -M:cljs:shadow-cljs compile app",
     "build:cli": "clojure -M:cljs:shadow-cljs compile node-cli",
-    "build:component-styles": "clojure -M:cljs:component-styles -m copy-cljs-components-styles",
+    "build:component-styles": "clojure -M:cljs:scripts -m copy-cljs-components-styles",
     "build:pages": "rm -rf docs/assets/js docs/assets/cljs-components && npm run build:component-styles && clojure -M:cljs:shadow-cljs release app",
     "test": "npm run test:clj && npm run test:cljs",
     "test:clj": "clojure -X:test",

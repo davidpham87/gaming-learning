@@ -51,30 +51,38 @@
           (issue code path "Duplicate identifier" {:value value}))
         (duplicates values)))
 
-(defn collect-asset-references [node]
+(defn- collect-asset-references* [node path]
   (cond
     (map? node)
     (mapcat (fn [[key value]]
-              (cond
-                (contains? single-asset-reference-keys key)
-                [{:key key :asset/id value}]
+              (let [reference-path (conj path key)]
+                (cond
+                  (contains? single-asset-reference-keys key)
+                  [{:key key :asset/id value :path reference-path}]
 
-                (contains? vector-asset-reference-keys key)
-                (if (sequential? value)
-                  (mapv (fn [asset-id]
-                          {:key key :asset/id asset-id})
-                        value)
-                  [{:key key :asset/id value}])
+                  (contains? vector-asset-reference-keys key)
+                  (if (sequential? value)
+                    (mapv (fn [[index asset-id]]
+                            {:key key
+                             :asset/id asset-id
+                             :path (conj reference-path index)})
+                          (map-indexed vector value))
+                    [{:key key :asset/id value :path reference-path}])
 
-                :else
-                (collect-asset-references value)))
+                  :else
+                  (collect-asset-references* value reference-path))))
             node)
 
     (sequential? node)
-    (mapcat collect-asset-references node)
+    (mapcat (fn [[index child]]
+              (collect-asset-references* child (conj path index)))
+            (map-indexed vector node))
 
     :else
     []))
+
+(defn collect-asset-references [node]
+  (collect-asset-references* node []))
 
 (defn- semantic-errors [pack exercise-types]
   (let [exercises (:exercises pack)
@@ -149,11 +157,13 @@
                  "Answer key references an unknown choice"
                  {:choice/id choice-id}))
         asset-reference-errors
-        (for [{reference-key :key asset-id :asset/id}
+        (for [{reference-key :key
+               asset-id :asset/id
+               reference-path :path}
               (collect-asset-references (dissoc pack :assets))
               :when (not (contains? asset-ids asset-id))]
           (issue :missing-asset
-                 []
+                 reference-path
                  "Content references an unknown asset"
                  {:reference/key reference-key :asset/id asset-id}))
         timing-errors

@@ -8,6 +8,10 @@
 (defn- error-codes [pack]
   (set (map :code (content/validate-pack pack generators/registered-types))))
 
+(defn- missing-asset-error [pack]
+  (first (filter #(= :missing-asset (:code %))
+                 (content/validate-pack pack generators/registered-types))))
+
 (defspec valid-packs-have-no-semantic-errors 100
   (prop/for-all [pack generators/pack]
     (empty? (content/validate-pack pack generators/registered-types))))
@@ -24,13 +28,24 @@
 
 (defspec missing-asset-reference-is-detected 100
   (prop/for-all [pack generators/non-empty-pack]
-    (let [broken (assoc-in pack [:exercises 0 :prompt :audio-asset/id] "missing-asset")]
-      (contains? (error-codes broken) :missing-asset))))
+    (let [broken (assoc-in pack [:exercises 0 :prompt :audio-asset/id] "missing-asset")
+          error (missing-asset-error broken)]
+      (= [:exercises 0 :prompt :audio-asset/id] (:path error)))))
 
 (defspec pack-level-asset-reference-is-detected 100
   (prop/for-all [pack generators/pack]
-    (let [broken (assoc-in pack [:title/i18n "en-GB" :audio-asset/id] "missing-title-audio")]
-      (contains? (error-codes broken) :missing-asset))))
+    (let [broken (assoc-in pack [:title/i18n "en-GB" :audio-asset/id] "missing-title-audio")
+          error (missing-asset-error broken)]
+      (= [:title/i18n "en-GB" :audio-asset/id] (:path error)))))
+
+(defspec vector-asset-reference-path-is-detected 100
+  (prop/for-all [pack generators/non-empty-pack]
+    (let [broken (assoc-in pack
+                           [:exercises 0 :answer-key :reference-audio-asset/ids]
+                           ["missing-reference-audio"])
+          error (missing-asset-error broken)]
+      (= [:exercises 0 :answer-key :reference-audio-asset/ids 0]
+         (:path error)))))
 
 (defspec invalid-hint-timing-is-detected 100
   (prop/for-all [pack generators/non-empty-pack]

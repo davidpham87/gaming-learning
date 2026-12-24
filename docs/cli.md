@@ -69,6 +69,16 @@ npm run cli -- validate test/fixtures/pack.edn
 
 Nested `prompt`, `response`, `lessons`, and asset metadata remain open for subject adapters. Before ranked or high-stakes use, each exercise-type adapter must define learner-safe nested schemas so custom fields cannot smuggle answer material into a view.
 
+## JVM and Node parity
+
+CI captures `version`, `validate`, and `view` results from both runtimes and compares their parsed EDN values, so map printing order does not cause false failures:
+
+```bash
+clojure -M:scripts -m compare-edn /tmp/gaming-learning-jvm-view.edn /tmp/gaming-learning-node-view.edn
+```
+
+The comparator exits `0` for equal values, `1` for different values, and `2` for usage, file-reading, or EDN-parsing errors. Missing-asset validation errors include the exact content path, including vector indexes.
+
 ## Pages build
 
 ```bash
