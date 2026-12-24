@@ -177,8 +177,9 @@
         references (filter #(= :audio-asset/id (:key %))
                            (content/collect-asset-references (dissoc pack :assets)))]
     (is (= 73 (count assets)))
-    (is (= 423920 (reduce + (map :media/bytes assets))))
+    (is (= 983232 (reduce + (map :media/bytes assets))))
     (is (= (set (keys assets-by-id)) (set (map :asset/id references))))
+    (is (not (str/includes? (pr-str assets) "eSpeak")))
     (doseq [asset assets]
       (let [file (io/file "docs" (:media/uri asset))]
         (is (.isFile file) (str "Missing " file))
@@ -187,9 +188,22 @@
             (is (= (:media/bytes asset) (count bytes)))
             (is (= (:media/sha-256 asset) (sha-256 bytes)))
             (is (= (:asset/id asset)
-                   (str "audio-fr-" (subs (:media/text-sha-256 asset) 0 12)))))))
+                   (str "audio-fr-kokoro-" (subs (:media/text-sha-256 asset) 0 12)))))))
       (is (= "audio/mpeg" (:media/mime asset)))
       (is (pos? (:duration-ms asset)))
+      (is (= "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
+             (:media/engine asset)))
+      (is (= "ff_siwis" (:media/voice asset)))
+      (is (= 1 (:media/rate asset)))
+      (is (= 24000 (:media/sample-rate-hz asset)))
+      (is (= "litert-community/Kokoro-82M" (:media/model-repository asset)))
+      (is (= "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
+             (:media/model-revision asset)))
+      (is (= "e7b931ee5d4b7104012a838c9eee240d19ea69cb3ca269041a3274f83dbb7fa1"
+             (:media/model-sha-256 asset)))
+      (is (= "64 kbps mono" (:media/encoding asset)))
+      (is (str/includes? (:media/encoder asset) "LAME"))
+      (is (= "Apache-2.0" (get-in asset [:license :usage/rights :license])))
       (is (= :draft (:upload/status asset))))
     (doseq [exercise (:exercises pack)
             [asset-id text] [[(get-in exercise [:prompt :audio-asset/id])

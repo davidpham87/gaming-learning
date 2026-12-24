@@ -41,10 +41,15 @@ The versioned source pack is `docs/packs/french-foundations.edn`. Generic pack v
 Regenerate the bundled draft audio and its pack metadata from the repository root:
 
 ```bash
+scripts/download_mediapipe_tts.sh
+export MEDIAPIPE_PYTHON=/tmp/gaming-learning-mediapipe-venv/bin/python
+export MEDIAPIPE_KOKORO_MODEL=/tmp/gaming-learning-mediapipe/kokoro_int8_fp16.litertlm
 clojure -M:scripts -m generate-french-audio
 ```
 
-The generator requires `espeak-ng` and `lame` on `PATH`. It uses the French `fr-fr` voice at rate 145 and encodes mono 32-kbit/s MP3. Asset IDs use the first 12 hexadecimal characters of the NFC-normalized source-text SHA-256. The current run produces 73 unique files totaling 423,920 bytes; repeated generation is idempotent. Provenance and the review requirement are recorded in `docs/assets/audio/fr/LICENSE.md` and in each pack asset.
+The downloader pins MediaPipe 1.5.0 and the [Kokoro-82M model](https://huggingface.co/litert-community/Kokoro-82M) at revision `8129e71b215716f408fc459ffc4b39cb98c9b8e0`, then verifies the model's SHA-256. The 294,783,298-byte model is cached under `/tmp` by default and is intentionally not committed to Git. Synthesis runs locally with the French `ff_siwis` neural voice at normal rate `1`; no cloud inference is used. The same model and voice were also verified through the [MediaPipe Web SDK](https://developers.google.com/edge/mediapipe/solutions/audio/text_to_speech#web) with self-hosted WASM, while batch generation uses the local Python runtime for speed.
+
+The generator replaces the previous robotic eSpeak audio with 24 kHz mono PCM encoded as 64-kbit/s MP3. Engine-specific `audio-fr-kokoro-<digest>` IDs prevent stale browser caches. The current run produces 73 unique files totaling 983,232 bytes; a second run produced identical pack and audio hashes. Provenance and the review requirement are recorded in `docs/assets/audio/fr/LICENSE.md` and in each pack asset. `lame` must be on `PATH`.
 
 ## Immersive first lesson
 
@@ -70,7 +75,7 @@ The other two lessons retain manual audio and navigation. Automatic playback nev
 - Browser `SpeechSynthesis` is only a fallback for a missing asset, unsupported HTMLAudio, a file error, or a rejected `.play()` promise. It selects a French voice only when the browser reports `localService=true`, preferring exact `fr-FR` and then another French locale. There is no silent cloud-TTS fallback.
 - Voice lists are refreshed through `voiceschanged`; fallback playback uses rate `0.85` and can be replayed or cancelled in manual mode. If neither authored audio nor a suitable local voice exists, audio controls are disabled and visible text plus choices remain fully usable.
 - No audio plays before the learner activates an audio control or the immersive start button. Navigation, exit, or a new playback/recognition request cancels stale audio, speech, and recognition; navigation and new recognition also cancel pending timers. Automatic advancement is scheduled exactly once after reference audio ends or all fallbacks fail.
-- The generated voice is synthetic and remains a draft until French pronunciation review. Bundled playback and fallback behavior do not prove pronunciation quality or audible output on every learner device.
+- The bundled voice is neural Kokoro `ff_siwis`, generated locally rather than with eSpeak. It remains a draft until French pronunciation review. Neural synthesis and bundled playback do not prove pronunciation quality or audible output on every learner device.
 
 Verification includes JVM/CLJS adapter tests, all 36 foundation exercises, forced file-error fallback, mobile layouts at 320 pixels, and real Chromium Web Audio analysis. All 73 MP3s decode to non-silent PCM; sampled app playback also produces non-zero analyser data. These checks do not replace testing on the learner's phone or browser.
 
@@ -92,7 +97,7 @@ Before publication:
 
 - A French reviewer must approve every mapping, word, prompt, generated prompt, and reference answer on representative devices.
 - Answer keys must move behind an authorized service, with learners receiving redacted views.
-- A small on-device French TTS model must be evaluated only if authored audio and local browser voices are insufficient.
+- Runtime on-device TTS playback must be evaluated only if the pregenerated Kokoro audio and local browser voices are insufficient; offline MediaPipe generation is already implemented.
 - The production on-device recognizer, structured confidence/provenance, privacy review, and accent/device evaluation remain mandatory for vocal answers.
 - Generic lesson-upload caching, retention controls, and license workflows remain open; the bundled generator already records source-text digests, file checksums, engine/voice/rate, durations, and draft review status.
 
@@ -100,7 +105,9 @@ Before publication:
 
 - `docs/packs/french-foundations.edn` — versioned draft curriculum, voice aliases, answer metadata, and authored-audio provenance.
 - `docs/assets/audio/fr/` — 73 generated MP3 files and their license/review guide.
-- `scripts/generate_french_audio.clj` — reproducible audio generation and pack asset metadata.
+- `scripts/download_mediapipe_tts.sh` and `scripts/requirements-mediapipe.txt` — pinned local SDK/model download and SHA-256 verification.
+- `scripts/mediapipe_tts.py` — local Kokoro synthesis with SDK/model/voice/PCM validation.
+- `scripts/generate_french_audio.clj` — reproducible batch orchestration, MP3 encoding, and pack asset metadata.
 - `src/learning/reading.cljc` — localized labels, deterministic choice checks, exact voice-alias matching, speech text, and reading metadata validation.
 - `src/learning/session.cljc` — versioned exercise selection, answers with optional input method, scoring, progression, and restart behavior.
 - `src/app/audio.cljs` — authored HTMLAudio playback, rejection/error handling, and stale-callback isolation.

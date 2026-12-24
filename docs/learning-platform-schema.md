@@ -197,7 +197,7 @@ For provisional letter-to-sound voice input, every `:response :choices` entry ma
 
 `learning.content/validate-pack` adds semantic checks for duplicate identities, versioned lesson references, registered exercise types, supported locales, difficulty references, answer choices, asset references, unique lesson positions, and hint-track timing. These checks are shared by the JVM and Node CLIs and are covered by portable property-based tests.
 
-Open asset metadata can record the engine, voice, rate, source-text SHA-256, and review status in addition to the required license and optional file checksum/byte/duration fields. The French generator uses stable `audio-fr-<digest>` IDs derived from NFC-normalized source text, not mutable titles. Its pack tests compare those digests with the actual prompt/reference text and verify every MP3's file checksum and length.
+Open asset metadata can record the engine, voice, rate, sample rate, model repository/revision/SHA-256, encoder, source-text SHA-256, and review status in addition to the required license and optional file checksum/byte/duration fields. The French generator uses local MediaPipe TextToSpeech with Kokoro-82M and stable `audio-fr-kokoro-<digest>` IDs derived from NFC-normalized source text, not mutable titles. Engine-specific IDs prevent stale caches. Its pack tests compare those digests with the actual prompt/reference text and verify every MP3's file checksum, length, and model provenance.
 
 ## 3. Exercise examples
 
