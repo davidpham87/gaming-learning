@@ -68,6 +68,24 @@
                  :entry/delta -1
                  :reverses/entry-id nil)))))
 
+(deftest lesson-playback-validates-automatic-timing
+  (let [lesson {:schema/version 1
+                :lesson/id "lesson-1"
+                :title/i18n {"fr-FR" {:text "Premiers sons"}}
+                :exercise-refs []
+                :completion-rule {}}]
+    (is (schema/valid? schema/lesson
+                       (assoc lesson :playback
+                              {:immersive? true
+                               :auto-prompt? true
+                               :auto-reference? true
+                               :auto-advance-ms 500})))
+    (doseq [delay [-1 0 499 60001 1.5]]
+      (is (not (schema/valid? schema/lesson
+                              (assoc lesson :playback {:auto-advance-ms delay})))))
+    (is (not (schema/valid? schema/lesson
+                            (assoc lesson :playback {:auto-prompt? "yes"}))))))
+
 (deftest supporting-schemas-accept-valid-values
   (testing "Attempt"
     (is (schema/valid-attempt?

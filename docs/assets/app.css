@@ -17,6 +17,10 @@ body {
   min-height: 100dvh;
 }
 
+body.immersive-active {
+  overflow: hidden;
+}
+
 button,
 a,
 input,
@@ -213,6 +217,60 @@ h2 {
   scroll-margin-top: 1rem;
 }
 
+.lesson-section.immersive,
+.lesson-section:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  align-items: center;
+  width: 100%;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  margin: 0;
+  padding: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) max(1rem, env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left));
+  overflow-y: auto;
+  background: var(--cc-bg-page);
+}
+
+.lesson-section::backdrop {
+  background: var(--cc-bg-page);
+}
+
+.lesson-section.immersive .lesson-player,
+.lesson-section:fullscreen .lesson-player {
+  width: min(100%, 64rem);
+  margin: auto;
+}
+
+.lesson-section.immersive .grapheme-display,
+.lesson-section:fullscreen .grapheme-display {
+  font-size: clamp(4rem, 24vw, 10rem);
+}
+
+.immersive-controls {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.immersive-button {
+  width: 100%;
+}
+
+.immersive-help,
+.auto-playback-label {
+  margin: 0;
+  color: var(--cc-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.auto-playback-label {
+  font-weight: 650;
+}
+
 .draft-notice {
   margin: 0 0 1rem;
   padding: 0.75rem 1rem;
@@ -349,6 +407,15 @@ h2 {
 }
 
 @media (min-width: 48rem) {
+  .immersive-controls {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+
+  .immersive-button {
+    width: auto;
+  }
+
   .app-header {
     flex-direction: row;
     align-items: center;

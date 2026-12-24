@@ -1,5 +1,6 @@
 (ns learning.content-test
   (:require [clojure.test.check.clojure-test :refer [defspec]]
+            [clojure.test.check.generators :as gen]
             [clojure.test.check.properties :as prop]
             [learning.content :as content]
             [learning.generators :as generators]
@@ -59,6 +60,18 @@
                                               :end-ms 5
                                               :animation/clip "clip"}]}}])]
       (contains? (error-codes broken) :invalid-hint-timing))))
+
+(defspec playback-delay-bounds-are-enforced 100
+  (prop/for-all [pack generators/non-empty-pack
+                 delay (gen/choose -100 60100)]
+    (let [candidate (assoc-in pack [:lessons 0 :playback]
+                              {:immersive? true
+                               :auto-prompt? true
+                               :auto-reference? true
+                               :auto-advance-ms delay})]
+      (if (<= 500 delay 60000)
+        (empty? (content/validate-pack candidate generators/registered-types))
+        (contains? (error-codes candidate) :schema/invalid)))))
 
 (defspec learner-view-is-valid-and-redacted 100
   (prop/for-all [pack generators/pack]

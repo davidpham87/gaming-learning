@@ -26,13 +26,21 @@
           :error nil
           :tts-status :idle
           :tts-supported false
-          :tts-voices []}
+          :tts-voices []
+          :immersive? false
+          :fullscreen? false
+          :fullscreen-error? false}
          (session/start)))
 
 (defonce practice-state (r/atom (initial-state)))
 (defonce react-root (atom nil))
 (defonce pack-request-started? (atom false))
 (defonce tts-cleanup (atom nil))
+(defonce fullscreen-cleanup (atom nil))
+(defonce auto-advance-timer (atom nil))
+(defonce playback-generation (atom 0))
+
+(declare advance!)
 
 (defn action-link [href label]
   (let [props {:skin config/component-skin
@@ -98,47 +106,196 @@
            (merge state {:status :loading :error nil} (session/start))))
   (start-pack-load!))
 
+(defn lesson-playback [state]
+  (get-in state [:pack :lessons (:lesson-index state) :playback] {}))
+
+(defn immersive-lesson? [state]
+  (true? (:immersive? (lesson-playback state))))
+
+(defn auto-mode? [state]
+  (and (:immersive? state) (immersive-lesson? state)))
+
+(defn auto-prompt? [state]
+  (and (auto-mode? state)
+       (true? (:auto-prompt? (lesson-playback state)))))
+
+(defn auto-reference? [state]
+  (and (auto-mode? state)
+       (true? (:auto-reference? (lesson-playback state)))))
+
+(defn auto-advance-ms [state]
+  (when (auto-mode? state)
+    (:auto-advance-ms (lesson-playback state))))
+
+(defn cancel-auto-advance! []
+  (swap! playback-generation inc)
+  (when-let [timer @auto-advance-timer]
+    (js/clearTimeout timer))
+  (reset! auto-advance-timer nil))
+
+(defn- set-body-immersive! [enabled?]
+  (when (and (exists? js/document) (.-body js/document))
+    (.toggle (.-classList (.-body js/document)) "immersive-active" enabled?)))
+
+(defn- exit-browser-fullscreen! []
+  (when (and (exists? js/document)
+             (.-fullscreenElement js/document)
+             (fn? (.-exitFullscreen js/document)))
+    (let [result (.exitFullscreen js/document)]
+      (when result
+        (.catch result (fn [_] nil))))))
+
+(defn- request-browser-fullscreen! []
+  (let [element (when (exists? js/document)
+                  (.getElementById js/document "lesson-player"))]
+    (if (and element (fn? (.-requestFullscreen element)))
+      (try
+        (let [request (.requestFullscreen element)]
+          (when request
+            (-> request
+                (.then (fn [_]
+                         (swap! practice-state assoc
+                                :fullscreen? true :fullscreen-error? false)))
+                (.catch (fn [_]
+                          (swap! practice-state assoc
+                                 :fullscreen? false :fullscreen-error? true))))))
+        (catch :default _
+          (swap! practice-state assoc :fullscreen? false :fullscreen-error? true)))
+      (swap! practice-state assoc :fullscreen? false :fullscreen-error? true))))
+
 (defn- status-keyword [value]
   (if (keyword? value) value (keyword (str value))))
 
-(defn speak-text! [text]
-  (if (str/blank? text)
-    (swap! practice-state assoc :tts-status :voice-unavailable)
-    (do
-      (swap! practice-state assoc :tts-status :speaking)
-      (let [result (tts/speak!
-                    text
-                    {:locale tts/default-locale
-                     :on-end #(swap! practice-state assoc :tts-status :idle)
-                     :on-error #(swap! practice-state assoc
-                                       :tts-status (status-keyword %))})]
-        (when-not (= :speaking result)
-          (swap! practice-state assoc :tts-status result))))))
+(defn speak-text!
+  ([text]
+   (speak-text! text {}))
+  ([text {:keys [on-end on-error]}]
+   (if (str/blank? text)
+     (do
+       (swap! practice-state assoc :tts-status :voice-unavailable)
+       (when on-error (on-error :voice-unavailable)))
+     (do
+       (swap! practice-state assoc :tts-status :speaking)
+       (let [result (tts/speak!
+                     text
+                     {:locale tts/default-locale
+                      :on-end (fn []
+                                (swap! practice-state assoc :tts-status :idle)
+                                (when on-end (on-end)))
+                      :on-error (fn [error]
+                                  (swap! practice-state assoc
+                                         :tts-status (status-keyword error))
+                                  (when on-error (on-error error)))})]
+         (when-not (= :speaking result)
+           (swap! practice-state assoc :tts-status result)))))))
+
+(defn play-prompt! []
+  (let [state @practice-state]
+    (when-not (:lesson-complete? state)
+      (when-let [exercise (session/current-exercise (:pack state) state)]
+        (speak-text! (reading/prompt-speech-text exercise))))))
+
+(defn schedule-auto-advance! []
+  (when-let [delay-ms (auto-advance-ms @practice-state)]
+    (cancel-auto-advance!)
+    (let [generation @playback-generation
+          lesson-index (:lesson-index @practice-state)
+          exercise-index (:exercise-index @practice-state)]
+      (reset! auto-advance-timer
+              (js/setTimeout
+               (fn []
+                 (reset! auto-advance-timer nil)
+                 (let [state @practice-state]
+                   (when (and (= generation @playback-generation)
+                              (auto-mode? state)
+                              (:answered? state)
+                              (= lesson-index (:lesson-index state))
+                              (= exercise-index (:exercise-index state)))
+                     (advance!))))
+               delay-ms)))))
+
+(defn play-reference! []
+  (let [state @practice-state]
+    (when-let [exercise (session/current-exercise (:pack state) state)]
+      (cancel-auto-advance!)
+      (let [text (reading/reference-speech-text exercise)]
+        (if (auto-reference? state)
+          (speak-text! text
+                       {:on-end #(schedule-auto-advance!)
+                        :on-error (fn [_] (schedule-auto-advance!))})
+          (speak-text! text))))))
 
 (defn stop-speech! []
   (tts/stop!)
   (swap! practice-state assoc :tts-status :idle))
 
-(defn answer! [choice-id]
+(defn exit-immersive! []
+  (cancel-auto-advance!)
   (stop-speech!)
-  (swap! practice-state
-         (fn [state]
-           (merge state (session/answer (:pack state) state choice-id)))))
+  (set-body-immersive! false)
+  (swap! practice-state assoc
+         :immersive? false :fullscreen? false :fullscreen-error? false)
+  (exit-browser-fullscreen!))
+
+(defn start-immersive! []
+  (cancel-auto-advance!)
+  (stop-speech!)
+  (swap! practice-state assoc :immersive? true :fullscreen-error? false)
+  (set-body-immersive! true)
+  (request-browser-fullscreen!)
+  (when (auto-prompt? @practice-state)
+    (play-prompt!)))
+
+(defn sync-fullscreen! []
+  (when (exists? js/document)
+    (let [was-active? (true? (:fullscreen? @practice-state))
+          active? (some? (.-fullscreenElement js/document))]
+      (swap! practice-state assoc :fullscreen? active?)
+      (when (and was-active? (not active?) (:immersive? @practice-state))
+        (exit-immersive!)))))
+
+(defn init-fullscreen! []
+  (when-let [cleanup @fullscreen-cleanup]
+    (cleanup))
+  (when (exists? js/document)
+    (let [handler (fn [_] (sync-fullscreen!))]
+      (.addEventListener js/document "fullscreenchange" handler)
+      (reset! fullscreen-cleanup
+              (fn [] (.removeEventListener js/document "fullscreenchange" handler))))))
+
+(defn answer! [choice-id]
+  (cancel-auto-advance!)
+  (stop-speech!)
+  (let [next-state (swap! practice-state
+                          (fn [state]
+                            (merge state (session/answer (:pack state) state choice-id))))]
+    (cond
+      (auto-reference? next-state)
+      (play-reference!)
+
+      (some? (auto-advance-ms next-state))
+      (schedule-auto-advance!))))
 
 (defn advance! []
+  (cancel-auto-advance!)
   (stop-speech!)
-  (swap! practice-state
-         (fn [state]
-           (merge state (session/advance (:pack state) state)))))
+  (let [next-state (swap! practice-state
+                          (fn [state]
+                            (merge state (session/advance (:pack state) state))))]
+    (when (auto-prompt? next-state)
+      (play-prompt!))))
 
 (defn restart! []
+  (cancel-auto-advance!)
   (stop-speech!)
-  (swap! practice-state
-         (fn [state]
-           (merge state (session/restart-lesson state)))))
+  (let [next-state (swap! practice-state
+                          (fn [state]
+                            (merge state (session/restart-lesson state))))]
+    (when (auto-prompt? next-state)
+      (play-prompt!))))
 
 (defn next-lesson! []
-  (stop-speech!)
+  (exit-immersive!)
   (swap! practice-state
          (fn [state]
            (merge state (session/next-lesson (:pack state) state)))))
@@ -160,6 +317,32 @@
     (reset! tts-cleanup
             (tts/watch-voices!
              #(swap! practice-state assoc :tts-voices %)))))
+
+(defn- immersive-controls [state]
+  (when (immersive-lesson? state)
+    [:div.immersive-controls
+     (if (auto-mode? state)
+       [button/button
+        {:skin config/component-skin
+         :variant :tonal
+         :size :lg
+         :class "app-button secondary immersive-button"
+         :on-click #(exit-immersive!)}
+        "Quitter le mode immersif"]
+       [button/button
+        {:skin config/component-skin
+         :variant :primary
+         :size :lg
+         :class "app-button immersive-button"
+         :on-click #(start-immersive!)}
+        "Commencer en plein écran"])
+     [:p.immersive-help
+      (if (auto-mode? state)
+        "Audio et passage automatiques actifs. Tu peux aussi passer toi-même à l’exercice suivant."
+        "Cette leçon lira chaque consigne et réponse, puis passera automatiquement à l’exercice suivant.")]
+     (when (:fullscreen-error? state)
+       [:p.immersive-help
+        "Le plein écran natif est indisponible : le mode immersif reste affiché dans cette fenêtre."])]))
 
 (defn- audio-button [state text label]
   [button/button
@@ -216,8 +399,10 @@
         (if upper (str grapheme " · " upper) grapheme)])
      [:p.app-lead
       (reading/localized-text (:instruction/i18n prompt) locale)]
-     [audio-button state (reading/prompt-speech-text exercise)
-      "Écouter la consigne"]]))
+     (if (auto-mode? state)
+       [:p.auto-playback-label "Lecture automatique de la consigne"]
+       [audio-button state (reading/prompt-speech-text exercise)
+        "Écouter la consigne"])]))
 
 (defn- choice-view [exercise state choice]
   (let [choice-id (:choice/id choice)
@@ -261,8 +446,10 @@
        (when expected
          [:p (str "Graphème : " (:grapheme expected)
                   " · Son : " (:phoneme expected))])
-       [audio-button state (reading/reference-speech-text exercise)
-        "Écouter la réponse"]
+       (if (auto-mode? state)
+         [:p.auto-playback-label "Lecture automatique de la réponse"]
+         [audio-button state (reading/reference-speech-text exercise)
+          "Écouter la réponse"])
        [button/button
         {:skin config/component-skin
          :variant :primary
@@ -279,6 +466,7 @@
      {:skin config/component-skin
       :class "app-status lesson-player"
       :aria-labelledby "exercise-title"}
+     [immersive-controls state]
      [:p.draft-notice
       "Brouillon d’entraînement local : audio à valider. Aucun crédit ni classement."]
      [:div.lesson-meta
@@ -303,6 +491,7 @@
      {:skin config/component-skin
       :class "app-status lesson-player"
       :aria-labelledby "lesson-complete-title"}
+     [immersive-controls state]
      [:h2 {:id "lesson-complete-title"} "Leçon terminée"]
      [:p.lesson-score (str correct " / " total " bonnes réponses")]
      [:p (if passed?
@@ -385,8 +574,9 @@
      {:skin config/component-skin
       :id "main-content"
       :class "app-main"}
-     [:section.lesson-section
+     [:section
       {:id "lesson-player"
+       :class (str "lesson-section" (when (:immersive? state) " immersive"))
        :lang "fr"
        :aria-label "Leçons de français"}
       [practice-view state]]
@@ -407,6 +597,7 @@
     (when-let [element (js/document.getElementById "app")]
       (init-theme!)
       (init-tts!)
+      (init-fullscreen!)
       (start-pack-load!)
       (let [root (or @react-root
                      (reset! react-root

@@ -26,14 +26,23 @@ jekyll build --source docs --destination /tmp/gaming-learning-site
 
 The versioned source pack is `docs/packs/french-foundations.edn`. Generic pack validation checks identities, references, locales, choices, and assets. Reading validation also checks prompt/reference speech text, locale matching, and declared audio engines. The app requires reference answers for this pack; legacy packs without that optional metadata remain valid.
 
+## Immersive first lesson
+
+**Premiers sons** offers **Commencer en plein écran**. This initial gesture is required by browser fullscreen and audio policies. Once started, the first lesson:
+
+- Automatically speaks every exercise prompt and each reference answer after the learner chooses an answer.
+- Advances automatically 2.5 seconds after the reference sound ends or fails, leaving visible feedback during the delay.
+- Uses the native Fullscreen API when available and a scrollable fixed-viewport immersive layout otherwise, including safe-area padding for mobile devices.
+- Keeps **Exercice suivant** available for immediate manual advancement. **Quitter le mode immersif** or leaving native fullscreen cancels pending audio/timers and restores manual controls.
+
+The other two lessons retain manual audio and navigation. Automatic playback never determines correctness: the versioned `choice-ids` and expected grapheme/phoneme data remain authoritative.
+
 ## Local browser TTS
 
-Audio is generated only after the learner activates **Écouter la consigne** or **Écouter la réponse**:
-
 - The adapter selects a French voice only when the browser reports `localService=true`, preferring exact `fr-FR` and then another French locale.
-- Voice lists are refreshed through `voiceschanged`; playback uses rate `0.85` and can be replayed or cancelled.
-- If no suitable local voice exists, audio controls are disabled and visible text plus choices remain fully usable.
-- There is no autoplay and no silent cloud-TTS fallback. TTS renders audio only; the versioned `choice-ids` and expected grapheme/phoneme data determine correctness.
+- Voice lists are refreshed through `voiceschanged`; playback uses rate `0.85` and can be replayed or cancelled in manual mode.
+- If no suitable local voice exists, audio controls are disabled and visible text plus choices remain fully usable. Automatic mode still advances after the same feedback delay.
+- No audio plays before the learner activates an audio control or the immersive start button. There is no silent cloud-TTS fallback.
 
 Browser and OS voice implementations vary. Browser verification used a mocked local French voice to check requested text, locale, rate, provenance, and stale-callback isolation; it does not prove pronunciation quality on a learner's device.
 

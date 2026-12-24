@@ -105,12 +105,20 @@
    [:presentation {:optional true} :map]
    [:difficulty {:optional true} :map]])
 
+(def lesson-playback
+  [:map
+   [:immersive? {:optional true} :boolean]
+   [:auto-prompt? {:optional true} :boolean]
+   [:auto-reference? {:optional true} :boolean]
+   [:auto-advance-ms {:optional true} [:int {:min 500 :max 60000}]]])
+
 (def lesson
   [:map
    [:schema/version schema-version]
    [:lesson/id non-empty-string]
    [:title/i18n localized-text]
    [:description/i18n {:optional true} localized-text]
+   [:playback {:optional true} lesson-playback]
    [:exercise-refs
     [:vector
      [:map
