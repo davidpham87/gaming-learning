@@ -291,6 +291,66 @@ h2 {
   font-size: 0.9rem;
 }
 
+.scoreboard {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.score-value,
+.timer-value {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--cc-border-subtle);
+  border-radius: 0.75rem;
+  background: var(--cc-surface-high);
+  font-weight: 750;
+}
+
+.timer-value {
+  font-variant-numeric: tabular-nums;
+}
+
+.lesson-rules {
+  margin: 1rem 0;
+  padding-left: 1.5rem;
+  line-height: 1.6;
+}
+
+.score-breakdown {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1rem 0;
+}
+
+.score-breakdown p {
+  margin: 0;
+}
+
+.final-score {
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.alphabet-lesson .answer-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.alphabet-lesson .answer-button {
+  min-width: 0;
+  padding-right: 0.5rem;
+  padding-left: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.alphabet-lesson .prompt-visual:empty {
+  display: none;
+}
+
 .exercise-prompt {
   display: grid;
   justify-items: center;

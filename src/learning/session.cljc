@@ -4,9 +4,20 @@
   {:lesson-index 0
    :exercise-index 0
    :answers {}
+   :attempts []
    :selected-choice nil
    :answered? false
-   :lesson-complete? false})
+   :lesson-complete? false
+   :lesson-started? false
+   :score 0
+   :attempt-points 0
+   :completion-bonus 0
+   :time-bonus 0
+   :timer-status :idle
+   :remaining-ms nil
+   :deadline-ms nil
+   :started-at-ms nil
+   :completed-at-ms nil})
 
 (defn current-lesson [pack session]
   (get-in pack [:lessons (:lesson-index session)]))
@@ -28,14 +39,22 @@
 (defn- answer-key [exercise]
   [(:exercise/id exercise) (:exercise/version exercise)])
 
+(defn current-answer [pack session]
+  (when-let [exercise (current-exercise pack session)]
+    (get-in session [:answers (answer-key exercise)])))
+
+(defn current-correct? [pack session]
+  (true? (:correct? (current-answer pack session))))
+
 (defn correct-count [pack session]
   (let [lesson (current-lesson pack session)]
     (count
      (filter (fn [reference]
-               (get-in session [:answers
-                                [(:exercise/id reference)
-                                 (:exercise/version reference)]
-                                :correct?]))
+               (get-in session
+                       [:answers
+                        [(:exercise/id reference)
+                         (:exercise/version reference)]
+                        :correct?]))
              (:exercise-refs lesson)))))
 
 (defn lesson-passed? [pack session]
@@ -44,37 +63,165 @@
                      (count (:exercise-refs lesson)))]
     (>= (correct-count pack session) required)))
 
+(defn- scoring [pack session]
+  (:scoring (current-lesson pack session)))
+
+(defn timer-running? [session]
+  (= :running (:timer-status session)))
+
+(defn remaining-seconds [session]
+  (when-let [remaining (:remaining-ms session)]
+    (quot (+ remaining 999) 1000)))
+
+(defn- remaining-at [session now-ms]
+  (if (and (timer-running? session)
+           (some? now-ms)
+           (some? (:deadline-ms session)))
+    (max 0 (- (:deadline-ms session) now-ms))
+    (or (:remaining-ms session) 0)))
+
+(defn- expire-lesson [session now-ms]
+  (if (:lesson-complete? session)
+    session
+    (assoc session
+           :lesson-complete? true
+           :timer-status :expired
+           :remaining-ms 0
+           :completion-bonus 0
+           :time-bonus 0
+           :completed-at-ms now-ms)))
+
+(defn- finish-lesson [pack session now-ms]
+  (if (:lesson-complete? session)
+    session
+    (let [rule (scoring pack session)
+          remaining (remaining-at session now-ms)
+          expired? (and (timer-running? session)
+                        (some? (:deadline-ms session))
+                        (some? now-ms)
+                        (zero? remaining))]
+      (if expired?
+        (expire-lesson session now-ms)
+        (let [completion (get rule :completion-bonus 0)
+              time-bonus (if rule
+                           (* (remaining-seconds {:remaining-ms remaining})
+                              (:time-bonus-per-second rule))
+                           0)]
+          (cond-> (assoc session :lesson-complete? true)
+            rule (assoc :timer-status :completed
+                        :remaining-ms remaining
+                        :completion-bonus completion
+                        :time-bonus time-bonus
+                        :score (+ (:score session) completion time-bonus)
+                        :completed-at-ms now-ms)))))))
+
+(defn start-lesson
+  ([pack session]
+   (start-lesson pack session nil))
+  ([pack session now-ms]
+   (if (:lesson-started? session)
+     session
+     (let [rule (scoring pack session)
+           time-limit (:time-limit-ms rule)
+           started-at (or now-ms 0)]
+       (cond-> (assoc session :lesson-started? true)
+         rule (assoc :timer-status :running
+                     :remaining-ms time-limit
+                     :deadline-ms (when time-limit (+ started-at time-limit))
+                     :started-at-ms started-at)
+         (not rule) (assoc :timer-status :untimed))))))
+
+(defn tick [pack session now-ms]
+  (if-not (and (timer-running? session)
+               (some? (:deadline-ms session)))
+    session
+    (let [remaining (remaining-at session now-ms)]
+      (if (zero? remaining)
+        (expire-lesson session now-ms)
+        (assoc session :remaining-ms remaining)))))
+
 (defn answer
   ([pack session choice-id]
-   (answer pack session choice-id nil nil))
+   (answer pack session choice-id nil nil nil))
   ([pack session choice-id correct-choice-ids]
-   (answer pack session choice-id correct-choice-ids nil))
+   (answer pack session choice-id correct-choice-ids nil nil))
   ([pack session choice-id correct-choice-ids input-method]
-   (let [exercise (current-exercise pack session)]
-     (if (or (nil? exercise) (:answered? session) (:lesson-complete? session))
+   (answer pack session choice-id correct-choice-ids input-method nil))
+  ([pack session choice-id correct-choice-ids input-method now-ms]
+   (let [exercise (current-exercise pack session)
+         lesson (current-lesson pack session)
+         requires-start? (get-in lesson [:playback :requires-start?])
+         expired? (and (timer-running? session)
+                       (some? (:deadline-ms session))
+                       (some? now-ms)
+                       (>= now-ms (:deadline-ms session)))]
+     (cond
+       expired?
+       (expire-lesson session now-ms)
+
+       (or (nil? exercise)
+           (:answered? session)
+           (:lesson-complete? session)
+           (and requires-start? (not (:lesson-started? session))))
        session
+
+       :else
        (let [correct-ids (or correct-choice-ids
                              (get-in exercise [:answer-key :choice-ids]))
-             correct? (contains? (set correct-ids) choice-id)]
-         (-> session
-             (assoc :selected-choice choice-id
-                    :answered? true)
-             (assoc-in [:answers (answer-key exercise)]
-                       (cond-> {:choice/id choice-id :correct? correct?}
-                         input-method (assoc :input/method input-method)))))))))
+             correct? (contains? (set correct-ids) choice-id)
+             rule (scoring pack session)
+             delta (if rule
+                     (if correct?
+                       (:correct-points rule)
+                       (:mistake-points rule))
+                     0)
+             key (answer-key exercise)
+             attempt (cond-> {:attempt/number (inc (count (:attempts session)))
+                              :exercise/id (:exercise/id exercise)
+                              :exercise/version (:exercise/version exercise)
+                              :choice/id choice-id
+                              :correct? correct?}
+                       input-method (assoc :input/method input-method)
+                       rule (assoc :points/delta delta))
+             answer-value (cond-> {:choice/id choice-id :correct? correct?}
+                            input-method (assoc :input/method input-method)
+                            rule (assoc :points/delta delta))]
+         (cond-> (-> session
+                     (assoc :selected-choice choice-id
+                            :answered? true
+                            :attempts (conj (:attempts session) attempt))
+                     (assoc-in [:answers key] answer-value))
+           rule (assoc :score (+ (:score session) delta)
+                       :attempt-points (+ (:attempt-points session) delta))))))))
 
-(defn advance [pack session]
-  (if-not (:answered? session)
-    session
-    (let [lesson (current-lesson pack session)
-          last? (= (:exercise-index session)
-                   (dec (count (:exercise-refs lesson))))]
-      (if last?
-        (assoc session :lesson-complete? true)
-        (-> session
-            (update :exercise-index inc)
-            (assoc :selected-choice nil
-                   :answered? false))))))
+(defn retry [pack session]
+  (let [lesson (current-lesson pack session)]
+    (if (and (:retry-on-error? lesson)
+             (:answered? session)
+             (not (current-correct? pack session))
+             (not (:lesson-complete? session)))
+      (assoc session :selected-choice nil :answered? false)
+      session)))
+
+(defn advance
+  ([pack session]
+   (advance pack session nil))
+  ([pack session now-ms]
+   (let [lesson (current-lesson pack session)
+         retry-blocked? (and (:retry-on-error? lesson)
+                             (not (current-correct? pack session)))]
+     (if (or (not (:answered? session))
+             (:lesson-complete? session)
+             retry-blocked?)
+       session
+       (let [last? (= (:exercise-index session)
+                      (dec (count (:exercise-refs lesson))))]
+         (if last?
+           (finish-lesson pack session now-ms)
+           (-> session
+               (update :exercise-index inc)
+               (assoc :selected-choice nil
+                      :answered? false))))))))
 
 (defn restart-lesson [session]
   (assoc (start) :lesson-index (:lesson-index session)))
