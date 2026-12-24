@@ -3,6 +3,7 @@
             [clojure.test.check.clojure-test :refer [defspec]]
             [clojure.test.check.generators :as gen]
             [clojure.test.check.properties :as prop]
+            [learning.generators :as generators]
             [learning.session :as session]))
 
 (def pack
@@ -193,3 +194,162 @@
            (= expected (:attempt-points answered))
            (= expected
               (get-in answered [:attempts 0 :points/delta]))))))
+
+
+;; ---------------------------------------------------------------------------
+;; Genuine domain invariants, expressed as properties over command sequences.
+;; These hold for ANY sequence of operations, not just hand-picked examples.
+;; ---------------------------------------------------------------------------
+
+(defn- score-conserved?
+  "The total score always equals attempt points plus completion and time bonuses."
+  [session]
+  (= (:score session)
+     (+ (:attempt-points session)
+        (:completion-bonus session)
+        (:time-bonus session))))
+
+(defn- attempt-points-conserved?
+  "Attempt points always equal the sum of per-attempt point deltas."
+  [session]
+  (= (:attempt-points session)
+     (reduce + 0 (map :points/delta (:attempts session)))))
+
+(defn- valid-timer-state?
+  "Timer state is always coherent: non-negative remaining, known status."
+  [session]
+  (let [remaining (:remaining-ms session)
+        status (:timer-status session)]
+    (and (or (nil? remaining) (>= remaining 0))
+         (contains? #{:idle :running :untimed :completed :expired} status))))
+
+(defn- invariants-hold? [session]
+  (and (score-conserved? session)
+       (attempt-points-conserved? session)
+       (valid-timer-state? session)))
+
+(defn- apply-command [pack session [cmd & args]]
+  (case cmd
+    :start-lesson
+    (let [[now-ms] args]
+      (session/start-lesson pack session now-ms))
+
+    :answer
+    (let [[correct? now-ms] args
+          exercise (session/current-exercise pack session)
+          correct-id (first (get-in exercise [:answer-key :choice-ids]))
+          choice-id (if (and correct? correct-id) correct-id "wrong-answer")]
+      (session/answer pack session choice-id nil nil now-ms))
+
+    :advance
+    (let [[now-ms] args]
+      (session/advance pack session now-ms))
+
+    :retry
+    (session/retry pack session)
+
+    :tick
+    (let [[now-ms] args]
+      (session/tick pack session now-ms))))
+
+(defspec invariants-hold-under-random-command-sequences 200
+  (prop/for-all [pack generators/scored-pack
+                 commands (gen/vector generators/session-command 1 20)]
+    (loop [current (session/start)
+           remaining commands]
+      (if (empty? remaining)
+        true
+        (let [next-state (apply-command pack current (first remaining))]
+          (if (invariants-hold? next-state)
+            (recur next-state (rest remaining))
+            false))))))
+
+(defspec terminal-state-absorbs-all-operations 100
+  (prop/for-all [correct-points (gen/choose 1 100)
+                 mistake-points (gen/choose -100 -1)
+                 completion-bonus (gen/choose 0 100)
+                 time-bonus-per-second (gen/choose 0 10)
+                 time-limit-ms (gen/choose 1000 120000)
+                 start-time (gen/choose 0 50000)
+                 answer-time (gen/choose 0 200000)
+                 advance-time (gen/choose 0 200000)
+                 post-time (gen/choose 0 200000)]
+    (let [pack {:lessons [{:lesson/id "L"
+                           :scoring {:correct-points correct-points
+                                     :mistake-points mistake-points
+                                     :completion-bonus completion-bonus
+                                     :time-bonus-per-second time-bonus-per-second
+                                     :time-limit-ms time-limit-ms}
+                           :exercise-refs [{:exercise/id "E"
+                                            :exercise/version 1
+                                            :position 0}]
+                           :completion-rule {:required-correct 1}}]
+                :exercises [{:exercise/id "E"
+                             :exercise/version 1
+                             :answer-key {:choice-ids ["right"]}}]}
+          started (session/start-lesson pack (session/start) start-time)
+          answered (session/answer pack started "right" nil nil answer-time)
+          completed (session/advance pack answered advance-time)]
+      (and (:lesson-complete? completed)
+           (= completed (session/answer pack completed "right" nil nil post-time))
+           (= completed (session/advance pack completed post-time))
+           (= completed (session/retry pack completed))
+           (= completed (session/tick pack completed post-time))
+           (= completed (session/start-lesson pack completed post-time))))))
+
+(defspec answer-is-idempotent 100
+  (prop/for-all [pack generators/scored-pack
+                 choice-id (gen/elements ["a" "b" "correct-0" "wrong"])
+                 now-ms (gen/choose 0 200000)]
+    (let [started (session/start-lesson pack (session/start) 0)
+          answered (session/answer pack started choice-id nil nil now-ms)]
+      (if (:answered? answered)
+        (= answered
+           (session/answer pack answered "another-choice" nil nil now-ms))
+        true))))
+
+(defspec advance-on-unanswered-is-identity 100
+  (prop/for-all [pack generators/scored-pack
+                 now-ms (gen/choose 0 200000)]
+    (let [started (session/start-lesson pack (session/start) 0)]
+      (if (and (not (:answered? started))
+               (not (:lesson-complete? started)))
+        (= started (session/advance pack started now-ms))
+        true))))
+
+(defspec retry-preserves-score-and-attempts 100
+  (prop/for-all [pack generators/scored-pack
+                 now-ms (gen/choose 0 200000)]
+    (let [started (session/start-lesson pack (session/start) 0)
+          answered (session/answer pack started "wrong-answer" nil nil now-ms)
+          retried (session/retry pack answered)]
+      (and (= (:score answered) (:score retried))
+           (= (:attempt-points answered) (:attempt-points retried))
+           (= (:attempts answered) (:attempts retried))
+           (= (:answers answered) (:answers retried))))))
+
+(defspec start-lesson-is-idempotent 100
+  (prop/for-all [pack generators/scored-pack
+                 now-ms (gen/choose 0 200000)]
+    (let [started (session/start-lesson pack (session/start) now-ms)]
+      (= started (session/start-lesson pack started (+ now-ms 5000))))))
+
+(defspec tick-never-increases-remaining-time 100
+  (prop/for-all [pack generators/scored-pack
+                 start-time (gen/choose 0 50000)
+                 tick-delta (gen/choose 0 200000)]
+    (let [started (session/start-lesson pack (session/start) start-time)
+          tick-time (+ start-time tick-delta)]
+      (if (and (session/timer-running? started)
+               (some? (:remaining-ms started)))
+        (let [ticked (session/tick pack started tick-time)]
+          (or (:lesson-complete? ticked)
+              (<= (:remaining-ms ticked) (:remaining-ms started))))
+        true))))
+
+(defspec remaining-seconds-rounds-up 100
+  (prop/for-all [ms (gen/choose 0 120000)]
+    (let [seconds (session/remaining-seconds {:remaining-ms ms})]
+      (and (>= seconds 0)
+           (<= (* seconds 1000) (+ ms 999))
+           (> (* (inc seconds) 1000) ms)))))

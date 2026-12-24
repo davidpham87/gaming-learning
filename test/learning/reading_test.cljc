@@ -1,5 +1,10 @@
 (ns learning.reading-test
-  (:require [clojure.test :refer [deftest is]]
+  (:require [clojure.string :as str]
+            [clojure.test :refer [deftest is]]
+            [clojure.test.check.clojure-test :refer [defspec]]
+            [clojure.test.check.generators :as gen]
+            [clojure.test.check.properties :as prop]
+            [learning.generators :as generators]
             [learning.reading :as reading]))
 
 (def exercise
@@ -150,3 +155,56 @@
     (is (contains? (error-codes scalar-aliases true) :reading/invalid-voice-alias))
     (is (contains? (error-codes ambiguous true)
                    :reading/ambiguous-voice-alias))))
+
+
+;; ---------------------------------------------------------------------------
+;; Normalization invariants: these hold for ANY input string.
+;; ---------------------------------------------------------------------------
+
+(defspec normalize-voice-text-is-idempotent 200
+  (prop/for-all [s generators/arbitrary-string]
+    (= (reading/normalize-voice-text s)
+       (reading/normalize-voice-text (reading/normalize-voice-text s)))))
+
+(defspec normalize-voice-text-handles-non-strings 100
+  (prop/for-all [v (gen/one-of [(gen/return nil)
+                                (gen/choose 0 1000)
+                                (gen/return :keyword)
+                                (gen/return true)])]
+    (= "" (reading/normalize-voice-text v))))
+
+(defspec normalize-voice-text-output-is-lowercase 200
+  (prop/for-all [s generators/arbitrary-string]
+    (let [normalized (reading/normalize-voice-text s)]
+      (= normalized (str/lower-case normalized)))))
+
+(defspec normalize-voice-text-has-no-leading-or-trailing-whitespace 200
+  (prop/for-all [s generators/arbitrary-string]
+    (let [normalized (reading/normalize-voice-text s)]
+      (= normalized (str/trim normalized)))))
+
+(defspec normalize-voice-text-has-no-consecutive-whitespace 200
+  (prop/for-all [s generators/arbitrary-string]
+    (let [normalized (reading/normalize-voice-text s)]
+      (not (str/includes? normalized "  ")))))
+
+(defspec normalize-voice-text-removes-targeted-punctuation 200
+  (prop/for-all [s generators/arbitrary-string]
+    (let [normalized (reading/normalize-voice-text s)]
+      (not (re-find #"[.,!?;:«»\"'’()\[\]{}/\\|_+-]" normalized)))))
+
+(defspec matching-voice-choice-shared-alias-is-ambiguous 100
+  (prop/for-all [alias (gen/elements ["a" "b" "hello" "world" "moi" "toi"])]
+    (let [choices [{:choice/id "x" :voice-aliases [alias]}
+                   {:choice/id "y" :voice-aliases [alias]}]
+          result (reading/matching-voice-choice choices [alias])]
+      (nil? result))))
+
+(defspec matching-voice-choice-unique-alias-returns-the-owner 100
+  (prop/for-all [alias (gen/elements ["a" "b" "hello" "world" "moi" "toi"])
+                 decoy (gen/elements ["x" "y" "z" "zzz"])]
+    (let [choices [{:choice/id "target" :voice-aliases [alias]}
+                   {:choice/id "decoy" :voice-aliases [decoy]}]
+          result (reading/matching-voice-choice choices [alias])]
+      (and (some? result)
+           (= "target" (:choice/id result))))))
