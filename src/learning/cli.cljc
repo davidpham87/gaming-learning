@@ -1,5 +1,6 @@
 (ns learning.cli
   (:require [learning.content :as content]
+            [learning.reading :as reading]
             [learning.schema :as schema]))
 
 (def default-exercise-types
@@ -38,14 +39,19 @@
 (defn- exercise-types [command]
   (or (:exercise-types command) default-exercise-types))
 
+(defn- validation-errors [command]
+  (let [pack (:pack command)]
+    (concat (content/validate-pack pack (exercise-types command))
+            (reading/pack-errors pack))))
+
 (defn- validate-pack-command [command]
-  (let [errors (content/validate-pack (:pack command) (exercise-types command))]
+  (let [errors (validation-errors command)]
     (if (seq errors)
       (failure :invalid-pack "Content pack validation failed" {:errors errors})
       (success {:valid? true :errors []}))))
 
 (defn- view-pack-command [command]
-  (let [errors (content/validate-pack (:pack command) (exercise-types command))]
+  (let [errors (validation-errors command)]
     (if (seq errors)
       (failure :invalid-pack "Content pack validation failed" {:errors errors})
       (let [view (content/learner-view (:pack command))

@@ -7,7 +7,7 @@ permalink: /docs/implementation-plan/
 
 # Learning platform implementation plan
 
-- **Status:** portable foundation and mobile component shell implemented; French reading vertical slice specified next
+- **Status:** portable foundation, mobile component shell, and playable French reading draft implemented
 - **Companion documents:** [design]({{ '/docs/design/' | relative_url }}) · [schema]({{ '/docs/schema/' | relative_url }}) · [CLI]({{ '/docs/cli/' | relative_url }})
 
 ## 1. Delivery approach
@@ -149,9 +149,9 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 - All flows meet keyboard, screen-reader, contrast, captions, reduced-motion, and 44-pixel touch-target checks.
 - A third fake subject can run through the same player without core schema changes.
 
-### Next reading vertical slice — French foundations (requested item 4)
+### French foundations vertical slice — playable draft
 
-This is the next reading implementation specification, not the Phase 4 audio/ML work below.
+**Implementation status:** the versioned pack, deterministic choice grading, session progression, mobile player, and local browser TTS adapter are implemented. French audio review, small-model fallback, generated-audio caching, and authorized/ranked delivery remain open. This is separate from the Phase 4 audio/ML work below.
 
 #### Learning sequence
 
@@ -172,7 +172,7 @@ This is the next reading implementation specification, not the Phase 4 audio/ML 
 
 - Deliver a versioned French pack with letter-sound foundations and intermediate short-word lessons, plus browser and optional small-model TTS adapters with explicit capability/provenance reporting.
 - At 320 pixels and above, keep one-handed single-column flows, at least 44 by 44 pixel audio/answer targets, safe-area support, readable graphemes, and no horizontal overflow. Support touch, keyboard, screen readers, reduced motion, and light/dark themes.
-- A French reviewer approves every mapping, word, and generated reference answer before publication. All lessons remain usable when TTS is denied, unavailable, offline, or muted, and automated tests verify that TTS output never changes the expected answer.
+- A French reviewer approves every mapping, word, and generated reference answer before publication. TTS is used only for audio playback; deterministic `choice-ids` determine correctness, and every lesson remains usable when TTS is denied, unavailable, offline, or muted.
 
 ## 7. Phase 4 — Audio, Gemma, MediaPipe, and LiteRT
 
@@ -283,7 +283,7 @@ This is the next reading implementation specification, not the Phase 4 audio/ML 
 | Storage | Design §9; schema §7–§8 | Phases 1, 2, and 6; offline, retry, backup/restore, deletion tests |
 | Rankings | Design §10; schema §6–§7 | Phase 6; eligibility, opt-in, rebuild, abuse, and privacy tests |
 | Teach reading and mental math | Design §5; schema §3 | Phase 3; complete pilot packs and exact grader tests |
-| French letter-sound lessons and TTS answers | Phase 3 French foundations specification | Next reading slice; reviewer-approved fr-FR mappings, short words, on-device voice/model provenance, deterministic grading, and muted/offline fallbacks |
+| French letter-sound lessons and TTS answers | Phase 3 French foundations specification | Playable draft; deterministic grading, local-voice provenance, short words, and muted fallbacks implemented; reviewer, small-model, caching, and authorized-delivery gates remain |
 | Vocal input | Design §5–§6; schema §5 | Phases 3–4; permission, recognition, uncertainty, and fallback tests |
 | Math number pad | Design §5.2; schema §3.2 | Phase 3; touch/keyboard/accessibility and exact arithmetic tests |
 | Multiple languages | Design §4; schema §1–§4 | Phases 0, 2, 3, and 4; locale fallback, Unicode, reviewer, and accent evaluations |

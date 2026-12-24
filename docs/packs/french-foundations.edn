@@ -1,0 +1,340 @@
+{:schema/version 1
+ :content-pack/id "pack-fr-foundations"
+ :content-pack/version 1
+ :content-pack/slug "fr-foundations"
+ :title/i18n {"fr-FR" {:text "Français — sons et mots courts"}}
+ :owner/id "owner-gaming-learning"
+ :default-locale "fr-FR"
+ :supported-locales ["fr-FR"]
+ :visibility :unlisted
+ :status :draft
+ :license {:license/id "license-fr-draft"
+           :license/name "Original draft content — review required"
+           :usage/rights {:private-use true :review-required true}}
+ :lessons [{:schema/version 1
+            :lesson/id "lesson-fr-first-sounds"
+            :title/i18n {"fr-FR" {:text "1. Premiers sons"}}
+            :exercise-refs [{:exercise/id "ex-fr-a" :exercise/version 1 :position 0 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-i" :exercise/version 1 :position 1 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-oi" :exercise/version 1 :position 2 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-ou" :exercise/version 1 :position 3 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-ain" :exercise/version 1 :position 4 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-eau" :exercise/version 1 :position 5 :difficulty/id "foundation"}]
+            :completion-rule {:required-correct 6}}
+           {:schema/version 1
+            :lesson/id "lesson-fr-oi-words"
+            :title/i18n {"fr-FR" {:text "2. Mots courts avec « oi »"}}
+            :exercise-refs [{:exercise/id "ex-fr-moi" :exercise/version 1 :position 0 :difficulty/id "intermediate"}
+                            {:exercise/id "ex-fr-toi" :exercise/version 1 :position 1 :difficulty/id "intermediate"}
+                            {:exercise/id "ex-fr-roi" :exercise/version 1 :position 2 :difficulty/id "intermediate"}]
+            :completion-rule {:required-correct 3}}
+           {:schema/version 1
+            :lesson/id "lesson-fr-more-words"
+            :title/i18n {"fr-FR" {:text "3. Mots avec « ou », « ain » et « eau »"}}
+            :exercise-refs [{:exercise/id "ex-fr-jour" :exercise/version 1 :position 0 :difficulty/id "intermediate"}
+                            {:exercise/id "ex-fr-pain" :exercise/version 1 :position 1 :difficulty/id "intermediate"}
+                            {:exercise/id "ex-fr-beau" :exercise/version 1 :position 2 :difficulty/id "intermediate"}]
+            :completion-rule {:required-correct 3}}]
+ :exercises [{:schema/version 1
+              :exercise/id "ex-fr-a"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "a"
+                       :grapheme-upper "A"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait la lettre « a » ?"}}
+                       :speech-text "Quel son fait la lettre a ?"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-a-choice-a" :label "/a/"}
+                                   {:choice/id "ex-fr-a-choice-i" :label "/i/"}
+                                   {:choice/id "ex-fr-a-choice-u" :label "/u/"}]}
+              :answer-key {:choice-ids ["ex-fr-a-choice-a"]
+                           :expected {:grapheme "a" :phoneme "/a/"}
+                           :reference-answer {:text "a — /a/"
+                                              :speech-text "a"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-i"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "i"
+                       :grapheme-upper "I"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait la lettre « i » ?"}}
+                       :speech-text "Quel son fait la lettre i ?"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-i-choice-i" :label "/i/"}
+                                   {:choice/id "ex-fr-i-choice-a" :label "/a/"}
+                                   {:choice/id "ex-fr-i-choice-u" :label "/u/"}]}
+              :answer-key {:choice-ids ["ex-fr-i-choice-i"]
+                           :expected {:grapheme "i" :phoneme "/i/"}
+                           :reference-answer {:text "i — /i/"
+                                              :speech-text "i"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-oi"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "oi"
+                       :grapheme-upper "OI"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait le graphème « oi » ?"}}
+                       :speech-text "Quel son fait le graphème o i ?"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-oi-choice-wa" :label "/wa/"}
+                                   {:choice/id "ex-fr-oi-choice-o" :label "/o/"}
+                                   {:choice/id "ex-fr-oi-choice-an" :label "/ɑ̃/"}]}
+              :answer-key {:choice-ids ["ex-fr-oi-choice-wa"]
+                           :expected {:grapheme "oi" :phoneme "/wa/"}
+                           :reference-answer {:text "oi — /wa/, comme dans « moi »"
+                                              :speech-text "moi"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-ou"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "ou"
+                       :grapheme-upper "OU"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait le graphème « ou » ?"}}
+                       :speech-text "Quel son fait le graphème o u ?"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-ou-choice-u" :label "/u/"}
+                                   {:choice/id "ex-fr-ou-choice-wa" :label "/wa/"}
+                                   {:choice/id "ex-fr-ou-choice-o" :label "/o/"}]}
+              :answer-key {:choice-ids ["ex-fr-ou-choice-u"]
+                           :expected {:grapheme "ou" :phoneme "/u/"}
+                           :reference-answer {:text "ou — /u/, comme dans « jour »"
+                                              :speech-text "jour"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-ain"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "ain"
+                       :grapheme-upper "AIN"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait le graphème « ain » ?"}}
+                       :speech-text "Quel son fait le graphème a i n ?"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-ain-choice-e" :label "/ɛ̃/"}
+                                   {:choice/id "ex-fr-ain-choice-an" :label "/ɑ̃/"}
+                                   {:choice/id "ex-fr-ain-choice-i" :label "/i/"}]}
+              :answer-key {:choice-ids ["ex-fr-ain-choice-e"]
+                           :expected {:grapheme "ain" :phoneme "/ɛ̃/"}
+                           :reference-answer {:text "ain — /ɛ̃/, comme dans « pain »"
+                                              :speech-text "pain"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-eau"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "eau"
+                       :grapheme-upper "EAU"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait le graphème « eau » ?"}}
+                       :speech-text "Quel son fait le graphème e a u ?"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-eau-choice-o" :label "/o/"}
+                                   {:choice/id "ex-fr-eau-choice-wa" :label "/wa/"}
+                                   {:choice/id "ex-fr-eau-choice-u" :label "/u/"}]}
+              :answer-key {:choice-ids ["ex-fr-eau-choice-o"]
+                           :expected {:grapheme "eau" :phoneme "/o/"}
+                           :reference-answer {:text "eau — /o/, comme dans « beau »"
+                                              :speech-text "beau"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-moi"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :word-sound
+                       :word "moi"
+                       :grapheme "oi"
+                       :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « moi » ?"}}
+                       :speech-text "moi"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-moi-choice-wa" :label "/wa/"}
+                                   {:choice/id "ex-fr-moi-choice-u" :label "/u/"}
+                                   {:choice/id "ex-fr-moi-choice-o" :label "/o/"}]}
+              :answer-key {:choice-ids ["ex-fr-moi-choice-wa"]
+                           :expected {:word "moi" :grapheme "oi" :phoneme "/wa/"}
+                           :reference-answer {:text "moi — /mwa/"
+                                              :speech-text "moi"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :lower :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-toi"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :word-sound
+                       :word "toi"
+                       :grapheme "oi"
+                       :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « toi » ?"}}
+                       :speech-text "toi"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-toi-choice-wa" :label "/wa/"}
+                                   {:choice/id "ex-fr-toi-choice-u" :label "/u/"}
+                                   {:choice/id "ex-fr-toi-choice-e" :label "/ɛ̃/"}]}
+              :answer-key {:choice-ids ["ex-fr-toi-choice-wa"]
+                           :expected {:word "toi" :grapheme "oi" :phoneme "/wa/"}
+                           :reference-answer {:text "toi — /twa/"
+                                              :speech-text "toi"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :lower :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-roi"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :word-sound
+                       :word "roi"
+                       :grapheme "oi"
+                       :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « roi » ?"}}
+                       :speech-text "roi"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-roi-choice-wa" :label "/wa/"}
+                                   {:choice/id "ex-fr-roi-choice-o" :label "/o/"}
+                                   {:choice/id "ex-fr-roi-choice-u" :label "/u/"}]}
+              :answer-key {:choice-ids ["ex-fr-roi-choice-wa"]
+                           :expected {:word "roi" :grapheme "oi" :phoneme "/wa/"}
+                           :reference-answer {:text "roi — /ʁwa/"
+                                              :speech-text "roi"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :lower :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-jour"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :word-sound
+                       :word "jour"
+                       :grapheme "ou"
+                       :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « jour » ?"}}
+                       :speech-text "jour"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-jour-choice-u" :label "/u/"}
+                                   {:choice/id "ex-fr-jour-choice-wa" :label "/wa/"}
+                                   {:choice/id "ex-fr-jour-choice-o" :label "/o/"}]}
+              :answer-key {:choice-ids ["ex-fr-jour-choice-u"]
+                           :expected {:word "jour" :grapheme "ou" :phoneme "/u/"}
+                           :reference-answer {:text "jour — /ʒuʁ/"
+                                              :speech-text "jour"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :lower :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-pain"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :word-sound
+                       :word "pain"
+                       :grapheme "ain"
+                       :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « pain » ?"}}
+                       :speech-text "pain"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-pain-choice-e" :label "/ɛ̃/"}
+                                   {:choice/id "ex-fr-pain-choice-an" :label "/ɑ̃/"}
+                                   {:choice/id "ex-fr-pain-choice-i" :label "/i/"}]}
+              :answer-key {:choice-ids ["ex-fr-pain-choice-e"]
+                           :expected {:word "pain" :grapheme "ain" :phoneme "/ɛ̃/"}
+                           :reference-answer {:text "pain — /pɛ̃/"
+                                              :speech-text "pain"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :lower :font-family "system-ui"}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-beau"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :word-sound
+                       :word "beau"
+                       :grapheme "eau"
+                       :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « beau » ?"}}
+                       :speech-text "beau"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-beau-choice-o" :label "/o/"}
+                                   {:choice/id "ex-fr-beau-choice-wa" :label "/wa/"}
+                                   {:choice/id "ex-fr-beau-choice-u" :label "/u/"}]}
+              :answer-key {:choice-ids ["ex-fr-beau-choice-o"]
+                           :expected {:word "beau" :grapheme "eau" :phoneme "/o/"}
+                           :reference-answer {:text "beau — /bo/"
+                                              :speech-text "beau"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :lower :font-family "system-ui"}
+              :hints []}]
+ :assets []
+ :difficulty-profiles [{:difficulty/id "foundation"
+                        :difficulty/name {"fr-FR" {:text "Fondation"}}
+                        :case-mode :mixed
+                        :distractor-count 2
+                        :response/modes [:choice]
+                        :timer-policy :untimed
+                        :hint-policy :available}
+                       {:difficulty/id "intermediate"
+                        :difficulty/name {"fr-FR" {:text "Intermédiaire"}}
+                        :case-mode :lower
+                        :distractor-count 2
+                        :response/modes [:choice]
+                        :timer-policy :untimed
+                        :hint-policy :available}]}

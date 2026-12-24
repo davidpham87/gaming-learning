@@ -65,13 +65,22 @@ npm run cli -- validate test/fixtures/pack.edn
 
 `validate` checks the authoring schema and semantic invariants. The default composition root registers reading and mental-arithmetic exercise types; shared API callers can supply another `:exercise-types` set without changing the core validator.
 
+Validate the playable French draft with:
+
+```bash
+clojure -M:cli validate docs/packs/french-foundations.edn
+node target/node/cli.js validate docs/packs/french-foundations.edn
+```
+
+Reading reference-answer metadata is validated when present so legacy packs remain valid. The French app additionally requires prompt and reference speech text, matching locales, and a declared local audio engine for every exercise in its draft pack.
+
 `view` validates the authoring pack, then constructs a learner view through top-level and exercise allowlists. It removes `:answer-key`, `:grading`, and unknown authoring metadata. The closed `content-pack-view` and `exercise-view` schemas reject unknown top-level fields and answer keys even if a caller constructs a view manually.
 
 Nested `prompt`, `response`, `lessons`, and asset metadata remain open for subject adapters. Before ranked or high-stakes use, each exercise-type adapter must define learner-safe nested schemas so custom fields cannot smuggle answer material into a view.
 
 ## JVM and Node parity
 
-CI captures `version`, `validate`, and `view` results from both runtimes and compares their parsed EDN values, so map printing order does not cause false failures:
+CI captures `version`, `validate`, and `view` results from both runtimes for the fixture and French packs, checks French answer-key redaction, and compares parsed EDN values so map printing order does not cause false failures:
 
 ```bash
 clojure -M:scripts -m compare-edn /tmp/gaming-learning-jvm-view.edn /tmp/gaming-learning-node-view.edn
