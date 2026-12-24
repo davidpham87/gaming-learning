@@ -14,6 +14,10 @@
  :lessons [{:schema/version 1
             :lesson/id "lesson-fr-first-sounds"
             :title/i18n {"fr-FR" {:text "1. Premiers sons"}}
+            :playback {:immersive? true
+                       :auto-prompt? true
+                       :auto-reference? true
+                       :auto-advance-ms 2500}
             :exercise-refs [{:exercise/id "ex-fr-a" :exercise/version 1 :position 0 :difficulty/id "foundation"}
                             {:exercise/id "ex-fr-i" :exercise/version 1 :position 1 :difficulty/id "foundation"}
                             {:exercise/id "ex-fr-oi" :exercise/version 1 :position 2 :difficulty/id "foundation"}

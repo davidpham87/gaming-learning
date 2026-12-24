@@ -1,6 +1,7 @@
 (ns app.core-test
   (:require [app.config :as config]
             [app.core :as core]
+            [app.tts :as tts]
             [cljs.test :refer [deftest is]]
             [clojure.string :as str]
             [learning.session :as session]
@@ -11,6 +12,10 @@
   {:default-locale "fr-FR"
    :lessons [{:lesson/id "lesson-fr"
               :title/i18n {"fr-FR" {:text "Premiers sons"}}
+              :playback {:immersive? true
+                         :auto-prompt? true
+                         :auto-reference? true
+                         :auto-advance-ms 1000}
               :exercise-refs [{:exercise/id "ex-oi"
                                :exercise/version 1
                                :position 0}]
@@ -40,6 +45,9 @@
           :tts-supported false
           :tts-voices []}
          (session/start)))
+
+(defn immersive-state []
+  (assoc (ready-state) :immersive? true))
 
 (defn render-app [theme]
   (server/render-to-static-markup [core/app theme]))
@@ -88,6 +96,7 @@
     (is (str/includes? html "oi · OI"))
     (is (str/includes? html "/wa/"))
     (is (str/includes? html "Écouter la consigne"))
+    (is (str/includes? html "Commencer en plein écran"))
     (is (str/includes? html "Synthèse vocale indisponible"))
     (is (str/includes? html "lang=\"fr\""))
     (is (not (str/includes? html "Écouter la réponse")))
@@ -116,3 +125,47 @@
     (is (str/includes? html "1 / 1 bonnes réponses"))
     (is (str/includes? html "Objectif atteint"))
     (is (str/includes? html "Recommencer"))))
+
+(deftest playback-options-require-immersive-opt-in
+  (let [manual (ready-state)
+        immersive (immersive-state)]
+    (is (core/immersive-lesson? manual))
+    (is (not (core/auto-mode? manual)))
+    (is (nil? (core/auto-advance-ms manual)))
+    (is (core/auto-mode? immersive))
+    (is (core/auto-prompt? immersive))
+    (is (core/auto-reference? immersive))
+    (is (= 1000 (core/auto-advance-ms immersive)))))
+
+(deftest immersive-player-renders-automatic-audio-and-exit-control
+  (let [html (render-state (immersive-state))]
+    (is (str/includes? html "lesson-section immersive"))
+    (is (str/includes? html "Quitter le mode immersif"))
+    (is (str/includes? html "Lecture automatique de la consigne"))
+    (is (not (str/includes? html "Écouter la consigne")))
+    (is (not (str/includes? html "Commencer en plein écran")))))
+
+(deftest automatic-answer-speaks-reference-and-schedules-advancement
+  (reset! core/practice-state (immersive-state))
+  (let [spoken (atom [])
+        advancements (atom 0)]
+    (with-redefs [tts/speak! (fn [text {:keys [on-end]}]
+                               (swap! spoken conj text)
+                               (on-end)
+                               :speaking)
+                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+      (core/answer! "wa"))
+    (is (= ["moi"] @spoken))
+    (is (= 1 @advancements))
+    (is (:answered? @core/practice-state))))
+
+(deftest manual-answer-does-not-start-automatic-playback
+  (reset! core/practice-state (ready-state))
+  (let [spoken (atom [])
+        advancements (atom 0)]
+    (with-redefs [tts/speak! (fn [& args] (swap! spoken conj args))
+                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+      (core/answer! "wa"))
+    (is (empty? @spoken))
+    (is (zero? @advancements))
+    (is (:answered? @core/practice-state))))

@@ -42,6 +42,15 @@
               (:exercises pack)))
   (is (every? #(seq (reading/reference-speech-text %)) (:exercises pack))))
 
+(deftest only-the-first-lesson-uses-immersive-automatic-playback
+  (let [[foundation & remaining] (:lessons pack)]
+    (is (= {:immersive? true
+            :auto-prompt? true
+            :auto-reference? true
+            :auto-advance-ms 2500}
+           (:playback foundation)))
+    (is (every? (comp nil? :playback) remaining))))
+
 (deftest learner-view-still-redacts-answer-keys
   (let [result (cli/execute {:command :pack/view :pack pack})]
     (is (:ok result))

@@ -13,7 +13,7 @@ The Pages root is the Reagent webapp using the pinned GitHub `cljs-components` d
 
 ## Current implementation
 
-The foundation includes shared Malli schemas, semantic content-pack validation, allowlisted learner views, matching JVM/Node CLIs, portable property-based tests, and a component-based webapp with switchable styling. A playable French draft now provides letter-sound foundations, intermediate short-word lessons, deterministic choice grading, and local browser TTS with text-based fallbacks. See the [French lesson guide](docs/french-lessons.md) for draft and privacy boundaries. The target architecture remains in these documents:
+The foundation includes shared Malli schemas, semantic content-pack validation, allowlisted learner views, matching JVM/Node CLIs, portable property-based tests, and a component-based webapp with switchable styling. A playable French draft now provides letter-sound foundations, intermediate short-word lessons, deterministic choice grading, and local browser TTS with text-based fallbacks. The first lesson includes an opt-in immersive fullscreen mode with automatic prompt/reference audio and advancement; later lessons remain manual. See the [French lesson guide](docs/french-lessons.md) for draft and privacy boundaries. The target architecture remains in these documents:
 
 - [Learning and game platform design](docs/learning-platform-design.md)
 - [Learning platform schema](docs/learning-platform-schema.md)
