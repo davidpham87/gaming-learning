@@ -72,7 +72,7 @@ clojure -M:cli validate docs/packs/french-foundations.edn
 node target/node/cli.js validate docs/packs/french-foundations.edn
 ```
 
-Reading reference-answer metadata is validated when present so legacy packs remain valid. The French app additionally requires prompt and reference speech text, matching locales, and a declared local audio engine for every exercise in its draft pack.
+Reading reference-answer metadata is validated when present so legacy packs remain valid. The French app additionally requires prompt and reference speech text, matching locales, and a declared audio engine for every exercise in its draft pack.
 
 `view` validates the authoring pack, then constructs a learner view through top-level and exercise allowlists. It removes `:answer-key`, `:grading`, and unknown authoring metadata. The closed `content-pack-view` and `exercise-view` schemas reject unknown top-level fields and answer keys even if a caller constructs a view manually.
 

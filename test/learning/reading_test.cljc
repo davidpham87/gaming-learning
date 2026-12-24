@@ -91,3 +91,62 @@
                    :reading/sound-answer-mismatch))
     (is (contains? (error-codes duplicate-ids true)
                    :reading/duplicate-sound-choice))))
+
+(def voice-choices
+  [{:choice/id "close" :label "/y/" :voice-aliases ["u" "lu" "lune"]}
+   {:choice/id "open" :label "/ɥ/" :voice-aliases ["ui" "huit" "lui"]}
+   {:choice/id "acute" :label "/e/" :voice-aliases ["é" "été"]}])
+
+(deftest voice-matching-normalizes-case-punctuation-and-whitespace-only
+  (is (= "é tè lu" (reading/normalize-voice-text "  É, tè... LU! ")))
+  (is (= "close" (:choice/id (reading/matching-voice-choice
+                              voice-choices [" LUNE! "]))))
+  (is (= "acute" (:choice/id (reading/matching-voice-choice
+                              voice-choices ["inconnu" " Été. "]))))
+  (is (nil? (reading/matching-voice-choice voice-choices ["lus"])))
+  (is (nil? (reading/matching-voice-choice voice-choices [""])))
+  (is (nil? (reading/matching-voice-choice voice-choices [nil 42]))))
+
+(deftest ambiguous-voice-alternatives-never-choose-an-answer
+  (is (nil? (reading/matching-voice-choice voice-choices ["lune" "huit"])))
+  (is (nil? (reading/matching-voice-choice
+             [{:choice/id "one" :voice-aliases ["même"]}
+              {:choice/id "two" :voice-aliases ["MÊME!]"]}]
+             ["même"])))
+  (is (nil? (reading/matching-voice-choice
+             [{:choice/id "duplicate" :voice-aliases ["même"]}
+              {:choice/id "duplicate" :voice-aliases ["même"]}]
+             ["même"]))))
+
+(deftest incomplete-blank-and-ambiguous-voice-aliases-are-rejected
+  (let [with-aliases (assoc-in pack [:exercises 0 :response :choices]
+                               voice-choices)
+        incomplete (assoc-in with-aliases [:exercises 0 :response :choices 2]
+                             {:choice/id "acute" :label "/e/"})
+        blank (assoc-in with-aliases [:exercises 0 :response :choices 0 :voice-aliases]
+                        ["u" " !!! "])
+        non-string (assoc-in with-aliases
+                             [:exercises 0 :response :choices 0 :voice-aliases]
+                             ["u" 42])
+        empty-aliases (assoc-in with-aliases
+                                [:exercises 0 :response :choices 0 :voice-aliases]
+                                [])
+        nil-aliases (assoc-in with-aliases
+                              [:exercises 0 :response :choices 0 :voice-aliases]
+                              nil)
+        scalar-aliases (assoc-in with-aliases
+                                 [:exercises 0 :response :choices 0 :voice-aliases]
+                                 "u")
+        ambiguous (assoc-in with-aliases
+                            [:exercises 0 :response :choices 1 :voice-aliases]
+                            ["ui" " LUNE! "])]
+    (is (empty? (reading/pack-errors with-aliases true)))
+    (is (contains? (error-codes incomplete true)
+                   :reading/incomplete-voice-aliases))
+    (is (contains? (error-codes blank true) :reading/invalid-voice-alias))
+    (is (contains? (error-codes non-string true) :reading/invalid-voice-alias))
+    (is (contains? (error-codes empty-aliases true) :reading/invalid-voice-alias))
+    (is (contains? (error-codes nil-aliases true) :reading/invalid-voice-alias))
+    (is (contains? (error-codes scalar-aliases true) :reading/invalid-voice-alias))
+    (is (contains? (error-codes ambiguous true)
+                   :reading/ambiguous-voice-alias))))

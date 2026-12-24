@@ -46,8 +46,10 @@
 
 (defn answer
   ([pack session choice-id]
-   (answer pack session choice-id nil))
+   (answer pack session choice-id nil nil))
   ([pack session choice-id correct-choice-ids]
+   (answer pack session choice-id correct-choice-ids nil))
+  ([pack session choice-id correct-choice-ids input-method]
    (let [exercise (current-exercise pack session)]
      (if (or (nil? exercise) (:answered? session) (:lesson-complete? session))
        session
@@ -58,7 +60,8 @@
              (assoc :selected-choice choice-id
                     :answered? true)
              (assoc-in [:answers (answer-key exercise)]
-                       {:choice/id choice-id :correct? correct?})))))))
+                       (cond-> {:choice/id choice-id :correct? correct?}
+                         input-method (assoc :input/method input-method)))))))))
 
 (defn advance [pack session]
   (if-not (:answered? session)

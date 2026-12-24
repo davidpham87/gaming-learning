@@ -187,11 +187,17 @@ These are the initial contracts to implement and property-test. They intentional
    [:difficulty-profiles {:optional true} [:vector difficulty-profile]]])
 ```
 
-Optional lesson `:playback` metadata keeps presentation behavior topic-independent. `:immersive?` enables a fullscreen-capable view, `:layout` selects standard or minimal presentation, `:auto-prompt?` and `:auto-reference?` control local speech, and `:auto-advance-ms` sets the feedback delay after reference audio ends or fails. Playback is opt-in per lesson; browsers still require an initial learner gesture before fullscreen or audio can start. Reading exercises may also provide `:presentation :sound-choices` and a redacted `:answer-key :sound-choice-ids` for deterministic sound-to-grapheme mode.
+Optional lesson `:playback` metadata keeps presentation behavior topic-independent. `:immersive?` enables a fullscreen-capable view, `:layout` selects standard or minimal presentation, `:auto-prompt?` and `:auto-reference?` control local audio, and `:auto-advance-ms` sets the feedback delay after reference audio ends or fails. Playback is opt-in per lesson; browsers still require an initial learner gesture before fullscreen or audio can start. Reading exercises may also provide `:presentation :sound-choices` and a redacted `:answer-key :sound-choice-ids` for deterministic sound-to-grapheme mode.
+
+When a prompt or reference answer has `:audio-asset/id`, the current player uses that authored asset first and local browser TTS only as a fallback for missing or failed playback. Authored audio therefore does not require a device voice. Automatic advancement still uses the same deterministic answer key and fires once after the selected playback path ends or fails.
+
+For provisional letter-to-sound voice input, every `:response :choices` entry may declare `:voice-aliases`. Validation requires either aliases on every choice or none, rejects empty/blank/non-string aliases, and rejects a normalized alias owned by multiple choices. Only final results are matched; interim results are ignored, and final/error callbacks clear the active recognizer without depending on a later `onend`. Matching preserves accents and accepts only one unambiguous choice across all recognition alternatives; uncertain or conflicting transcripts do not answer. This browser-adapter metadata does not replace the production structured recognizer and grading provenance below.
 
 `content-pack-view` and `exercise-view` are closed. The exercise view deliberately contains neither `:answer-key` nor `:grading`. `learning.content/learner-view` constructs the pack view through top-level and exercise allowlists, dropping unknown authoring metadata as well as answer keys. Offline practice packages may use `exercise-authoring`, but their results are marked provisional.
 
 `learning.content/validate-pack` adds semantic checks for duplicate identities, versioned lesson references, registered exercise types, supported locales, difficulty references, answer choices, asset references, unique lesson positions, and hint-track timing. These checks are shared by the JVM and Node CLIs and are covered by portable property-based tests.
+
+Open asset metadata can record the engine, voice, rate, source-text SHA-256, and review status in addition to the required license and optional file checksum/byte/duration fields. The French generator uses stable `audio-fr-<digest>` IDs derived from NFC-normalized source text, not mutable titles. Its pack tests compare those digests with the actual prompt/reference text and verify every MP3's file checksum and length.
 
 ## 3. Exercise examples
 
@@ -208,9 +214,11 @@ Optional lesson `:playback` metadata keeps presentation behavior topic-independe
           :audio-asset/id "9dd37b52-0f6f-4f6f-94f0-52f6f2f20102"}
  :response {:modes [:voice :choice]
             :choices [{:choice/id "choice-oi"
-                       :label/i18n {"fr-FR" {:text "oi"}}}
+                       :label/i18n {"fr-FR" {:text "oi"}}
+                       :voice-aliases ["oi" "moi"]}
                       {:choice/id "choice-on"
-                       :label/i18n {"fr-FR" {:text "on"}}}]
+                       :label/i18n {"fr-FR" {:text "on"}}
+                       :voice-aliases ["on" "nom"]}]
             :voice {:max-duration-ms 5000
                     :accepted-locales ["fr-FR"]}}
  :answer-key {:choice-ids ["choice-oi"]
@@ -242,7 +250,7 @@ Optional lesson `:playback` metadata keeps presentation behavior topic-independe
               :hint-policy :available}}
 ```
 
-The phoneme sequence is illustrative authoring data, not a universal French transcription. Each language pack declares its notation and reviewer. Thresholds belong to a validated grader/model version and must not be copied across languages without evaluation.
+The phoneme sequence is illustrative authoring data, not a universal French transcription. Each language pack declares its notation and reviewer. Thresholds belong to a validated grader/model version and must not be copied across languages without evaluation. `:voice-aliases` are exact provisional browser-transcript aliases, whereas `:normalized-forms` and `:phoneme-sequences` belong to the versioned production grading contract; one must not silently substitute for the other.
 
 ### 3.2 Mental-arithmetic exercise
 
@@ -336,6 +344,8 @@ The manifest may reference lessons and exercises inline or in versioned EDN/JSON
 ```
 
 A voice response contains structured recognition output and, only with explicit consent, an `:audio-asset/id`. It does not require permanent raw-audio storage. A keypad response contains the original canonical input string. Manual reviews record reviewer, reason, and prior grade as a new attempt revision/event rather than overwriting history.
+
+The current static draft records only the selected choice, correctness, and optional `:input/method :voice` in its in-memory session; it persists no attempt or microphone audio. Browser SpeechRecognition is provisional and provider-dependent: processing may be on-device or remote. Production attempts must declare the actual processing location, recognizer/model versions, alternatives, confidence, and retention consent rather than inferring them from the presence of a microphone button.
 
 ## 6. Game, credit, and ranking contracts
 

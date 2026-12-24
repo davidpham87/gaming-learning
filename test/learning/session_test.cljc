@@ -47,6 +47,15 @@
     (is (false? (get-in default [:answers ["shared" 2] :correct?])))
     (is (= "old" (:selected-choice alternate)))))
 
+(deftest voice-answers-record-their-input-method
+  (let [initial (session/start)
+        voice (session/answer pack initial "new" ["new"] :voice)
+        choice (session/answer pack initial "new" ["new"] :choice)
+        legacy (session/answer pack initial "new" ["new"])]
+    (is (= :voice (get-in voice [:answers ["shared" 2] :input/method])))
+    (is (= :choice (get-in choice [:answers ["shared" 2] :input/method])))
+    (is (not (contains? (get-in legacy [:answers ["shared" 2]]) :input/method)))))
+
 (deftest progression-scoring-and-restart
   (let [initial (session/start)
         first-answer (session/answer pack initial "new")

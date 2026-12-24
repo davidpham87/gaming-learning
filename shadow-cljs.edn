@@ -11,5 +11,6 @@
               :output-to "target/node/tests.js"
               :namespaces [learning.schema-test learning.content-test learning.cli-test
                            learning.reading-test learning.session-test
-                           app.core-test app.tts-test]
+                           app.core-test app.tts-test app.audio-test
+                           app.voice-input-test]
               :autorun false}}}

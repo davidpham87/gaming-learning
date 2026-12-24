@@ -1,6 +1,8 @@
 (ns app.core
-  (:require [app.config :as config]
+  (:require [app.audio :as audio]
+            [app.config :as config]
             [app.tts :as tts]
+            [app.voice-input :as voice-input]
             [cljs.reader :as reader]
             [cljs-components.style.core :as style]
             [cljs-components.style.semantic-css]
@@ -30,7 +32,8 @@
           :immersive? false
           :fullscreen? false
           :fullscreen-error? false
-          :response-mode :grapheme->sound}
+          :response-mode :grapheme->sound
+          :voice-input-status :idle}
          (session/start)))
 
 (defonce practice-state (r/atom (initial-state)))
@@ -41,7 +44,7 @@
 (defonce auto-advance-timer (atom nil))
 (defonce playback-generation (atom 0))
 
-(declare advance!)
+(declare advance! stop-speech!)
 
 (defn action-link [href label]
   (let [props {:skin config/component-skin
@@ -173,34 +176,59 @@
 (defn- status-keyword [value]
   (if (keyword? value) value (keyword (str value))))
 
+(defn- asset-by-id [state asset-id]
+  (some #(when (= asset-id (:asset/id %)) %)
+        (get-in state [:pack :assets])))
+
+(defn- speak-browser! [text {:keys [on-end on-error]}]
+  (if (str/blank? text)
+    (do
+      (swap! practice-state assoc :tts-status :voice-unavailable)
+      (when on-error (on-error :voice-unavailable))
+      :voice-unavailable)
+    (let [result (tts/speak!
+                  text
+                  {:locale tts/default-locale
+                   :on-end (fn []
+                             (swap! practice-state assoc :tts-status :idle)
+                             (when on-end (on-end)))
+                   :on-error (fn [error]
+                               (swap! practice-state assoc
+                                      :tts-status (status-keyword error))
+                               (when on-error (on-error error)))})]
+      (when-not (= :speaking result)
+        (swap! practice-state assoc :tts-status result))
+      result)))
+
 (defn speak-text!
   ([text]
    (speak-text! text {}))
-  ([text {:keys [on-end on-error]}]
-   (if (str/blank? text)
-     (do
-       (swap! practice-state assoc :tts-status :voice-unavailable)
-       (when on-error (on-error :voice-unavailable)))
-     (do
-       (swap! practice-state assoc :tts-status :speaking)
-       (let [result (tts/speak!
-                     text
-                     {:locale tts/default-locale
-                      :on-end (fn []
-                                (swap! practice-state assoc :tts-status :idle)
-                                (when on-end (on-end)))
-                      :on-error (fn [error]
-                                  (swap! practice-state assoc
-                                         :tts-status (status-keyword error))
-                                  (when on-error (on-error error)))})]
-         (when-not (= :speaking result)
-           (swap! practice-state assoc :tts-status result)))))))
+  ([text {:keys [asset-id on-end on-error]}]
+   (stop-speech!)
+   (let [asset (asset-by-id @practice-state asset-id)
+         src (:media/uri asset)
+         handle-end (fn []
+                      (swap! practice-state assoc :tts-status :idle)
+                      (when on-end (on-end)))]
+     (swap! practice-state assoc :tts-status :speaking)
+     (if (seq src)
+       (let [result (audio/play!
+                     src
+                     {:on-end handle-end
+                      :on-error (fn [_]
+                                  (speak-browser! text
+                                                  {:on-end on-end :on-error on-error}))})]
+         (if (= :unsupported result)
+           (speak-browser! text {:on-end on-end :on-error on-error})
+           result))
+       (speak-browser! text {:on-end on-end :on-error on-error})))))
 
 (defn play-prompt! []
   (let [state @practice-state]
     (when-not (:lesson-complete? state)
       (when-let [exercise (session/current-exercise (:pack state) state)]
-        (speak-text! (reading/prompt-speech-text exercise))))))
+        (speak-text! (reading/prompt-speech-text exercise)
+                     {:asset-id (get-in exercise [:prompt :audio-asset/id])})))))
 
 (defn schedule-auto-advance! []
   (when-let [delay-ms (auto-advance-ms @practice-state)]
@@ -225,16 +253,20 @@
   (let [state @practice-state]
     (when-let [exercise (session/current-exercise (:pack state) state)]
       (cancel-auto-advance!)
-      (let [text (reading/reference-speech-text exercise)]
+      (let [text (reading/reference-speech-text exercise)
+            asset-id (get-in exercise [:answer-key :reference-answer :audio-asset/id])]
         (if (auto-reference? state)
           (speak-text! text
-                       {:on-end #(schedule-auto-advance!)
+                       {:asset-id asset-id
+                        :on-end #(schedule-auto-advance!)
                         :on-error (fn [_] (schedule-auto-advance!))})
-          (speak-text! text))))))
+          (speak-text! text {:asset-id asset-id}))))))
 
 (defn stop-speech! []
+  (audio/stop!)
+  (voice-input/stop!)
   (tts/stop!)
-  (swap! practice-state assoc :tts-status :idle))
+  (swap! practice-state assoc :tts-status :idle :voice-input-status :idle))
 
 (defn exit-immersive! []
   (cancel-auto-advance!)
@@ -271,22 +303,26 @@
       (reset! fullscreen-cleanup
               (fn [] (.removeEventListener js/document "fullscreenchange" handler))))))
 
-(defn answer! [choice-id]
-  (let [state @practice-state
-        exercise (session/current-exercise (:pack state) state)
-        correct-ids (reading/correct-choice-ids exercise (:response-mode state))]
-    (cancel-auto-advance!)
-    (stop-speech!)
-    (let [next-state (swap! practice-state
-                            (fn [current]
-                              (merge current
-                                     (session/answer (:pack current) current choice-id correct-ids))))]
-      (cond
-        (auto-reference? next-state)
-        (play-reference!)
+(defn answer!
+  ([choice-id]
+   (answer! choice-id nil))
+  ([choice-id input-method]
+   (let [state @practice-state
+         exercise (session/current-exercise (:pack state) state)
+         correct-ids (reading/correct-choice-ids exercise (:response-mode state))]
+     (cancel-auto-advance!)
+     (stop-speech!)
+     (let [next-state (swap! practice-state
+                             (fn [current]
+                               (merge current
+                                      (session/answer (:pack current) current choice-id
+                                                      correct-ids input-method))))]
+       (cond
+         (auto-reference? next-state)
+         (play-reference!)
 
-        (some? (auto-advance-ms next-state))
-        (schedule-auto-advance!)))))
+         (some? (auto-advance-ms next-state))
+         (schedule-auto-advance!))))))
 
 (defn advance! []
   (cancel-auto-advance!)
@@ -316,8 +352,18 @@
   (when (:tts-supported state)
     (tts/select-voice (:tts-voices state) tts/default-locale)))
 
+(defn authored-audio? [state]
+  (let [exercise (session/current-exercise (:pack state) state)
+        prompt-asset (asset-by-id state (get-in exercise [:prompt :audio-asset/id]))
+        reference-asset (asset-by-id state
+                                     (get-in exercise
+                                             [:answer-key :reference-answer :audio-asset/id]))]
+    (boolean (or (seq (:media/uri prompt-asset))
+                 (seq (:media/uri reference-asset))))))
+
 (defn- audio-enabled? [state]
-  (some? (french-voice state)))
+  (or (authored-audio? state)
+      (some? (french-voice state))))
 
 (defn init-tts! []
   (when-let [cleanup @tts-cleanup]
@@ -380,15 +426,18 @@
        [:p.immersive-help
         "Le plein écran natif est indisponible : le mode immersif reste affiché dans cette fenêtre."])]))
 
-(defn- audio-button [state text label]
-  [button/button
-   {:skin config/component-skin
-    :variant :tonal
-    :size :lg
-    :class "audio-button app-button secondary"
-    :disabled (not (audio-enabled? state))
-    :on-click #(speak-text! text)}
-   label])
+(defn- audio-button
+  ([state text label]
+   (audio-button state text label nil))
+  ([state text label asset-id]
+   [button/button
+    {:skin config/component-skin
+     :variant :tonal
+     :size :lg
+     :class "audio-button app-button secondary"
+     :disabled (not (audio-enabled? state))
+     :on-click #(speak-text! text {:asset-id asset-id})}
+    label]))
 
 (defn- tts-notice [state]
   (let [status (:tts-status state)
@@ -396,13 +445,16 @@
     [:p.tts-notice
      (cond
        (= :speaking status)
-       "Lecture de la voix locale sur cet appareil…"
+       "Lecture audio locale sur cet appareil…"
 
        (#{:unsupported :voice-unavailable} status)
-       "Voix française locale indisponible : utilise le texte et les choix."
+       "Audio indisponible : utilise le texte et les choix."
 
        (not (#{:idle :speaking} status))
        "La lecture audio a échoué : utilise le texte et les choix."
+
+       (authored-audio? state)
+       "Audio intégré à la leçon, sans voix de l’appareil. Validation française requise."
 
        (not (:tts-supported state))
        "Synthèse vocale indisponible : utilise le texte et les choix."
@@ -416,6 +468,78 @@
 
 (defn- current-locale [state]
   (or (get-in state [:pack :default-locale]) tts/default-locale))
+
+(defn voice-input-available? [exercise state]
+  (let [choices (response-choices exercise state)]
+    (boolean
+     (and (= :grapheme->sound (:response-mode state))
+          (not (:answered? state))
+          (voice-input/supported?)
+          (seq choices)
+          (every? #(seq (:voice-aliases %)) choices)))))
+
+(defn- voice-status-message [status]
+  (case status
+    :idle nil
+    :listening "J’écoute… via le navigateur"
+    :uncertain "Je n’ai pas compris. Utilise les choix."
+    "Micro indisponible"))
+
+(defn start-voice-input! []
+  (let [state @practice-state
+        exercise (session/current-exercise (:pack state) state)]
+    (if-not (voice-input-available? exercise state)
+      (do
+        (swap! practice-state assoc :voice-input-status :unsupported)
+        :unsupported)
+      (do
+        (cancel-auto-advance!)
+        (stop-speech!)
+        (swap! practice-state assoc :voice-input-status :listening)
+        (let [result (voice-input/start!
+                      {:locale (current-locale state)
+                       :on-result (fn [transcripts]
+                                    (let [current @practice-state
+                                          current-exercise (session/current-exercise
+                                                            (:pack current) current)
+                                          choice (reading/matching-voice-choice
+                                                  (response-choices current-exercise current)
+                                                  transcripts)]
+                                      (if choice
+                                        (answer! (:choice/id choice) :voice)
+                                        (swap! practice-state assoc
+                                               :voice-input-status :uncertain))))
+                       :on-error (fn [error]
+                                   (swap! practice-state assoc
+                                          :voice-input-status (status-keyword error)))
+                       :on-end (fn []
+                                 (swap! practice-state
+                                        (fn [current]
+                                          (if (= :listening (:voice-input-status current))
+                                            (assoc current :voice-input-status :idle)
+                                            current))))})]
+          (when-not (= :listening result)
+            (swap! practice-state assoc :voice-input-status result))
+          result)))))
+
+(defn toggle-voice-input! []
+  (if (= :listening (:voice-input-status @practice-state))
+    (stop-speech!)
+    (start-voice-input!)))
+
+(defn- voice-input-button [exercise state]
+  (when (voice-input-available? exercise state)
+    (let [listening? (= :listening (:voice-input-status state))]
+      [button/button
+       {:skin config/component-skin
+        :variant :tonal
+        :size :lg
+        :class "voice-input-button app-button secondary"
+        :aria-label (if listening? "Arrêter l’écoute" "Répondre avec ma voix")
+        :aria-pressed listening?
+        :title "La reconnaissance utilise le fournisseur du navigateur"
+        :on-click #(toggle-voice-input!)}
+       (if listening? "Arrêter" "Micro")])))
 
 (defn- lesson-title [state]
   (reading/localized-text
@@ -438,7 +562,10 @@
      (if (auto-mode? state)
        [:p.auto-playback-label "Lecture automatique de la consigne"]
        [audio-button state (reading/prompt-speech-text exercise)
-        "Écouter la consigne"])]))
+        "Écouter la consigne" (get-in prompt [:audio-asset/id])])
+     [voice-input-button exercise state]
+     (when-let [message (voice-status-message (:voice-input-status state))]
+       [:p.tts-notice {:role "status"} message])]))
 
 (defn- choice-view
   ([exercise state choice]
@@ -489,7 +616,8 @@
        (if (auto-mode? state)
          [:p.auto-playback-label "Lecture automatique de la réponse"]
          [audio-button state (reading/reference-speech-text exercise)
-          "Écouter la réponse"])
+          "Écouter la réponse"
+          (get-in exercise [:answer-key :reference-answer :audio-asset/id])])
        [button/button
         {:skin config/component-skin
          :variant :primary
@@ -499,35 +627,41 @@
         (if last? "Terminer la leçon" "Exercice suivant")]])))
 
 (defn- minimal-toolbar [exercise state]
-  [:div.minimal-toolbar {:role "group" :aria-label "Mode d’exercice"}
-   [button/button
-    {:skin config/component-skin
-     :variant (if (sound-mode? state) :tonal :primary)
-     :size :lg
-     :class "minimal-mode-button"
-     :disabled (:answered? state)
-     :aria-pressed (not (sound-mode? state))
-     :on-click #(set-response-mode! :grapheme->sound)}
-    "Lettres"]
-   [button/button
-    {:skin config/component-skin
-     :variant (if (sound-mode? state) :primary :tonal)
-     :size :lg
-     :class "minimal-mode-button"
-     :disabled (or (:answered? state)
-                   (not (sound-mode-supported? exercise))
-                   (not (audio-enabled? state)))
-     :aria-pressed (sound-mode? state)
-     :on-click #(set-response-mode! :sound->grapheme)}
-    "Son"]
-   [button/button
-    {:skin config/component-skin
-     :variant :tonal
-     :size :lg
-     :class "minimal-icon-button"
-     :aria-label "Quitter le mode immersif"
-     :on-click #(exit-immersive!)}
-    "×"]])
+  (let [voice? (and (voice-input-available? exercise state)
+                    (not (:answered? state)))]
+    [:div.minimal-toolbar
+     {:role "group"
+      :aria-label "Mode d’exercice"
+      :class (when voice? "has-voice-input")}
+     [button/button
+      {:skin config/component-skin
+       :variant (if (sound-mode? state) :tonal :primary)
+       :size :lg
+       :class "minimal-mode-button"
+       :disabled (:answered? state)
+       :aria-pressed (not (sound-mode? state))
+       :on-click #(set-response-mode! :grapheme->sound)}
+      "Lettres"]
+     [button/button
+      {:skin config/component-skin
+       :variant (if (sound-mode? state) :primary :tonal)
+       :size :lg
+       :class "minimal-mode-button"
+       :disabled (or (:answered? state)
+                     (not (sound-mode-supported? exercise))
+                     (not (audio-enabled? state)))
+       :aria-pressed (sound-mode? state)
+       :on-click #(set-response-mode! :sound->grapheme)}
+      "Son"]
+     (when voice? (voice-input-button exercise state))
+     [button/button
+      {:skin config/component-skin
+       :variant :tonal
+       :size :lg
+       :class "minimal-icon-button"
+       :aria-label "Quitter le mode immersif"
+       :on-click #(exit-immersive!)}
+      "×"]]))
 
 (defn- minimal-prompt-view [exercise state]
   (let [prompt (:prompt exercise)
@@ -542,7 +676,8 @@
       :class (if sound? "minimal-sound-prompt" "minimal-grapheme")
       :aria-label (if sound? "Réécouter le son" "Réécouter le mot")
       :disabled (and sound? (not (audio-enabled? state)))
-      :on-click #(speak-text! (reading/prompt-speech-text exercise))}
+      :on-click #(speak-text! (reading/prompt-speech-text exercise)
+                              {:asset-id (get-in prompt [:audio-asset/id])})}
      label]))
 
 (defn- minimal-status-view [exercise state]
@@ -560,6 +695,9 @@
                  (reading/choice-label correct (current-locale state))))]))
      (when failed?
        [:p.minimal-status {:role "status"} "Son indisponible"])
+     (when (not= :idle (:voice-input-status state))
+       [:p.minimal-status {:role "status" :aria-live "polite"}
+        (voice-status-message (:voice-input-status state))])
      (when (:fullscreen-error? state)
        [:p.minimal-status {:role "status"} "Plein écran indisponible"])]))
 

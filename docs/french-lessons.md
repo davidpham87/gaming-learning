@@ -1,7 +1,7 @@
 ---
 layout: doc
 title: French lessons
-description: Playable draft French letter-sound lessons with local browser TTS and mobile-first fallbacks.
+description: Playable draft French letter-sound lessons with bundled audio, optional vocal answers, and mobile-first fallbacks.
 permalink: /docs/french-lessons/
 ---
 
@@ -36,7 +36,15 @@ npm run build:pages
 jekyll build --source docs --destination /tmp/gaming-learning-site
 ```
 
-The versioned source pack is `docs/packs/french-foundations.edn`. Generic pack validation checks identities, references, locales, choices, and assets. Reading validation also checks prompt/reference speech text, locale matching, and declared audio engines. The app requires reference answers for this pack; legacy packs without that optional metadata remain valid.
+The versioned source pack is `docs/packs/french-foundations.edn`. Generic pack validation checks identities, references, locales, choices, and assets. Reading validation also checks prompt/reference speech text, locale matching, declared audio engines, complete voice aliases, blank aliases, and normalized aliases that ambiguously map to multiple choices. The app requires reference answers for this pack; legacy packs without that optional metadata remain valid. Pack tests verify every referenced file, byte length, file SHA-256, source-text digest, duration, and answer-key redaction.
+
+Regenerate the bundled draft audio and its pack metadata from the repository root:
+
+```bash
+clojure -M:scripts -m generate-french-audio
+```
+
+The generator requires `espeak-ng` and `lame` on `PATH`. It uses the French `fr-fr` voice at rate 145 and encodes mono 32-kbit/s MP3. Asset IDs use the first 12 hexadecimal characters of the NFC-normalized source-text SHA-256. The current run produces 73 unique files totaling 423,920 bytes; repeated generation is idempotent. Provenance and the review requirement are recorded in `docs/assets/audio/fr/LICENSE.md` and in each pack asset.
 
 ## Immersive first lesson
 
@@ -44,26 +52,37 @@ The versioned source pack is `docs/packs/french-foundations.edn`. Generic pack v
 
 - **Lettres** shows only the lower/uppercase grapheme and the phoneme answers. Activating the grapheme replays the word.
 - **Son** hides the grapheme, plays the positioned audio cue, and asks for the matching lower/uppercase grapheme. A replay icon remains available.
-- Only essential mode, replay, next, restart, and exit icons supplement the learning content. Verbose instructions, metadata, draft notices, and visual feedback paragraphs are hidden; screen-reader status text remains available.
-- Leaving immersive mode restores the full standard manual view and the letter mode. Sound mode is disabled when no suitable local voice is available.
+- Only essential mode, microphone, replay, next, restart, and exit icons supplement the learning content. Verbose instructions, metadata, draft notices, and visual feedback paragraphs are hidden; screen-reader status text remains available.
+- Leaving immersive mode restores the full standard manual view and the letter mode. Sound mode needs authored prompt audio or a suitable local voice; this draft includes authored audio, so it remains available when device TTS has no voice.
 
 Once started, the first lesson:
 
-- Automatically speaks every exercise prompt and each reference answer after the learner chooses an answer.
+- Automatically plays every exercise prompt and each reference answer after the learner chooses an answer.
 - Advances automatically 2.5 seconds after the reference sound ends or fails, leaving visible feedback during the delay.
 - Uses the native Fullscreen API when available and a scrollable fixed-viewport immersive layout otherwise, including safe-area padding for mobile devices.
 - Keeps a next-arrow control available for immediate manual advancement. The exit control or leaving native fullscreen cancels pending audio/timers and restores manual controls.
 
 The other two lessons retain manual audio and navigation. Automatic playback never determines correctness: the versioned `choice-ids` and expected grapheme/phoneme data remain authoritative.
 
-## Local browser TTS
+## Authored audio and browser TTS fallback
 
-- The adapter selects a French voice only when the browser reports `localService=true`, preferring exact `fr-FR` and then another French locale.
-- Voice lists are refreshed through `voiceschanged`; playback uses rate `0.85` and can be replayed or cancelled in manual mode.
-- If no suitable local voice exists, audio controls are disabled and visible text plus choices remain fully usable. Automatic mode still advances after the same feedback delay.
-- No audio plays before the learner activates an audio control or the immersive start button. There is no silent cloud-TTS fallback.
+- Authored MP3 audio is the default. The player resolves the prompt or reference `:audio-asset/id` and plays its bundled `:media/uri` first, so the draft does not depend on a device voice being installed, enabled, or audible.
+- Browser `SpeechSynthesis` is only a fallback for a missing asset, unsupported HTMLAudio, a file error, or a rejected `.play()` promise. It selects a French voice only when the browser reports `localService=true`, preferring exact `fr-FR` and then another French locale. There is no silent cloud-TTS fallback.
+- Voice lists are refreshed through `voiceschanged`; fallback playback uses rate `0.85` and can be replayed or cancelled in manual mode. If neither authored audio nor a suitable local voice exists, audio controls are disabled and visible text plus choices remain fully usable.
+- No audio plays before the learner activates an audio control or the immersive start button. Navigation, exit, or a new playback/recognition request cancels stale audio, speech, and recognition; navigation and new recognition also cancel pending timers. Automatic advancement is scheduled exactly once after reference audio ends or all fallbacks fail.
+- The generated voice is synthetic and remains a draft until French pronunciation review. Bundled playback and fallback behavior do not prove pronunciation quality or audible output on every learner device.
 
-Browser and OS voice implementations vary. Mocked and real local-voice checks verify requested text, locale, rate, provenance, playback events, and stale-callback isolation; neither proves pronunciation quality on a learner's device.
+Verification includes JVM/CLJS adapter tests, all 36 foundation exercises, forced file-error fallback, mobile layouts at 320 pixels, and real Chromium Web Audio analysis. All 73 MP3s decode to non-silent PCM; sampled app playback also produces non-zero analyser data. These checks do not replace testing on the learner's phone or browser.
+
+## Optional vocal answers
+
+Letter-to-sound exercises show **Micro** when the browser exposes `SpeechRecognition` or `webkitSpeechRecognition` and every visible choice has voice aliases. Sound-to-grapheme exercises retain visible grapheme choices. Microphone denial, an unsupported browser, or an uncertain transcript leaves the visible choices usable.
+
+The provisional adapter uses the browser's recognition provider. Depending on the browser and device, that provider may process audio on-device or send it to a remote service; the app cannot guarantee which applies. The app stores no microphone audio and keeps no recognition transcript after the answer transition. Learners should use the visible-choice mode if they do not want browser-provided recognition.
+
+Only final recognition results are considered; interim results are ignored. A final result or error clears the active recognizer immediately, and a later `onend` cannot duplicate callbacks. Recognition alternatives are normalized only for case, surrounding whitespace, punctuation, and repeated whitespace; accents remain significant. An answer is accepted only when all matching alternatives identify one unambiguous choice alias. Unknown, blank, or conflicting alternatives do not grade an answer. Accepted answers retain the authoritative choice ID and record `:input/method :voice`; automatic reference playback and advancement then follow the same path as a visible-choice answer.
+
+This is **not** an on-device MediaPipe/LiteRT transcription claim. The production recognizer remains a Phase 4 gate: explicit permission and privacy disclosure, structured alternatives/confidence/provenance, an evaluated on-device model, uncertainty testing by locale and accent, and no raw-audio retention without separate consent.
 
 ## Draft and privacy boundaries
 
@@ -71,15 +90,20 @@ This static draft contains answer keys so the browser can grade local, provision
 
 Before publication:
 
-- A French reviewer must approve every mapping, word, prompt, and generated reference answer on representative devices.
+- A French reviewer must approve every mapping, word, prompt, generated prompt, and reference answer on representative devices.
 - Answer keys must move behind an authorized service, with learners receiving redacted views.
-- A small on-device French TTS model must be evaluated if local browser voices are insufficient.
-- Generated-audio caching, source-text digests, voice/model versions, retention, and license metadata must be implemented and tested.
+- A small on-device French TTS model must be evaluated only if authored audio and local browser voices are insufficient.
+- The production on-device recognizer, structured confidence/provenance, privacy review, and accent/device evaluation remain mandatory for vocal answers.
+- Generic lesson-upload caching, retention controls, and license workflows remain open; the bundled generator already records source-text digests, file checksums, engine/voice/rate, durations, and draft review status.
 
 ## Implementation map
 
-- `docs/packs/french-foundations.edn` — versioned draft curriculum and answer metadata.
-- `src/learning/reading.cljc` — localized labels, deterministic choice checks, speech text, and reading metadata validation.
-- `src/learning/session.cljc` — versioned exercise selection, answers, scoring, progression, and restart behavior.
-- `src/app/tts.cljs` — local-voice selection, voice loading, playback, and unsupported states.
-- `src/app/core.cljs` — pack loading and the mobile-first Reagent lesson player.
+- `docs/packs/french-foundations.edn` — versioned draft curriculum, voice aliases, answer metadata, and authored-audio provenance.
+- `docs/assets/audio/fr/` — 73 generated MP3 files and their license/review guide.
+- `scripts/generate_french_audio.clj` — reproducible audio generation and pack asset metadata.
+- `src/learning/reading.cljc` — localized labels, deterministic choice checks, exact voice-alias matching, speech text, and reading metadata validation.
+- `src/learning/session.cljc` — versioned exercise selection, answers with optional input method, scoring, progression, and restart behavior.
+- `src/app/audio.cljs` — authored HTMLAudio playback, rejection/error handling, and stale-callback isolation.
+- `src/app/tts.cljs` — local-voice selection, voice loading, fallback playback, and unsupported states.
+- `src/app/voice_input.cljs` — provisional browser SpeechRecognition configuration and transcript alternatives.
+- `src/app/core.cljs` — pack loading, authored-first playback, vocal answers, and the mobile-first Reagent lesson player.

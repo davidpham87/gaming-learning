@@ -1,7 +1,9 @@
 (ns app.core-test
-  (:require [app.config :as config]
+  (:require [app.audio :as audio]
+            [app.config :as config]
             [app.core :as core]
             [app.tts :as tts]
+            [app.voice-input :as voice-input]
             [cljs.test :refer [deftest is]]
             [clojure.string :as str]
             [learning.reading :as reading]
@@ -29,8 +31,10 @@
                          :grapheme-upper "OI"
                          :instruction/i18n {"fr-FR" {:text "Quel son ?"}}
                          :speech-text "o i"}
-                :response {:choices [{:choice/id "wa" :label "/wa/"}
-                                     {:choice/id "o" :label "/o/"}]}
+                :response {:choices [{:choice/id "wa" :label "/wa/"
+                                      :voice-aliases ["wa" "oua"]}
+                                     {:choice/id "o" :label "/o/"
+                                      :voice-aliases ["o" "eau"]}]}
                 :answer-key {:choice-ids ["wa"]
                              :sound-choice-ids ["oi-sound"]
                              :expected {:grapheme "oi" :phoneme "/wa/"}
@@ -45,6 +49,16 @@
                                                {:choice/id "ou-sound"
                                                 :label "ou · OU"
                                                 :grapheme "ou"}]}}]})
+
+(def authored-pack
+  (-> sample-pack
+      (assoc-in [:exercises 0 :prompt :audio-asset/id] "prompt-audio")
+      (assoc-in [:exercises 0 :answer-key :reference-answer :audio-asset/id]
+                "reference-audio")
+      (assoc :assets [{:asset/id "prompt-audio"
+                       :media/uri "assets/audio/fr/prompt.mp3"}
+                      {:asset/id "reference-audio"
+                       :media/uri "assets/audio/fr/reference.mp3"}])))
 
 (defn ready-state []
   (merge (core/initial-state)
@@ -242,3 +256,152 @@
     (is (str/includes? html "1 / 1"))
     (is (str/includes? html "Recommencer"))
     (is (not (str/includes? html "Objectif atteint")))))
+
+(deftest authored-audio-enables-sound-mode-without-a-device-voice
+  (let [state (assoc (minimal-state)
+                     :pack authored-pack
+                     :tts-supported false
+                     :tts-voices [])
+        html (render-state state)]
+    (is (core/authored-audio? state))
+    (is (str/includes? html "Audio intégré à la leçon"))
+    (reset! core/practice-state state)
+    (with-redefs [core/play-prompt! (fn [] nil)]
+      (core/set-response-mode! :sound->grapheme))
+    (is (= :sound->grapheme (:response-mode @core/practice-state)))))
+
+(deftest authored-audio-is-preferred-over-browser-tts
+  (reset! core/practice-state (assoc (immersive-state) :pack authored-pack))
+  (let [played (atom [])
+        spoken (atom [])
+        advancements (atom 0)
+        audio-callbacks (atom nil)]
+    (with-redefs [audio/play! (fn [src callbacks]
+                                (swap! played conj src)
+                                (reset! audio-callbacks callbacks)
+                                :speaking)
+                  tts/speak! (fn [& args]
+                               (swap! spoken conj args)
+                               :speaking)
+                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+      (core/answer! "wa")
+      ((:on-end @audio-callbacks)))
+    (is (= ["assets/audio/fr/reference.mp3"] @played))
+    (is (empty? @spoken))
+    (is (= 1 @advancements))))
+
+(deftest authored-audio-does-not-require-fallback-text
+  (reset! core/practice-state (assoc (ready-state) :pack authored-pack))
+  (let [played (atom [])
+        spoken (atom [])]
+    (with-redefs [audio/play! (fn [src _]
+                                (swap! played conj src)
+                                :speaking)
+                  tts/speak! (fn [& args]
+                               (swap! spoken conj args)
+                               :speaking)]
+      (is (= :speaking (core/speak-text! "" {:asset-id "prompt-audio"}))))
+    (is (= ["assets/audio/fr/prompt.mp3"] @played))
+    (is (empty? @spoken))))
+
+(deftest asset-ids-without-a-media-uri-do-not-enable-authored-audio
+  (let [pack (assoc authored-pack :assets [{:asset/id "prompt-audio"}
+                                           {:asset/id "reference-audio"}])
+        state (assoc (ready-state) :pack pack)
+        errors (atom [])]
+    (is (false? (core/authored-audio? state)))
+    (reset! core/practice-state state)
+    (with-redefs [tts/speak! (fn [& _] :unsupported)]
+      (is (= :voice-unavailable
+             (core/speak-text! "" {:asset-id "prompt-audio"
+                                   :on-error #(swap! errors conj %)}))))
+    (is (= [:voice-unavailable] @errors))))
+
+(deftest audio-file-error-falls-back-to-tts-with-one-advancement
+  (reset! core/practice-state (assoc (immersive-state) :pack authored-pack))
+  (let [spoken (atom [])
+        advancements (atom 0)]
+    (with-redefs [audio/play! (fn [_ {:keys [on-error]}]
+                                (on-error :audio-error)
+                                :audio-error)
+                  tts/speak! (fn [text {:keys [on-end]}]
+                               (swap! spoken conj text)
+                               (on-end)
+                               :speaking)
+                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+      (core/answer! "wa"))
+    (is (= ["moi"] @spoken))
+    (is (= 1 @advancements))
+    (is (= :idle (:tts-status @core/practice-state)))))
+
+(deftest ambiguous-voice-alternatives-do-not-answer
+  (reset! core/practice-state (ready-state))
+  (let [callbacks (atom nil)]
+    (with-redefs [voice-input/supported? (constantly true)
+                  voice-input/start! (fn [options]
+                                       (reset! callbacks options)
+                                       :listening)]
+      (is (= :listening (core/start-voice-input!)))
+      ((:on-result @callbacks) ["wa" "o"]))
+    (is (false? (:answered? @core/practice-state)))
+    (is (nil? (:selected-choice @core/practice-state)))
+    (is (= :uncertain (:voice-input-status @core/practice-state)))))
+
+(deftest exact-voice-answer-uses-the-choice-key-and-records-voice-input
+  (reset! core/practice-state (ready-state))
+  (let [callbacks (atom nil)]
+    (with-redefs [voice-input/supported? (constantly true)
+                  voice-input/start! (fn [options]
+                                       (reset! callbacks options)
+                                       :listening)]
+      (core/start-voice-input!)
+      ((:on-result @callbacks) [" WA! "]))
+    (is (:answered? @core/practice-state))
+    (is (= "wa" (:selected-choice @core/practice-state)))
+    (is (true? (get-in @core/practice-state
+                       [:answers ["ex-oi" 1] :correct?])))
+    (is (= :voice (get-in @core/practice-state
+                          [:answers ["ex-oi" 1] :input/method])))))
+
+(deftest recognition-error-does-not-leave-the-core-listening
+  (reset! core/practice-state (ready-state))
+  (let [callbacks (atom nil)]
+    (with-redefs [voice-input/supported? (constantly true)
+                  voice-input/start! (fn [options]
+                                       (reset! callbacks options)
+                                       :listening)]
+      (core/start-voice-input!)
+      ((:on-error @callbacks) "not-allowed"))
+    (is (= :not-allowed (:voice-input-status @core/practice-state)))
+    (is (not= :listening (:voice-input-status @core/practice-state)))))
+
+(deftest microphone-is-only-rendered-for-supported-letter-answers
+  (with-redefs [voice-input/supported? (constantly true)]
+    (let [standard-html (render-state (ready-state))
+          minimal-html (render-state (minimal-state))
+          sound-html (render-state (assoc (ready-state)
+                                          :response-mode :sound->grapheme))
+          answered-html (render-state (session/answer sample-pack (ready-state) "wa"))]
+      (is (str/includes? standard-html "Répondre avec ma voix"))
+      (is (str/includes? minimal-html "has-voice-input"))
+      (is (str/includes? minimal-html "Micro"))
+      (is (not (str/includes? sound-html "Répondre avec ma voix")))
+      (is (not (str/includes? answered-html "Répondre avec ma voix"))))))
+
+(deftest immersive-exit-aborts-audio-and-recognition
+  (reset! core/practice-state (immersive-state))
+  (let [stops (atom [])]
+    (with-redefs [audio/stop! #(swap! stops conj :audio)
+                  voice-input/stop! #(swap! stops conj :voice)
+                  tts/stop! #(swap! stops conj :tts)]
+      (core/exit-immersive!))
+    (is (= [:audio :voice :tts] @stops))))
+
+(deftest navigation-aborts-audio-and-recognition
+  (reset! core/practice-state (session/answer sample-pack (ready-state) "wa"))
+  (let [stops (atom [])]
+    (with-redefs [audio/stop! #(swap! stops conj :audio)
+                  voice-input/stop! #(swap! stops conj :voice)
+                  tts/stop! #(swap! stops conj :tts)]
+      (core/advance!))
+    (is (= [:audio :voice :tts] @stops))))

@@ -151,7 +151,7 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 
 ### French foundations vertical slice — playable draft
 
-**Implementation status:** the versioned pack, deterministic choice grading, session progression, mobile player, and local browser TTS adapter are implemented. French audio review, small-model fallback, generated-audio caching, and authorized/ranked delivery remain open. This is separate from the Phase 4 audio/ML work below.
+**Implementation status:** the versioned pack, deterministic choice grading, session progression, mobile player, 73-file authored-audio generator/player, local browser TTS fallback, and provisional browser voice-answer adapter are implemented. French audio review, production on-device recognition, any needed small-model TTS, generic upload caching, and authorized/ranked delivery remain open. Browser recognition is not represented as completed Phase 4 MediaPipe/LiteRT work.
 
 #### Learning sequence
 
@@ -160,19 +160,26 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 - Add intermediate lessons with short, familiar words rather than long reading passages. Draft examples include `moi`, `toi`, `roi`, `beau`, `jour`, and `pain`; every target grapheme must have been taught before the word appears, and the final word list requires French-reviewer approval.
 - Ask the learner to identify the sound for a shown grapheme, select the grapheme for a heard sound, and find the taught sound inside a short word. Keep textual and choice-based paths equivalent to audio paths.
 
-#### Browser and on-device TTS answer audio
+#### Authored, browser, and on-device answer audio
 
-- Keep the expected answer as versioned text, grapheme, and phoneme data graded deterministically in CLJC. TTS renders prompts and reference answer audio; it never decides correctness or awards credits.
-- Generate spoken prompts and reference answers on device with the browser/OS `SpeechSynthesis` voice for `fr-FR` when a suitable voice is available. Handle asynchronous voice loading, a user gesture before playback, rate controls, replay, and unsupported or silent voices.
-- When browser voices are unavailable or rejected by the French reviewer, evaluate a small on-device French TTS model through the approved LiteRT/MediaPipe pipeline. Do not silently fall back to a cloud service.
-- Cache generated audio as versioned assets with locale, source-text digest, voice or model identifier, model version, generation timestamp, and license/provenance metadata. Record whether audio was browser-generated, model-generated, or author-supplied.
-- Provide visible text, replay controls, and a choice-based fallback when TTS is unavailable. Do not autoplay audio or require sound to understand feedback.
+- Keep the expected answer as versioned text, grapheme, and phoneme data graded deterministically in CLJC. Audio renders prompts and reference answers; it never decides correctness or awards credits.
+- Play authored prompt/reference assets first. The reproducible French generator creates versioned MP3 assets with locale, normalized source-text digest, file checksum, byte length, duration, engine, voice, rate, license, and draft review status.
+- Use the browser/OS `SpeechSynthesis` voice for `fr-FR` only when authored playback is missing or fails and a suitable local voice is available. Handle asynchronous voice loading, a user gesture before playback, rate controls, replay, rejected promises, and unsupported voices.
+- When authored audio and browser voices are insufficient or rejected by the French reviewer, evaluate a small on-device French TTS model through the approved LiteRT/MediaPipe pipeline. Do not silently fall back to a cloud service.
+- Provide visible text, replay controls, and a choice-based fallback when audio is unavailable. Do not autoplay before explicit learner opt-in or require sound to understand feedback.
+
+#### Provisional vocal answers
+
+- Offer microphone input only for letter-to-sound choices with complete authored aliases; keep visible choices equivalent and available after denial, failure, or uncertainty.
+- Disclose that browser SpeechRecognition may use an on-device or remote provider. The static draft stores no microphone audio or transcript and must not claim on-device processing.
+- Normalize case, punctuation, and whitespace without removing accents. Accept only one unambiguous choice across all alternatives, retain the authoritative choice ID, and record `:input/method :voice` in the provisional session.
+- Replace or gate this adapter with the evaluated Phase 4 on-device recognizer, structured confidence/provenance, privacy consent, and locale/accent/device uncertainty tests before production vocal grading.
 
 #### Mobile-first deliverables and exit criteria
 
 - Deliver a versioned French pack with letter-sound foundations and intermediate short-word lessons, plus browser and optional small-model TTS adapters with explicit capability/provenance reporting.
 - At 320 pixels and above, keep one-handed single-column flows, at least 44 by 44 pixel audio/answer targets, safe-area support, readable graphemes, and no horizontal overflow. Support touch, keyboard, screen readers, reduced motion, and light/dark themes.
-- A French reviewer approves every mapping, word, and generated reference answer before publication. TTS is used only for audio playback; deterministic `choice-ids` determine correctness, and every lesson remains usable when TTS is denied, unavailable, offline, or muted.
+- A French reviewer approves every mapping, word, and generated reference answer before publication. Audio is used only for playback; deterministic `choice-ids` determine correctness, and every lesson remains usable when audio is denied, unavailable, offline, or muted.
 
 ## 7. Phase 4 — Audio, Gemma, MediaPipe, and LiteRT
 
@@ -283,8 +290,8 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 | Storage | Design §9; schema §7–§8 | Phases 1, 2, and 6; offline, retry, backup/restore, deletion tests |
 | Rankings | Design §10; schema §6–§7 | Phase 6; eligibility, opt-in, rebuild, abuse, and privacy tests |
 | Teach reading and mental math | Design §5; schema §3 | Phase 3; complete pilot packs and exact grader tests |
-| French letter-sound lessons and TTS answers | Phase 3 French foundations specification | Playable draft; deterministic grading, local-voice provenance, short words, and muted fallbacks implemented; reviewer, small-model, caching, and authorized-delivery gates remain |
-| Vocal input | Design §5–§6; schema §5 | Phases 3–4; permission, recognition, uncertainty, and fallback tests |
+| French letter-sound lessons and audio answers | Phase 3 French foundations specification | Playable draft; deterministic grading, 73 authored assets, local-voice fallback, short words, decoded non-silent PCM, and muted fallbacks verified; reviewer, any needed small-model TTS, generic caching, and authorized delivery remain |
+| Vocal input | Design §5–§6; schema §5 | Provisional browser adapter with exact/ambiguous alias, metadata, denial, and fallback tests; production on-device recognition and privacy/accent evaluation remain Phase 4 gates |
 | Math number pad | Design §5.2; schema §3.2 | Phase 3; touch/keyboard/accessibility and exact arithmetic tests |
 | Multiple languages | Design §4; schema §1–§4 | Phases 0, 2, 3, and 4; locale fallback, Unicode, reviewer, and accent evaluations |
 | Letters and diphthongs | Design §5.1; schema §3.1 | Phase 3; language-approved grapheme clusters and constrained matching tests |
