@@ -208,6 +208,129 @@ h2 {
   margin: 3rem auto;
 }
 
+.lesson-section {
+  grid-column: 1 / -1;
+  scroll-margin-top: 1rem;
+}
+
+.draft-notice {
+  margin: 0 0 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--cc-warning);
+  border-radius: 0.75rem;
+  background: var(--cc-warning-bg);
+  color: var(--cc-text-primary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.lesson-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  color: var(--cc-text-secondary);
+  font-size: 0.9rem;
+}
+
+.exercise-prompt {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+  text-align: center;
+}
+
+.exercise-prompt .app-lead {
+  margin: 0;
+}
+
+.grapheme-display,
+.word-display {
+  max-width: 100%;
+  margin: 0;
+  font-weight: 750;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.grapheme-display {
+  font-size: clamp(3rem, 16vw, 6rem);
+  letter-spacing: 0.02em;
+}
+
+.word-display {
+  font-size: clamp(2.75rem, 14vw, 5rem);
+}
+
+.answer-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0.75rem;
+  margin: 1.5rem 0 1rem;
+}
+
+.answer-button {
+  width: 100%;
+  min-height: 56px;
+  font-size: 1.15rem;
+}
+
+.answer-button:disabled {
+  opacity: 1;
+}
+
+.audio-button {
+  margin-top: 0.75rem;
+}
+
+.audio-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.65;
+}
+
+.feedback {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--cc-border-subtle);
+  border-radius: 0.75rem;
+  background: var(--cc-surface-high);
+}
+
+.feedback h3,
+.feedback p {
+  margin: 0;
+}
+
+.feedback[data-state="correct"] {
+  border-color: var(--cc-success);
+}
+
+.feedback[data-state="incorrect"] {
+  border-color: var(--cc-danger);
+}
+
+.tts-notice {
+  margin: 1rem 0 0;
+  color: var(--cc-text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.lesson-score {
+  font-size: 1.5rem;
+  font-weight: 750;
+}
+
+.lesson-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
 @media (min-width: 30rem) {
   .app-actions {
     flex-direction: row;
@@ -217,6 +340,11 @@ h2 {
 
   .app-button {
     width: auto;
+  }
+
+  .lesson-actions {
+    flex-direction: row;
+    flex-wrap: wrap;
   }
 }
 

@@ -76,8 +76,10 @@ jobs:
       run: |
         clojure -M:cli version > /tmp/gaming-learning-jvm-version.edn
         clojure -M:cli validate test/fixtures/pack.edn > /tmp/gaming-learning-jvm-validate.edn
+        clojure -M:cli validate docs/packs/french-foundations.edn > /tmp/gaming-learning-jvm-french-validate.edn
         clojure -M:cli view test/fixtures/pack.edn > /tmp/gaming-learning-jvm-view.edn
-        if grep -q ':answer-key\|:grading\|authoring/metadata' /tmp/gaming-learning-jvm-view.edn; then
+        clojure -M:cli view docs/packs/french-foundations.edn > /tmp/gaming-learning-jvm-french-view.edn
+        if grep -q ':answer-key\|:grading\|authoring/metadata' /tmp/gaming-learning-jvm-view.edn /tmp/gaming-learning-jvm-french-view.edn; then
           echo 'JVM learner view leaked authoring data' >&2
           exit 1
         fi
@@ -85,8 +87,10 @@ jobs:
       run: |
         node target/node/cli.js version > /tmp/gaming-learning-node-version.edn
         node target/node/cli.js validate test/fixtures/pack.edn > /tmp/gaming-learning-node-validate.edn
+        node target/node/cli.js validate docs/packs/french-foundations.edn > /tmp/gaming-learning-node-french-validate.edn
         node target/node/cli.js view test/fixtures/pack.edn > /tmp/gaming-learning-node-view.edn
-        if grep -q ':answer-key\|:grading\|authoring/metadata' /tmp/gaming-learning-node-view.edn; then
+        node target/node/cli.js view docs/packs/french-foundations.edn > /tmp/gaming-learning-node-french-view.edn
+        if grep -q ':answer-key\|:grading\|authoring/metadata' /tmp/gaming-learning-node-view.edn /tmp/gaming-learning-node-french-view.edn; then
           echo 'Node learner view leaked authoring data' >&2
           exit 1
         fi
@@ -94,4 +98,6 @@ jobs:
       run: |
         clojure -M:scripts -m compare-edn /tmp/gaming-learning-jvm-version.edn /tmp/gaming-learning-node-version.edn
         clojure -M:scripts -m compare-edn /tmp/gaming-learning-jvm-validate.edn /tmp/gaming-learning-node-validate.edn
+        clojure -M:scripts -m compare-edn /tmp/gaming-learning-jvm-french-validate.edn /tmp/gaming-learning-node-french-validate.edn
         clojure -M:scripts -m compare-edn /tmp/gaming-learning-jvm-view.edn /tmp/gaming-learning-node-view.edn
+        clojure -M:scripts -m compare-edn /tmp/gaming-learning-jvm-french-view.edn /tmp/gaming-learning-node-french-view.edn
