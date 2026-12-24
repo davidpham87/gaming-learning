@@ -2,14 +2,20 @@
   (:require [audio-metadata :as audio]
             [clojure.test :refer [deftest is]]))
 
-(deftest reference-ids-depend-only-on-normalized-text
-  (let [text "camion"]
+(deftest reference-ids-include-a-declared-rate
+  (let [text "camion"
+        unrated (audio/reference-prosody {})
+        slow (audio/reference-prosody {:audio-rate 0.75})]
+    (is (nil? unrated))
+    (is (= {:rate 0.75} slow))
     (is (= (audio/audio-id text)
-           (audio/audio-id text nil)
-           (audio/audio-id text (audio/reference-prosody {:audio-rate 1}))))
+           (audio/audio-id text unrated)))
     (is (= (audio/text-digest text)
-           (audio/prosody-digest text nil)))
-    (is (nil? (audio/reference-prosody {:audio-rate 0.65})))))
+           (audio/prosody-digest text unrated)))
+    (is (not= (audio/audio-id text unrated)
+              (audio/audio-id text slow)))
+    (is (= (audio/audio-id text {:rate 0.75})
+           (audio/audio-id text slow)))))
 
 (deftest prompt-ids-include-rate-and-emphasis
   (let [text "camion"
@@ -17,8 +23,8 @@
               :emphasis {:start-ratio 0 :end-ratio 0.45 :gain 1.35}}
         slow-other-region {:rate 0.75
                            :emphasis {:start-ratio 0.1 :end-ratio 0.45 :gain 1.35}}
-        normal {:rate 1}]
-    (is (not= (audio/audio-id text normal)
+        reference {:rate 0.75}]
+    (is (not= (audio/audio-id text reference)
               (audio/audio-id text slow)))
     (is (not= (audio/audio-id text slow)
               (audio/audio-id text slow-other-region)))

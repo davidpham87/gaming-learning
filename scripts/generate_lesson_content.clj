@@ -39,16 +39,24 @@
 (defn prompt-emphasis [exercise]
   (get emphasis-overrides (:exercise/id exercise) (emphasis 0 0.45)))
 
-(defn update-word-prompt [exercise]
+(defn update-word-prosody [exercise]
   (if-let [word (reading/prompt-word exercise)]
     (let [emphasis (prompt-emphasis exercise)
-          prosody {:rate prompt-rate :emphasis emphasis}]
-      (assoc exercise :prompt
-             (assoc (:prompt exercise)
-                    :speech-text word
-                    :audio-rate prompt-rate
-                    :audio-emphasis emphasis
-                    :audio-asset/id (audio/audio-id word prosody))))
+          prompt-prosody {:rate prompt-rate :emphasis emphasis}
+          reference-prosody {:rate prompt-rate}
+          reference (get-in exercise [:answer-key :reference-answer])
+          reference-text (reading/reference-speech-text exercise)]
+      (-> exercise
+          (assoc :prompt
+                 (assoc (:prompt exercise)
+                        :speech-text word
+                        :audio-rate prompt-rate
+                        :audio-emphasis emphasis
+                        :audio-asset/id (audio/audio-id word prompt-prosody)))
+          (assoc-in [:answer-key :reference-answer]
+                    (assoc (dissoc reference :audio-emphasis)
+                           :audio-rate prompt-rate
+                           :audio-asset/id (audio/audio-id reference-text reference-prosody)))))
     exercise))
 
 (def letter-names
@@ -90,7 +98,8 @@
         choices (alphabet-choices index)
         correct-choice (first (filter :correct? choices))
         emphasis {:start-ratio 0 :end-ratio 1 :gain 1.1}
-        prompt-prosody {:rate alphabet-rate :emphasis emphasis}]
+        prompt-prosody {:rate alphabet-rate :emphasis emphasis}
+        reference-prosody {:rate alphabet-rate}]
     {:schema/version 1
      :exercise/id exercise-id
      :exercise/version 1
@@ -110,7 +119,8 @@
                   :expected {:grapheme lower :phoneme name :category :letter-name}
                   :reference-answer {:text (str upper " — " name)
                                      :speech-text name
-                                     :audio-asset/id (audio/audio-id name)
+                                     :audio-rate alphabet-rate
+                                     :audio-asset/id (audio/audio-id name reference-prosody)
                                      :locale "fr-FR"
                                      :audio-engine :author-supplied
                                      :review-status :draft}}
@@ -165,14 +175,17 @@
         titles (cons {"fr-FR" {:text "Français — sons, mots courts et alphabet"}}
                      (map :title/i18n (:lessons current)))
         with-titles (pack/replace-key-values original :title/i18n titles)
-        prompts (mapv (fn [exercise]
-                        (if (alphabet-exercise? exercise)
-                          (:prompt exercise)
-                          (:prompt (update-word-prompt exercise))))
-                      (:exercises current))
+        updated-exercises (mapv (fn [exercise]
+                                  (if (alphabet-exercise? exercise)
+                                    exercise
+                                    (update-word-prosody exercise)))
+                                (:exercises current))
+        prompts (mapv :prompt updated-exercises)
+        references (mapv #(get-in % [:answer-key :reference-answer]) updated-exercises)
         with-prompts (pack/replace-key-values with-titles :prompt prompts)
+        with-references (pack/replace-key-values with-prompts :reference-answer references)
         with-exercises (pack/replace-vector-forms
-                        with-prompts :exercises
+                        with-references :exercises
                         (complement alphabet-exercise?)
                         alphabet-exercises)
         with-lessons (pack/replace-vector-forms

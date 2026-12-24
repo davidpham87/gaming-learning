@@ -18,7 +18,7 @@
 
 (defn prosody-digest [text {:keys [rate emphasis]}]
   (let [payload (if (or rate emphasis)
-                  (str text "\u001f" (or rate 1) "\u001f"
+                  (str text "\u001f" (if (nil? rate) 1 rate) "\u001f"
                        (when emphasis
                          (str (:start-ratio emphasis) ","
                               (:end-ratio emphasis) ","
@@ -38,5 +38,6 @@
     {:rate (get prompt :audio-rate 1)
      :emphasis (:audio-emphasis prompt)}))
 
-(defn reference-prosody [_]
-  nil)
+(defn reference-prosody [reference]
+  (when (contains? reference :audio-rate)
+    {:rate (:audio-rate reference)}))
