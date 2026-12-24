@@ -129,6 +129,7 @@ These are the initial contracts to implement and property-test. They intentional
 (def lesson-playback
   [:map
    [:immersive? {:optional true} :boolean]
+   [:layout {:optional true} [:enum :standard :minimal]]
    [:auto-prompt? {:optional true} :boolean]
    [:auto-reference? {:optional true} :boolean]
    [:auto-advance-ms {:optional true} [:int {:min 500 :max 60000}]]])
@@ -186,7 +187,7 @@ These are the initial contracts to implement and property-test. They intentional
    [:difficulty-profiles {:optional true} [:vector difficulty-profile]]])
 ```
 
-Optional lesson `:playback` metadata keeps presentation behavior topic-independent. `:immersive?` enables a fullscreen-capable view, `:auto-prompt?` and `:auto-reference?` control local speech, and `:auto-advance-ms` sets the feedback delay after reference audio ends or fails. Playback is opt-in per lesson; browsers still require an initial learner gesture before fullscreen or audio can start.
+Optional lesson `:playback` metadata keeps presentation behavior topic-independent. `:immersive?` enables a fullscreen-capable view, `:layout` selects standard or minimal presentation, `:auto-prompt?` and `:auto-reference?` control local speech, and `:auto-advance-ms` sets the feedback delay after reference audio ends or fails. Playback is opt-in per lesson; browsers still require an initial learner gesture before fullscreen or audio can start. Reading exercises may also provide `:presentation :sound-choices` and a redacted `:answer-key :sound-choice-ids` for deterministic sound-to-grapheme mode.
 
 `content-pack-view` and `exercise-view` are closed. The exercise view deliberately contains neither `:answer-key` nor `:grading`. `learning.content/learner-view` constructs the pack view through top-level and exercise allowlists, dropping unknown authoring metadata as well as answer keys. Offline practice packages may use `exercise-authoring`, but their results are marked provisional.
 

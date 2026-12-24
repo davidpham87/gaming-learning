@@ -29,7 +29,8 @@
           :tts-voices []
           :immersive? false
           :fullscreen? false
-          :fullscreen-error? false}
+          :fullscreen-error? false
+          :response-mode :grapheme->sound}
          (session/start)))
 
 (defonce practice-state (r/atom (initial-state)))
@@ -80,7 +81,8 @@
       (swap! practice-state
              (fn [state]
                (merge state
-                      {:status :ready :pack pack :error nil}
+                      {:status :ready :pack pack :error nil
+                       :response-mode :grapheme->sound}
                       (session/start)))))))
 
 (defn load-pack! []
@@ -103,7 +105,9 @@
   (reset! pack-request-started? false)
   (swap! practice-state
          (fn [state]
-           (merge state {:status :loading :error nil} (session/start))))
+           (merge state {:status :loading :error nil
+                         :response-mode :grapheme->sound}
+                  (session/start))))
   (start-pack-load!))
 
 (defn lesson-playback [state]
@@ -111,6 +115,9 @@
 
 (defn immersive-lesson? [state]
   (true? (:immersive? (lesson-playback state))))
+
+(defn minimal-layout? [state]
+  (= :minimal (:layout (lesson-playback state))))
 
 (defn auto-mode? [state]
   (and (:immersive? state) (immersive-lesson? state)))
@@ -234,7 +241,8 @@
   (stop-speech!)
   (set-body-immersive! false)
   (swap! practice-state assoc
-         :immersive? false :fullscreen? false :fullscreen-error? false)
+         :immersive? false :fullscreen? false :fullscreen-error? false
+         :response-mode :grapheme->sound)
   (exit-browser-fullscreen!))
 
 (defn start-immersive! []
@@ -264,17 +272,21 @@
               (fn [] (.removeEventListener js/document "fullscreenchange" handler))))))
 
 (defn answer! [choice-id]
-  (cancel-auto-advance!)
-  (stop-speech!)
-  (let [next-state (swap! practice-state
-                          (fn [state]
-                            (merge state (session/answer (:pack state) state choice-id))))]
-    (cond
-      (auto-reference? next-state)
-      (play-reference!)
+  (let [state @practice-state
+        exercise (session/current-exercise (:pack state) state)
+        correct-ids (reading/correct-choice-ids exercise (:response-mode state))]
+    (cancel-auto-advance!)
+    (stop-speech!)
+    (let [next-state (swap! practice-state
+                            (fn [current]
+                              (merge current
+                                     (session/answer (:pack current) current choice-id correct-ids))))]
+      (cond
+        (auto-reference? next-state)
+        (play-reference!)
 
-      (some? (auto-advance-ms next-state))
-      (schedule-auto-advance!))))
+        (some? (auto-advance-ms next-state))
+        (schedule-auto-advance!)))))
 
 (defn advance! []
   (cancel-auto-advance!)
@@ -317,6 +329,30 @@
     (reset! tts-cleanup
             (tts/watch-voices!
              #(swap! practice-state assoc :tts-voices %)))))
+
+(defn- sound-mode? [state]
+  (= :sound->grapheme (:response-mode state)))
+
+(defn sound-mode-supported? [exercise]
+  (seq (get-in exercise [:presentation :sound-choices])))
+
+(defn response-choices [exercise state]
+  (if (and (sound-mode? state) (sound-mode-supported? exercise))
+    (get-in exercise [:presentation :sound-choices])
+    (get-in exercise [:response :choices])))
+
+(defn set-response-mode! [mode]
+  (let [state @practice-state
+        exercise (session/current-exercise (:pack state) state)]
+    (when (and (contains? #{:grapheme->sound :sound->grapheme} mode)
+               (not (:answered? state))
+               (or (not= :sound->grapheme mode)
+                   (and (sound-mode-supported? exercise) (audio-enabled? state))))
+      (cancel-auto-advance!)
+      (stop-speech!)
+      (swap! practice-state assoc :response-mode mode)
+      (when (auto-prompt? @practice-state)
+        (play-prompt!)))))
 
 (defn- immersive-controls [state]
   (when (immersive-lesson? state)
@@ -404,34 +440,38 @@
        [audio-button state (reading/prompt-speech-text exercise)
         "Écouter la consigne"])]))
 
-(defn- choice-view [exercise state choice]
-  (let [choice-id (:choice/id choice)
-        selected? (= choice-id (:selected-choice state))
-        answered? (:answered? state)
-        correct? (reading/correct-choice? exercise choice-id)
-        variant (cond
-                  (and answered? correct?) :primary
-                  (and answered? selected?) :danger
-                  :else :tonal)]
-    [button/button
-     {:skin config/component-skin
-      :variant variant
-      :size :lg
-      :class "answer-button"
-      :disabled answered?
-      :aria-pressed selected?
-      :on-click #(answer! choice-id)}
-     (reading/choice-label choice (current-locale state))]))
+(defn- choice-view
+  ([exercise state choice]
+   (choice-view exercise state choice false))
+  ([exercise state choice minimal?]
+   (let [choice-id (:choice/id choice)
+         selected? (= choice-id (:selected-choice state))
+         answered? (:answered? state)
+         correct? (reading/correct-choice? exercise choice-id (:response-mode state))
+         variant (cond
+                   (and answered? correct?) :primary
+                   (and answered? selected?) :danger
+                   :else :tonal)]
+     [button/button
+      {:skin config/component-skin
+       :variant variant
+       :size :lg
+       :class (str "answer-button" (when minimal? " minimal-answer"))
+       :disabled answered?
+       :aria-pressed selected?
+       :on-click #(answer! choice-id)}
+      (reading/choice-label choice (current-locale state))])))
 
-(defn- correct-choice [exercise]
-  (let [correct-ids (set (get-in exercise [:answer-key :choice-ids]))]
+(defn- correct-choice [exercise state]
+  (let [correct-ids (set (reading/correct-choice-ids exercise (:response-mode state)))]
     (first (filter #(contains? correct-ids (:choice/id %))
-                   (get-in exercise [:response :choices])))))
+                   (response-choices exercise state)))))
 
 (defn- feedback-view [exercise state]
   (when (:answered? state)
-    (let [correct? (reading/correct-choice? exercise (:selected-choice state))
-          correct (correct-choice exercise)
+    (let [correct? (reading/correct-choice? exercise (:selected-choice state)
+                                            (:response-mode state))
+          correct (correct-choice exercise state)
           expected (get-in exercise [:answer-key :expected])
           lesson (session/current-lesson (:pack state) state)
           last? (= (:exercise-index state)
@@ -458,7 +498,139 @@
          :on-click #(advance!)}
         (if last? "Terminer la leçon" "Exercice suivant")]])))
 
-(defn- exercise-view [state]
+(defn- minimal-toolbar [exercise state]
+  [:div.minimal-toolbar {:role "group" :aria-label "Mode d’exercice"}
+   [button/button
+    {:skin config/component-skin
+     :variant (if (sound-mode? state) :tonal :primary)
+     :size :lg
+     :class "minimal-mode-button"
+     :disabled (:answered? state)
+     :aria-pressed (not (sound-mode? state))
+     :on-click #(set-response-mode! :grapheme->sound)}
+    "Lettres"]
+   [button/button
+    {:skin config/component-skin
+     :variant (if (sound-mode? state) :primary :tonal)
+     :size :lg
+     :class "minimal-mode-button"
+     :disabled (or (:answered? state)
+                   (not (sound-mode-supported? exercise))
+                   (not (audio-enabled? state)))
+     :aria-pressed (sound-mode? state)
+     :on-click #(set-response-mode! :sound->grapheme)}
+    "Son"]
+   [button/button
+    {:skin config/component-skin
+     :variant :tonal
+     :size :lg
+     :class "minimal-icon-button"
+     :aria-label "Quitter le mode immersif"
+     :on-click #(exit-immersive!)}
+    "×"]])
+
+(defn- minimal-prompt-view [exercise state]
+  (let [prompt (:prompt exercise)
+        sound? (sound-mode? state)
+        label (if sound?
+                "▶"
+                (str (:grapheme prompt) " · " (:grapheme-upper prompt)))]
+    [button/button
+     {:skin config/component-skin
+      :variant :tonal
+      :size :lg
+      :class (if sound? "minimal-sound-prompt" "minimal-grapheme")
+      :aria-label (if sound? "Réécouter le son" "Réécouter le mot")
+      :disabled (and sound? (not (audio-enabled? state)))
+      :on-click #(speak-text! (reading/prompt-speech-text exercise))}
+     label]))
+
+(defn- minimal-status-view [exercise state]
+  (let [status (:tts-status state)
+        failed? (not (contains? #{:idle :speaking} status))]
+    [:div.minimal-status-container
+     (when (:answered? state)
+       (let [correct? (reading/correct-choice? exercise (:selected-choice state)
+                                               (:response-mode state))
+             correct (correct-choice exercise state)]
+         [:p.sr-only {:role "status" :aria-live "polite"}
+          (if correct?
+            "Bravo !"
+            (str "Pas encore. Bonne réponse : "
+                 (reading/choice-label correct (current-locale state))))]))
+     (when failed?
+       [:p.minimal-status {:role "status"} "Son indisponible"])
+     (when (:fullscreen-error? state)
+       [:p.minimal-status {:role "status"} "Plein écran indisponible"])]))
+
+(defn- minimal-exercise-view [exercise state]
+  (let [lesson (session/current-lesson (:pack state) state)
+        total (count (:exercise-refs lesson))
+        last? (= (:exercise-index state) (dec total))]
+    [card/card
+     {:skin config/component-skin
+      :class "app-status lesson-player minimal-lesson"
+      :aria-label (str "Exercice " (inc (:exercise-index state)) " sur " total)
+      :data-exercise (inc (:exercise-index state))
+      :data-exercise-total total
+      :data-response-mode (name (:response-mode state))}
+     [minimal-toolbar exercise state]
+     [minimal-prompt-view exercise state]
+     [:div.answer-list.minimal-answers {:role "group" :aria-label "Réponses"}
+      (for [choice (response-choices exercise state)]
+        ^{:key (:choice/id choice)}
+        [choice-view exercise state choice true])]
+     (when (:answered? state)
+       [button/button
+        {:skin config/component-skin
+         :variant :primary
+         :size :lg
+         :class "minimal-next minimal-icon-button"
+         :aria-label (if last? "Terminer la leçon" "Exercice suivant")
+         :on-click #(advance!)}
+        "→"])
+     [minimal-status-view exercise state]]))
+
+(defn- minimal-lesson-complete-view [state]
+  (let [pack (:pack state)
+        lesson (session/current-lesson pack state)
+        total (count (:exercise-refs lesson))
+        correct (session/correct-count pack state)]
+    [card/card
+     {:skin config/component-skin
+      :class "app-status lesson-player minimal-lesson"
+      :aria-label "Leçon terminée"}
+     [:p.minimal-score (str correct " / " total)]
+     [:p.sr-only {:role "status"}
+      (str "Leçon terminée. " correct " / " total " bonnes réponses.")]
+     [:div.minimal-completion-actions
+      [button/button
+       {:skin config/component-skin
+        :variant :tonal
+        :size :lg
+        :class "minimal-icon-button"
+        :aria-label "Quitter le mode immersif"
+        :on-click #(exit-immersive!)}
+       "×"]
+      [button/button
+       {:skin config/component-skin
+        :variant :tonal
+        :size :lg
+        :class "minimal-icon-button"
+        :aria-label "Recommencer"
+        :on-click #(restart!)}
+       "↻"]
+      (when (session/next-lesson-available? pack state)
+        [button/button
+         {:skin config/component-skin
+          :variant :primary
+          :size :lg
+          :class "minimal-icon-button"
+          :aria-label "Leçon suivante"
+          :on-click #(next-lesson!)}
+         "→"])]]))
+
+(defn- standard-exercise-view [state]
   (let [exercise (session/current-exercise (:pack state) state)
         lesson (session/current-lesson (:pack state) state)
         total (count (:exercise-refs lesson))]
@@ -475,13 +647,18 @@
      [:h2 {:id "exercise-title"} "Associe le graphème au son"]
      [prompt-view exercise state]
      [:div.answer-list {:role "group" :aria-label "Réponses"}
-      (for [choice (get-in exercise [:response :choices])]
+      (for [choice (response-choices exercise state)]
         ^{:key (:choice/id choice)}
         [choice-view exercise state choice])]
      [tts-notice state]
      [feedback-view exercise state]]))
 
-(defn- lesson-complete-view [state]
+(defn- exercise-view [state]
+  (if (and (auto-mode? state) (minimal-layout? state))
+    (minimal-exercise-view (session/current-exercise (:pack state) state) state)
+    (standard-exercise-view state)))
+
+(defn- standard-lesson-complete-view [state]
   (let [pack (:pack state)
         lesson (session/current-lesson pack state)
         total (count (:exercise-refs lesson))
@@ -513,6 +690,11 @@
           :class "app-button"
           :on-click #(next-lesson!)}
          "Leçon suivante"])]]))
+
+(defn- lesson-complete-view [state]
+  (if (and (auto-mode? state) (minimal-layout? state))
+    (minimal-lesson-complete-view state)
+    (standard-lesson-complete-view state)))
 
 (defn practice-view [state]
   (cond

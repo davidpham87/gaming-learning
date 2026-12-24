@@ -108,6 +108,7 @@
 (def lesson-playback
   [:map
    [:immersive? {:optional true} :boolean]
+   [:layout {:optional true} [:enum :standard :minimal]]
    [:auto-prompt? {:optional true} :boolean]
    [:auto-reference? {:optional true} :boolean]
    [:auto-advance-ms {:optional true} [:int {:min 500 :max 60000}]]])

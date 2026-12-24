@@ -44,17 +44,21 @@
                      (count (:exercise-refs lesson)))]
     (>= (correct-count pack session) required)))
 
-(defn answer [pack session choice-id]
-  (let [exercise (current-exercise pack session)]
-    (if (or (nil? exercise) (:answered? session) (:lesson-complete? session))
-      session
-      (let [correct? (contains? (set (get-in exercise [:answer-key :choice-ids]))
-                                choice-id)]
-        (-> session
-            (assoc :selected-choice choice-id
-                   :answered? true)
-            (assoc-in [:answers (answer-key exercise)]
-                      {:choice/id choice-id :correct? correct?}))))))
+(defn answer
+  ([pack session choice-id]
+   (answer pack session choice-id nil))
+  ([pack session choice-id correct-choice-ids]
+   (let [exercise (current-exercise pack session)]
+     (if (or (nil? exercise) (:answered? session) (:lesson-complete? session))
+       session
+       (let [correct-ids (or correct-choice-ids
+                             (get-in exercise [:answer-key :choice-ids]))
+             correct? (contains? (set correct-ids) choice-id)]
+         (-> session
+             (assoc :selected-choice choice-id
+                    :answered? true)
+             (assoc-in [:answers (answer-key exercise)]
+                       {:choice/id choice-id :correct? correct?})))))))
 
 (defn advance [pack session]
   (if-not (:answered? session)

@@ -4,6 +4,7 @@
             [app.tts :as tts]
             [cljs.test :refer [deftest is]]
             [clojure.string :as str]
+            [learning.reading :as reading]
             [learning.session :as session]
             [re-frame.db :as rf-db]
             [reagent.dom.server :as server]))
@@ -31,12 +32,19 @@
                 :response {:choices [{:choice/id "wa" :label "/wa/"}
                                      {:choice/id "o" :label "/o/"}]}
                 :answer-key {:choice-ids ["wa"]
+                             :sound-choice-ids ["oi-sound"]
                              :expected {:grapheme "oi" :phoneme "/wa/"}
                              :reference-answer {:text "oi"
                                                 :speech-text "moi"
                                                 :locale "fr-FR"
                                                 :audio-engine :browser-tts}}
-                :grading {:method :exact-choice}}]})
+                :grading {:method :exact-choice}
+                :presentation {:sound-choices [{:choice/id "oi-sound"
+                                                :label "oi · OI"
+                                                :grapheme "oi"}
+                                               {:choice/id "ou-sound"
+                                                :label "ou · OU"
+                                                :grapheme "ou"}]}}]})
 
 (defn ready-state []
   (merge (core/initial-state)
@@ -48,6 +56,9 @@
 
 (defn immersive-state []
   (assoc (ready-state) :immersive? true))
+
+(defn minimal-state []
+  (assoc-in (immersive-state) [:pack :lessons 0 :playback :layout] :minimal))
 
 (defn render-app [theme]
   (server/render-to-static-markup [core/app theme]))
@@ -169,3 +180,65 @@
     (is (empty? @spoken))
     (is (zero? @advancements))
     (is (:answered? @core/practice-state))))
+
+(deftest minimal-letter-mode-contains-only-essential-learning-content
+  (let [html (render-state (minimal-state))]
+    (is (str/includes? html "minimal-lesson"))
+    (is (str/includes? html "minimal-grapheme"))
+    (is (str/includes? html "oi · OI"))
+    (is (str/includes? html "/wa/"))
+    (is (str/includes? html "Lettres"))
+    (is (str/includes? html "Son"))
+    (is (not (str/includes? html "Quel son ?")))
+    (is (not (str/includes? html "draft-notice")))
+    (is (not (str/includes? html "lesson-meta")))
+    (is (not (str/includes? html "Associe le graphème")))))
+
+(deftest minimal-sound-mode-hides-the-grapheme-prompt
+  (let [state (assoc (minimal-state) :response-mode :sound->grapheme)
+        html (render-state state)]
+    (is (str/includes? html "minimal-sound-prompt"))
+    (is (str/includes? html "Réécouter le son"))
+    (is (str/includes? html "oi · OI"))
+    (is (str/includes? html "ou · OU"))
+    (is (not (str/includes? html "minimal-grapheme")))
+    (is (not (str/includes? html "Quel son ?")))
+    (is (not (str/includes? html "draft-notice")))))
+
+(deftest sound-mode-uses-alternate-choices-and-answer-ids
+  (let [exercise (first (:exercises sample-pack))
+        state (assoc (ready-state) :response-mode :sound->grapheme)]
+    (is (= ["oi-sound" "ou-sound"]
+           (map :choice/id (core/response-choices exercise state))))
+    (is (= ["oi-sound"] (reading/correct-choice-ids exercise :sound->grapheme)))
+    (is (reading/correct-choice? exercise "oi-sound" :sound->grapheme))
+    (is (not (reading/correct-choice? exercise "wa" :sound->grapheme)))))
+
+(deftest sound-mode-answer-scores-with-the-alternate-key
+  (reset! core/practice-state
+          (assoc (immersive-state) :response-mode :sound->grapheme))
+  (with-redefs [tts/speak! (fn [_ {:keys [on-end]}] (on-end) :speaking)
+                core/schedule-auto-advance! (fn [] nil)]
+    (core/answer! "oi-sound"))
+  (is (true? (get-in @core/practice-state [:answers ["ex-oi" 1] :correct?])))
+  (is (= "oi-sound" (:selected-choice @core/practice-state))))
+
+(deftest leaving-immersive-restores-the-standard-letter-mode
+  (reset! core/practice-state
+          (assoc (minimal-state)
+                 :tts-supported true
+                 :tts-voices [#js {:lang "fr-FR" :name "French" :localService true}]))
+  (core/set-response-mode! :sound->grapheme)
+  (is (= :sound->grapheme (:response-mode @core/practice-state)))
+  (core/exit-immersive!)
+  (is (= :grapheme->sound (:response-mode @core/practice-state)))
+  (is (false? (:immersive? @core/practice-state))))
+
+(deftest minimal-completion-shows-only-score-and-essential-actions
+  (let [answered (session/answer sample-pack (minimal-state) "wa")
+        completed (session/advance sample-pack answered)
+        html (render-state completed)]
+    (is (str/includes? html "minimal-score"))
+    (is (str/includes? html "1 / 1"))
+    (is (str/includes? html "Recommencer"))
+    (is (not (str/includes? html "Objectif atteint")))))

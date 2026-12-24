@@ -28,8 +28,18 @@
       (localized-text (:label choice) locale)
       (:choice/id choice)))
 
-(defn correct-choice? [exercise choice-id]
-  (contains? (set (get-in exercise [:answer-key :choice-ids])) choice-id))
+(defn correct-choice-ids [exercise mode]
+  (if (and (= :sound->grapheme mode)
+           (seq (get-in exercise [:presentation :sound-choices]))
+           (seq (get-in exercise [:answer-key :sound-choice-ids])))
+    (get-in exercise [:answer-key :sound-choice-ids])
+    (get-in exercise [:answer-key :choice-ids])))
+
+(defn correct-choice?
+  ([exercise choice-id]
+   (correct-choice? exercise choice-id :grapheme->sound))
+  ([exercise choice-id mode]
+   (contains? (set (correct-choice-ids exercise mode)) choice-id)))
 
 (defn prompt-speech-text [exercise]
   (let [prompt (:prompt exercise)
@@ -67,6 +77,47 @@
                    (conj path :audio-engine)
                    "Reference answer declares an unsupported audio engine")))))
 
+(defn- sound-choice-errors [exercise index]
+  (let [choices (get-in exercise [:presentation :sound-choices])
+        correct-ids (get-in exercise [:answer-key :sound-choice-ids])
+        choice-ids (map :choice/id choices)
+        path [:exercises index :presentation :sound-choices]
+        correct-choices (filter #(contains? (set correct-ids) (:choice/id %)) choices)
+        expected-grapheme (get-in exercise [:answer-key :expected :grapheme])]
+    (cond-> []
+      (and (empty? choices) (seq correct-ids))
+      (conj (issue :reading/missing-sound-choices path
+                   "Sound answer keys need sound choices"))
+
+      (and (seq choices) (< (count choices) 2))
+      (conj (issue :reading/invalid-sound-choices path
+                   "Sound mode needs at least two choices"))
+
+      (and (seq choices) (not= (count choice-ids) (count (set choice-ids))))
+      (conj (issue :reading/duplicate-sound-choice path
+                   "Sound choice identifiers must be unique"))
+
+      (and (seq choices) (some #(str/blank? (choice-label % (:locale exercise))) choices))
+      (conj (issue :reading/invalid-sound-choice-label path
+                   "Sound choices need non-empty labels"))
+
+      (and (seq choices) (some #(str/blank? (:grapheme %)) choices))
+      (conj (issue :reading/invalid-sound-choice-grapheme path
+                   "Sound choices need non-empty graphemes"))
+
+      (and (seq choices) (not= 1 (count correct-ids)))
+      (conj (issue :reading/invalid-sound-answer path
+                   "Sound mode needs exactly one correct choice"))
+
+      (and (seq correct-ids) (not (every? (set choice-ids) correct-ids)))
+      (conj (issue :reading/missing-sound-answer path
+                   "Sound answer key references an unknown choice"))
+
+      (and (seq correct-choices)
+           (some #(not= expected-grapheme (:grapheme %)) correct-choices))
+      (conj (issue :reading/sound-answer-mismatch path
+                   "Sound answer grapheme must match the expected grapheme")))))
+
 (defn pack-errors
   ([pack]
    (pack-errors pack false))
@@ -77,7 +128,8 @@
                 []
                 (let [answer (get-in exercise [:answer-key :reference-answer])
                       prompt-path [:exercises index :prompt :speech-text]
-                      answer-path [:exercises index :answer-key :reference-answer]]
+                      answer-path [:exercises index :answer-key :reference-answer]
+                      sound-errors (sound-choice-errors exercise index)]
                   (cond-> []
                     (and required? (nil? answer))
                     (conj (issue :reading/missing-reference-answer
@@ -90,5 +142,8 @@
                                  "Reading exercise needs prompt speech text"))
 
                     (some? answer)
-                    (into (reference-answer-errors exercise index))))))
+                    (into (reference-answer-errors exercise index))
+
+                    (seq sound-errors)
+                    (into sound-errors)))))
             (map-indexed vector (:exercises pack))))))

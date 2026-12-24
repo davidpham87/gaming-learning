@@ -2,7 +2,7 @@
  :content-pack/id "pack-fr-foundations"
  :content-pack/version 1
  :content-pack/slug "fr-foundations"
- :title/i18n {"fr-FR" {:text "Français — sons et mots courts"}}
+ :title/i18n {"fr-FR" {:text "Français — 36 sons et mots courts"}}
  :owner/id "owner-gaming-learning"
  :default-locale "fr-FR"
  :supported-locales ["fr-FR"]
@@ -12,19 +12,51 @@
            :license/name "Original draft content — review required"
            :usage/rights {:private-use true :review-required true}}
  :lessons [{:schema/version 1
-            :lesson/id "lesson-fr-first-sounds"
-            :title/i18n {"fr-FR" {:text "1. Premiers sons"}}
+            :lesson/id "lesson-fr-all-sounds"
+            :title/i18n {"fr-FR" {:text "1. Les 36 sons du français"}}
+            :description/i18n {"fr-FR" {:text "20 consonnes, 12 voyelles orales et 4 voyelles nasales, avec des mots exemples. Inventaire scolaire à valider selon les accents."}}
             :playback {:immersive? true
+                       :layout :minimal
                        :auto-prompt? true
                        :auto-reference? true
                        :auto-advance-ms 2500}
-            :exercise-refs [{:exercise/id "ex-fr-a" :exercise/version 1 :position 0 :difficulty/id "foundation"}
-                            {:exercise/id "ex-fr-i" :exercise/version 1 :position 1 :difficulty/id "foundation"}
-                            {:exercise/id "ex-fr-oi" :exercise/version 1 :position 2 :difficulty/id "foundation"}
-                            {:exercise/id "ex-fr-ou" :exercise/version 1 :position 3 :difficulty/id "foundation"}
-                            {:exercise/id "ex-fr-ain" :exercise/version 1 :position 4 :difficulty/id "foundation"}
-                            {:exercise/id "ex-fr-eau" :exercise/version 1 :position 5 :difficulty/id "foundation"}]
-            :completion-rule {:required-correct 6}}
+            :exercise-refs [{:exercise/id "ex-fr-sound-01-p" :exercise/version 1 :position 0 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-02-b" :exercise/version 1 :position 1 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-03-t" :exercise/version 1 :position 2 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-04-d" :exercise/version 1 :position 3 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-05-k" :exercise/version 1 :position 4 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-06-g" :exercise/version 1 :position 5 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-07-f" :exercise/version 1 :position 6 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-08-v" :exercise/version 1 :position 7 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-09-s" :exercise/version 1 :position 8 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-10-z" :exercise/version 1 :position 9 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-11-ch" :exercise/version 1 :position 10 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-12-j" :exercise/version 1 :position 11 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-13-m" :exercise/version 1 :position 12 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-14-n" :exercise/version 1 :position 13 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-15-gn" :exercise/version 1 :position 14 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-16-l" :exercise/version 1 :position 15 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-17-r" :exercise/version 1 :position 16 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-18-y" :exercise/version 1 :position 17 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-19-w" :exercise/version 1 :position 18 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-20-ui" :exercise/version 1 :position 19 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-21-i" :exercise/version 1 :position 20 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-22-u" :exercise/version 1 :position 21 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-23-ou" :exercise/version 1 :position 22 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-24-e-acute" :exercise/version 1 :position 23 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-25-eu-close" :exercise/version 1 :position 24 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-26-eau" :exercise/version 1 :position 25 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-27-e-schwa" :exercise/version 1 :position 26 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-28-e-grave" :exercise/version 1 :position 27 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-29-eu-open" :exercise/version 1 :position 28 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-30-o-open" :exercise/version 1 :position 29 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-31-a" :exercise/version 1 :position 30 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-32-a-back" :exercise/version 1 :position 31 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-33-ain" :exercise/version 1 :position 32 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-34-an" :exercise/version 1 :position 33 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-35-on" :exercise/version 1 :position 34 :difficulty/id "foundation"}
+                            {:exercise/id "ex-fr-sound-36-un" :exercise/version 1 :position 35 :difficulty/id "foundation"}]
+            :completion-rule {:required-correct 36}}
            {:schema/version 1
             :lesson/id "lesson-fr-oi-words"
             :title/i18n {"fr-FR" {:text "2. Mots courts avec « oi »"}}
@@ -40,148 +72,1048 @@
                             {:exercise/id "ex-fr-beau" :exercise/version 1 :position 2 :difficulty/id "intermediate"}]
             :completion-rule {:required-correct 3}}]
  :exercises [{:schema/version 1
-              :exercise/id "ex-fr-a"
+              :exercise/id "ex-fr-sound-01-p"
               :exercise/version 1
               :exercise/type :reading/grapheme-recognition
               :locale "fr-FR"
               :prompt {:mode :grapheme->sound
-                       :grapheme "a"
-                       :grapheme-upper "A"
-                       :instruction/i18n {"fr-FR" {:text "Quel son fait la lettre « a » ?"}}
-                       :speech-text "Quel son fait la lettre a ?"}
+                       :grapheme "p"
+                       :grapheme-upper "P"
+                       :example "papa"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « p » dans « papa » ?"}}
+                       :speech-text "Écoute le premier son de papa"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-a-choice-a" :label "/a/"}
-                                   {:choice/id "ex-fr-a-choice-i" :label "/i/"}
-                                   {:choice/id "ex-fr-a-choice-u" :label "/u/"}]}
-              :answer-key {:choice-ids ["ex-fr-a-choice-a"]
-                           :expected {:grapheme "a" :phoneme "/a/"}
-                           :reference-answer {:text "a — /a/"
-                                              :speech-text "a"
+                         :choices [{:choice/id "ex-fr-sound-01-p-choice-0" :label "/p/"}
+                                   {:choice/id "ex-fr-sound-01-p-choice-1" :label "/b/"}
+                                   {:choice/id "ex-fr-sound-01-p-choice-2" :label "/f/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-01-p-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-01-p-sound-choice-1"]
+                           :expected {:grapheme "p" :phoneme "/p/" :example "papa" :category :consonant}
+                           :reference-answer {:text "p — /p/, comme dans « papa »"
+                                              :speech-text "papa"
                                               :locale "fr-FR"
                                               :audio-engine :browser-tts
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
-              :presentation {:case :mixed :font-family "system-ui"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-01-p-sound-choice-0" :label "b · B" :grapheme "b"}
+                                               {:choice/id "ex-fr-sound-01-p-sound-choice-1" :label "p · P" :grapheme "p"}
+                                               {:choice/id "ex-fr-sound-01-p-sound-choice-2" :label "t · T" :grapheme "t"}]}
               :hints []}
              {:schema/version 1
-              :exercise/id "ex-fr-i"
+              :exercise/id "ex-fr-sound-02-b"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "b"
+                       :grapheme-upper "B"
+                       :example "bébé"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « b » dans « bébé » ?"}}
+                       :speech-text "Écoute le premier son de bébé"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-02-b-choice-0" :label "/p/"}
+                                   {:choice/id "ex-fr-sound-02-b-choice-1" :label "/b/"}
+                                   {:choice/id "ex-fr-sound-02-b-choice-2" :label "/v/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-02-b-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-02-b-sound-choice-2"]
+                           :expected {:grapheme "b" :phoneme "/b/" :example "bébé" :category :consonant}
+                           :reference-answer {:text "b — /b/, comme dans « bébé »"
+                                              :speech-text "bébé"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-02-b-sound-choice-0" :label "t · T" :grapheme "t"}
+                                               {:choice/id "ex-fr-sound-02-b-sound-choice-1" :label "d · D" :grapheme "d"}
+                                               {:choice/id "ex-fr-sound-02-b-sound-choice-2" :label "b · B" :grapheme "b"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-03-t"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "t"
+                       :grapheme-upper "T"
+                       :example "tulipe"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « t » dans « tulipe » ?"}}
+                       :speech-text "Écoute le premier son de tulipe"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-03-t-choice-0" :label "/d/"}
+                                   {:choice/id "ex-fr-sound-03-t-choice-1" :label "/s/"}
+                                   {:choice/id "ex-fr-sound-03-t-choice-2" :label "/t/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-03-t-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-03-t-sound-choice-0"]
+                           :expected {:grapheme "t" :phoneme "/t/" :example "tulipe" :category :consonant}
+                           :reference-answer {:text "t — /t/, comme dans « tulipe »"
+                                              :speech-text "tulipe"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-03-t-sound-choice-0" :label "t · T" :grapheme "t"}
+                                               {:choice/id "ex-fr-sound-03-t-sound-choice-1" :label "d · D" :grapheme "d"}
+                                               {:choice/id "ex-fr-sound-03-t-sound-choice-2" :label "c · C" :grapheme "c"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-04-d"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "d"
+                       :grapheme-upper "D"
+                       :example "dune"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « d » dans « dune » ?"}}
+                       :speech-text "Écoute le premier son de dune"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-04-d-choice-0" :label "/d/"}
+                                   {:choice/id "ex-fr-sound-04-d-choice-1" :label "/t/"}
+                                   {:choice/id "ex-fr-sound-04-d-choice-2" :label "/z/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-04-d-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-04-d-sound-choice-1"]
+                           :expected {:grapheme "d" :phoneme "/d/" :example "dune" :category :consonant}
+                           :reference-answer {:text "d — /d/, comme dans « dune »"
+                                              :speech-text "dune"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-04-d-sound-choice-0" :label "c · C" :grapheme "c"}
+                                               {:choice/id "ex-fr-sound-04-d-sound-choice-1" :label "d · D" :grapheme "d"}
+                                               {:choice/id "ex-fr-sound-04-d-sound-choice-2" :label "g · G" :grapheme "g"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-05-k"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "c"
+                       :grapheme-upper "C"
+                       :example "cas"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « c » dans « cas » ?"}}
+                       :speech-text "Écoute le premier son de cas"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-05-k-choice-0" :label "/ɡ/"}
+                                   {:choice/id "ex-fr-sound-05-k-choice-1" :label "/k/"}
+                                   {:choice/id "ex-fr-sound-05-k-choice-2" :label "/ʃ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-05-k-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-05-k-sound-choice-2"]
+                           :expected {:grapheme "c" :phoneme "/k/" :example "cas" :category :consonant}
+                           :reference-answer {:text "c — /k/, comme dans « cas »"
+                                              :speech-text "cas"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-05-k-sound-choice-0" :label "g · G" :grapheme "g"}
+                                               {:choice/id "ex-fr-sound-05-k-sound-choice-1" :label "f · F" :grapheme "f"}
+                                               {:choice/id "ex-fr-sound-05-k-sound-choice-2" :label "c · C" :grapheme "c"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-06-g"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "g"
+                       :grapheme-upper "G"
+                       :example "gare"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « g » dans « gare » ?"}}
+                       :speech-text "Écoute le premier son de gare"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-06-g-choice-0" :label "/k/"}
+                                   {:choice/id "ex-fr-sound-06-g-choice-1" :label "/ʒ/"}
+                                   {:choice/id "ex-fr-sound-06-g-choice-2" :label "/ɡ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-06-g-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-06-g-sound-choice-0"]
+                           :expected {:grapheme "g" :phoneme "/ɡ/" :example "gare" :category :consonant}
+                           :reference-answer {:text "g — /ɡ/, comme dans « gare »"
+                                              :speech-text "gare"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-06-g-sound-choice-0" :label "g · G" :grapheme "g"}
+                                               {:choice/id "ex-fr-sound-06-g-sound-choice-1" :label "f · F" :grapheme "f"}
+                                               {:choice/id "ex-fr-sound-06-g-sound-choice-2" :label "v · V" :grapheme "v"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-07-f"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "f"
+                       :grapheme-upper "F"
+                       :example "famille"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « f » dans « famille » ?"}}
+                       :speech-text "Écoute le premier son de famille"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-07-f-choice-0" :label "/f/"}
+                                   {:choice/id "ex-fr-sound-07-f-choice-1" :label "/v/"}
+                                   {:choice/id "ex-fr-sound-07-f-choice-2" :label "/s/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-07-f-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-07-f-sound-choice-1"]
+                           :expected {:grapheme "f" :phoneme "/f/" :example "famille" :category :consonant}
+                           :reference-answer {:text "f — /f/, comme dans « famille »"
+                                              :speech-text "famille"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-07-f-sound-choice-0" :label "v · V" :grapheme "v"}
+                                               {:choice/id "ex-fr-sound-07-f-sound-choice-1" :label "f · F" :grapheme "f"}
+                                               {:choice/id "ex-fr-sound-07-f-sound-choice-2" :label "s · S" :grapheme "s"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-08-v"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "v"
+                       :grapheme-upper "V"
+                       :example "vallée"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « v » dans « vallée » ?"}}
+                       :speech-text "Écoute le premier son de vallée"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-08-v-choice-0" :label "/f/"}
+                                   {:choice/id "ex-fr-sound-08-v-choice-1" :label "/v/"}
+                                   {:choice/id "ex-fr-sound-08-v-choice-2" :label "/z/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-08-v-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-08-v-sound-choice-2"]
+                           :expected {:grapheme "v" :phoneme "/v/" :example "vallée" :category :consonant}
+                           :reference-answer {:text "v — /v/, comme dans « vallée »"
+                                              :speech-text "vallée"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-08-v-sound-choice-0" :label "s · S" :grapheme "s"}
+                                               {:choice/id "ex-fr-sound-08-v-sound-choice-1" :label "z · Z" :grapheme "z"}
+                                               {:choice/id "ex-fr-sound-08-v-sound-choice-2" :label "v · V" :grapheme "v"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-09-s"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "s"
+                       :grapheme-upper "S"
+                       :example "salut"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « s » dans « salut » ?"}}
+                       :speech-text "Écoute le premier son de salut"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-09-s-choice-0" :label "/z/"}
+                                   {:choice/id "ex-fr-sound-09-s-choice-1" :label "/ʃ/"}
+                                   {:choice/id "ex-fr-sound-09-s-choice-2" :label "/s/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-09-s-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-09-s-sound-choice-0"]
+                           :expected {:grapheme "s" :phoneme "/s/" :example "salut" :category :consonant}
+                           :reference-answer {:text "s — /s/, comme dans « salut »"
+                                              :speech-text "salut"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-09-s-sound-choice-0" :label "s · S" :grapheme "s"}
+                                               {:choice/id "ex-fr-sound-09-s-sound-choice-1" :label "z · Z" :grapheme "z"}
+                                               {:choice/id "ex-fr-sound-09-s-sound-choice-2" :label "ch · CH" :grapheme "ch"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-10-z"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "z"
+                       :grapheme-upper "Z"
+                       :example "zèbre"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « z » dans « zèbre » ?"}}
+                       :speech-text "Écoute le premier son de zèbre"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-10-z-choice-0" :label "/z/"}
+                                   {:choice/id "ex-fr-sound-10-z-choice-1" :label "/s/"}
+                                   {:choice/id "ex-fr-sound-10-z-choice-2" :label "/ʒ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-10-z-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-10-z-sound-choice-1"]
+                           :expected {:grapheme "z" :phoneme "/z/" :example "zèbre" :category :consonant}
+                           :reference-answer {:text "z — /z/, comme dans « zèbre »"
+                                              :speech-text "zèbre"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-10-z-sound-choice-0" :label "ch · CH" :grapheme "ch"}
+                                               {:choice/id "ex-fr-sound-10-z-sound-choice-1" :label "z · Z" :grapheme "z"}
+                                               {:choice/id "ex-fr-sound-10-z-sound-choice-2" :label "j · J" :grapheme "j"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-11-ch"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "ch"
+                       :grapheme-upper "CH"
+                       :example "chat"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « ch » dans « chat » ?"}}
+                       :speech-text "Écoute le premier son de chat"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-11-ch-choice-0" :label "/ʒ/"}
+                                   {:choice/id "ex-fr-sound-11-ch-choice-1" :label "/ʃ/"}
+                                   {:choice/id "ex-fr-sound-11-ch-choice-2" :label "/s/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-11-ch-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-11-ch-sound-choice-2"]
+                           :expected {:grapheme "ch" :phoneme "/ʃ/" :example "chat" :category :consonant}
+                           :reference-answer {:text "ch — /ʃ/, comme dans « chat »"
+                                              :speech-text "chat"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-11-ch-sound-choice-0" :label "j · J" :grapheme "j"}
+                                               {:choice/id "ex-fr-sound-11-ch-sound-choice-1" :label "m · M" :grapheme "m"}
+                                               {:choice/id "ex-fr-sound-11-ch-sound-choice-2" :label "ch · CH" :grapheme "ch"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-12-j"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "j"
+                       :grapheme-upper "J"
+                       :example "jour"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « j » dans « jour » ?"}}
+                       :speech-text "Écoute le premier son de jour"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-12-j-choice-0" :label "/ʃ/"}
+                                   {:choice/id "ex-fr-sound-12-j-choice-1" :label "/z/"}
+                                   {:choice/id "ex-fr-sound-12-j-choice-2" :label "/ʒ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-12-j-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-12-j-sound-choice-0"]
+                           :expected {:grapheme "j" :phoneme "/ʒ/" :example "jour" :category :consonant}
+                           :reference-answer {:text "j — /ʒ/, comme dans « jour »"
+                                              :speech-text "jour"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-12-j-sound-choice-0" :label "j · J" :grapheme "j"}
+                                               {:choice/id "ex-fr-sound-12-j-sound-choice-1" :label "m · M" :grapheme "m"}
+                                               {:choice/id "ex-fr-sound-12-j-sound-choice-2" :label "n · N" :grapheme "n"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-13-m"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "m"
+                       :grapheme-upper "M"
+                       :example "maman"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « m » dans « maman » ?"}}
+                       :speech-text "Écoute le premier son de maman"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-13-m-choice-0" :label "/m/"}
+                                   {:choice/id "ex-fr-sound-13-m-choice-1" :label "/n/"}
+                                   {:choice/id "ex-fr-sound-13-m-choice-2" :label "/ɲ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-13-m-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-13-m-sound-choice-1"]
+                           :expected {:grapheme "m" :phoneme "/m/" :example "maman" :category :consonant}
+                           :reference-answer {:text "m — /m/, comme dans « maman »"
+                                              :speech-text "maman"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-13-m-sound-choice-0" :label "n · N" :grapheme "n"}
+                                               {:choice/id "ex-fr-sound-13-m-sound-choice-1" :label "m · M" :grapheme "m"}
+                                               {:choice/id "ex-fr-sound-13-m-sound-choice-2" :label "gn · GN" :grapheme "gn"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-14-n"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "n"
+                       :grapheme-upper "N"
+                       :example "non"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « n » dans « non » ?"}}
+                       :speech-text "Écoute le premier son de non"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-14-n-choice-0" :label "/m/"}
+                                   {:choice/id "ex-fr-sound-14-n-choice-1" :label "/n/"}
+                                   {:choice/id "ex-fr-sound-14-n-choice-2" :label "/ɲ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-14-n-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-14-n-sound-choice-2"]
+                           :expected {:grapheme "n" :phoneme "/n/" :example "non" :category :consonant}
+                           :reference-answer {:text "n — /n/, comme dans « non »"
+                                              :speech-text "non"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-14-n-sound-choice-0" :label "gn · GN" :grapheme "gn"}
+                                               {:choice/id "ex-fr-sound-14-n-sound-choice-1" :label "l · L" :grapheme "l"}
+                                               {:choice/id "ex-fr-sound-14-n-sound-choice-2" :label "n · N" :grapheme "n"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-15-gn"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "gn"
+                       :grapheme-upper "GN"
+                       :example "gnome"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « gn » dans « gnome » ?"}}
+                       :speech-text "Écoute le premier son de gnome"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-15-gn-choice-0" :label "/n/"}
+                                   {:choice/id "ex-fr-sound-15-gn-choice-1" :label "/m/"}
+                                   {:choice/id "ex-fr-sound-15-gn-choice-2" :label "/ɲ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-15-gn-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-15-gn-sound-choice-0"]
+                           :expected {:grapheme "gn" :phoneme "/ɲ/" :example "gnome" :category :consonant}
+                           :reference-answer {:text "gn — /ɲ/, comme dans « gnome »"
+                                              :speech-text "gnome"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-15-gn-sound-choice-0" :label "gn · GN" :grapheme "gn"}
+                                               {:choice/id "ex-fr-sound-15-gn-sound-choice-1" :label "l · L" :grapheme "l"}
+                                               {:choice/id "ex-fr-sound-15-gn-sound-choice-2" :label "r · R" :grapheme "r"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-16-l"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "l"
+                       :grapheme-upper "L"
+                       :example "lune"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « l » dans « lune » ?"}}
+                       :speech-text "Écoute le premier son de lune"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-16-l-choice-0" :label "/l/"}
+                                   {:choice/id "ex-fr-sound-16-l-choice-1" :label "/ʁ/"}
+                                   {:choice/id "ex-fr-sound-16-l-choice-2" :label "/n/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-16-l-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-16-l-sound-choice-1"]
+                           :expected {:grapheme "l" :phoneme "/l/" :example "lune" :category :consonant}
+                           :reference-answer {:text "l — /l/, comme dans « lune »"
+                                              :speech-text "lune"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-16-l-sound-choice-0" :label "r · R" :grapheme "r"}
+                                               {:choice/id "ex-fr-sound-16-l-sound-choice-1" :label "l · L" :grapheme "l"}
+                                               {:choice/id "ex-fr-sound-16-l-sound-choice-2" :label "y · Y" :grapheme "y"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-17-r"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "r"
+                       :grapheme-upper "R"
+                       :example "rouge"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « r » dans « rouge » ?"}}
+                       :speech-text "Écoute le premier son de rouge"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-17-r-choice-0" :label "/l/"}
+                                   {:choice/id "ex-fr-sound-17-r-choice-1" :label "/ʁ/"}
+                                   {:choice/id "ex-fr-sound-17-r-choice-2" :label "/v/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-17-r-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-17-r-sound-choice-2"]
+                           :expected {:grapheme "r" :phoneme "/ʁ/" :example "rouge" :category :consonant}
+                           :reference-answer {:text "r — /ʁ/, comme dans « rouge »"
+                                              :speech-text "rouge"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-17-r-sound-choice-0" :label "y · Y" :grapheme "y"}
+                                               {:choice/id "ex-fr-sound-17-r-sound-choice-1" :label "w · W" :grapheme "w"}
+                                               {:choice/id "ex-fr-sound-17-r-sound-choice-2" :label "r · R" :grapheme "r"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-18-y"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "y"
+                       :grapheme-upper "Y"
+                       :example "yeux"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « y » dans « yeux » ?"}}
+                       :speech-text "Écoute le premier son de yeux"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-18-y-choice-0" :label "/ɥ/"}
+                                   {:choice/id "ex-fr-sound-18-y-choice-1" :label "/w/"}
+                                   {:choice/id "ex-fr-sound-18-y-choice-2" :label "/j/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-18-y-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-18-y-sound-choice-0"]
+                           :expected {:grapheme "y" :phoneme "/j/" :example "yeux" :category :consonant}
+                           :reference-answer {:text "y — /j/, comme dans « yeux »"
+                                              :speech-text "yeux"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-18-y-sound-choice-0" :label "y · Y" :grapheme "y"}
+                                               {:choice/id "ex-fr-sound-18-y-sound-choice-1" :label "w · W" :grapheme "w"}
+                                               {:choice/id "ex-fr-sound-18-y-sound-choice-2" :label "ui · UI" :grapheme "ui"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-19-w"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "w"
+                       :grapheme-upper "W"
+                       :example "week-end"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « w » dans « week-end » ?"}}
+                       :speech-text "Écoute le premier son de week-end"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-19-w-choice-0" :label "/w/"}
+                                   {:choice/id "ex-fr-sound-19-w-choice-1" :label "/v/"}
+                                   {:choice/id "ex-fr-sound-19-w-choice-2" :label "/j/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-19-w-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-19-w-sound-choice-1"]
+                           :expected {:grapheme "w" :phoneme "/w/" :example "week-end" :category :consonant}
+                           :reference-answer {:text "w — /w/, comme dans « week-end »"
+                                              :speech-text "week-end"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-19-w-sound-choice-0" :label "ui · UI" :grapheme "ui"}
+                                               {:choice/id "ex-fr-sound-19-w-sound-choice-1" :label "w · W" :grapheme "w"}
+                                               {:choice/id "ex-fr-sound-19-w-sound-choice-2" :label "p · P" :grapheme "p"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-20-ui"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "ui"
+                       :grapheme-upper "UI"
+                       :example "huit"
+                       :instruction/i18n {"fr-FR" {:text "Quel son entends-tu au début de « huit » ? Dans « ui », /ɥ/ est suivi de /i/."}}
+                       :speech-text "Écoute le premier son de huit"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-20-ui-choice-0" :label "/y/"}
+                                   {:choice/id "ex-fr-sound-20-ui-choice-1" :label "/ɥ/"}
+                                   {:choice/id "ex-fr-sound-20-ui-choice-2" :label "/j/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-20-ui-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-20-ui-sound-choice-2"]
+                           :expected {:grapheme "ui" :phoneme "/ɥ/" :example "huit" :category :consonant :sequence "/ɥi/"}
+                           :reference-answer {:text "ui — /ɥ/ puis /i/ dans « huit »"
+                                              :speech-text "huit"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-20-ui-sound-choice-0" :label "p · P" :grapheme "p"}
+                                               {:choice/id "ex-fr-sound-20-ui-sound-choice-1" :label "b · B" :grapheme "b"}
+                                               {:choice/id "ex-fr-sound-20-ui-sound-choice-2" :label "ui · UI" :grapheme "ui"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-21-i"
               :exercise/version 1
               :exercise/type :reading/grapheme-recognition
               :locale "fr-FR"
               :prompt {:mode :grapheme->sound
                        :grapheme "i"
                        :grapheme-upper "I"
-                       :instruction/i18n {"fr-FR" {:text "Quel son fait la lettre « i » ?"}}
-                       :speech-text "Quel son fait la lettre i ?"}
+                       :example "ici"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « i » dans « ici » ?"}}
+                       :speech-text "Écoute la voyelle d’ici"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-i-choice-i" :label "/i/"}
-                                   {:choice/id "ex-fr-i-choice-a" :label "/a/"}
-                                   {:choice/id "ex-fr-i-choice-u" :label "/u/"}]}
-              :answer-key {:choice-ids ["ex-fr-i-choice-i"]
-                           :expected {:grapheme "i" :phoneme "/i/"}
-                           :reference-answer {:text "i — /i/"
-                                              :speech-text "i"
+                         :choices [{:choice/id "ex-fr-sound-21-i-choice-0" :label "/y/"}
+                                   {:choice/id "ex-fr-sound-21-i-choice-1" :label "/e/"}
+                                   {:choice/id "ex-fr-sound-21-i-choice-2" :label "/i/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-21-i-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-21-i-sound-choice-0"]
+                           :expected {:grapheme "i" :phoneme "/i/" :example "ici" :category :oral-vowel}
+                           :reference-answer {:text "i — /i/, comme dans « ici »"
+                                              :speech-text "ici"
                                               :locale "fr-FR"
                                               :audio-engine :browser-tts
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
-              :presentation {:case :mixed :font-family "system-ui"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-21-i-sound-choice-0" :label "i · I" :grapheme "i"}
+                                               {:choice/id "ex-fr-sound-21-i-sound-choice-1" :label "o · O" :grapheme "o"}
+                                               {:choice/id "ex-fr-sound-21-i-sound-choice-2" :label "a · A" :grapheme "a"}]}
               :hints []}
              {:schema/version 1
-              :exercise/id "ex-fr-oi"
+              :exercise/id "ex-fr-sound-22-u"
               :exercise/version 1
               :exercise/type :reading/grapheme-recognition
               :locale "fr-FR"
               :prompt {:mode :grapheme->sound
-                       :grapheme "oi"
-                       :grapheme-upper "OI"
-                       :instruction/i18n {"fr-FR" {:text "Quel son fait le graphème « oi » ?"}}
-                       :speech-text "Quel son fait le graphème o i ?"}
+                       :grapheme "u"
+                       :grapheme-upper "U"
+                       :example "lune"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « u » dans « lune » ?"}}
+                       :speech-text "Écoute la voyelle de lune"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-oi-choice-wa" :label "/wa/"}
-                                   {:choice/id "ex-fr-oi-choice-o" :label "/o/"}
-                                   {:choice/id "ex-fr-oi-choice-an" :label "/ɑ̃/"}]}
-              :answer-key {:choice-ids ["ex-fr-oi-choice-wa"]
-                           :expected {:grapheme "oi" :phoneme "/wa/"}
-                           :reference-answer {:text "oi — /wa/, comme dans « moi »"
-                                              :speech-text "moi"
+                         :choices [{:choice/id "ex-fr-sound-22-u-choice-0" :label "/y/"}
+                                   {:choice/id "ex-fr-sound-22-u-choice-1" :label "/i/"}
+                                   {:choice/id "ex-fr-sound-22-u-choice-2" :label "/ɥ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-22-u-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-22-u-sound-choice-1"]
+                           :expected {:grapheme "u" :phoneme "/y/" :example "lune" :category :oral-vowel}
+                           :reference-answer {:text "u — /y/, comme dans « lune »"
+                                              :speech-text "lune"
                                               :locale "fr-FR"
                                               :audio-engine :browser-tts
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
-              :presentation {:case :mixed :font-family "system-ui"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-22-u-sound-choice-0" :label "a · A" :grapheme "a"}
+                                               {:choice/id "ex-fr-sound-22-u-sound-choice-1" :label "u · U" :grapheme "u"}
+                                               {:choice/id "ex-fr-sound-22-u-sound-choice-2" :label "â · Â" :grapheme "â"}]}
               :hints []}
              {:schema/version 1
-              :exercise/id "ex-fr-ou"
+              :exercise/id "ex-fr-sound-23-ou"
               :exercise/version 1
               :exercise/type :reading/grapheme-recognition
               :locale "fr-FR"
               :prompt {:mode :grapheme->sound
                        :grapheme "ou"
                        :grapheme-upper "OU"
-                       :instruction/i18n {"fr-FR" {:text "Quel son fait le graphème « ou » ?"}}
-                       :speech-text "Quel son fait le graphème o u ?"}
+                       :example "jou"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « ou » dans « jou » ?"}}
+                       :speech-text "Écoute la voyelle de jou"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-ou-choice-u" :label "/u/"}
-                                   {:choice/id "ex-fr-ou-choice-wa" :label "/wa/"}
-                                   {:choice/id "ex-fr-ou-choice-o" :label "/o/"}]}
-              :answer-key {:choice-ids ["ex-fr-ou-choice-u"]
-                           :expected {:grapheme "ou" :phoneme "/u/"}
-                           :reference-answer {:text "ou — /u/, comme dans « jour »"
-                                              :speech-text "jour"
+                         :choices [{:choice/id "ex-fr-sound-23-ou-choice-0" :label "/y/"}
+                                   {:choice/id "ex-fr-sound-23-ou-choice-1" :label "/u/"}
+                                   {:choice/id "ex-fr-sound-23-ou-choice-2" :label "/ɔ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-23-ou-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-23-ou-sound-choice-2"]
+                           :expected {:grapheme "ou" :phoneme "/u/" :example "jou" :category :oral-vowel}
+                           :reference-answer {:text "ou — /u/, comme dans « jou »"
+                                              :speech-text "jou"
                                               :locale "fr-FR"
                                               :audio-engine :browser-tts
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
-              :presentation {:case :mixed :font-family "system-ui"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-23-ou-sound-choice-0" :label "â · Â" :grapheme "â"}
+                                               {:choice/id "ex-fr-sound-23-ou-sound-choice-1" :label "i · I" :grapheme "i"}
+                                               {:choice/id "ex-fr-sound-23-ou-sound-choice-2" :label "ou · OU" :grapheme "ou"}]}
               :hints []}
              {:schema/version 1
-              :exercise/id "ex-fr-ain"
+              :exercise/id "ex-fr-sound-24-e-acute"
               :exercise/version 1
               :exercise/type :reading/grapheme-recognition
               :locale "fr-FR"
               :prompt {:mode :grapheme->sound
-                       :grapheme "ain"
-                       :grapheme-upper "AIN"
-                       :instruction/i18n {"fr-FR" {:text "Quel son fait le graphème « ain » ?"}}
-                       :speech-text "Quel son fait le graphème a i n ?"}
+                       :grapheme "é"
+                       :grapheme-upper "É"
+                       :example "été"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « é » dans « été » ?"}}
+                       :speech-text "Écoute la voyelle d’été"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-ain-choice-e" :label "/ɛ̃/"}
-                                   {:choice/id "ex-fr-ain-choice-an" :label "/ɑ̃/"}
-                                   {:choice/id "ex-fr-ain-choice-i" :label "/i/"}]}
-              :answer-key {:choice-ids ["ex-fr-ain-choice-e"]
-                           :expected {:grapheme "ain" :phoneme "/ɛ̃/"}
-                           :reference-answer {:text "ain — /ɛ̃/, comme dans « pain »"
-                                              :speech-text "pain"
+                         :choices [{:choice/id "ex-fr-sound-24-e-acute-choice-0" :label "/ɛ/"}
+                                   {:choice/id "ex-fr-sound-24-e-acute-choice-1" :label "/ə/"}
+                                   {:choice/id "ex-fr-sound-24-e-acute-choice-2" :label "/e/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-24-e-acute-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-24-e-acute-sound-choice-0"]
+                           :expected {:grapheme "é" :phoneme "/e/" :example "été" :category :oral-vowel}
+                           :reference-answer {:text "é — /e/, comme dans « été »"
+                                              :speech-text "été"
                                               :locale "fr-FR"
                                               :audio-engine :browser-tts
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
-              :presentation {:case :mixed :font-family "system-ui"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-24-e-acute-sound-choice-0" :label "é · É" :grapheme "é"}
+                                               {:choice/id "ex-fr-sound-24-e-acute-sound-choice-1" :label "i · I" :grapheme "i"}
+                                               {:choice/id "ex-fr-sound-24-e-acute-sound-choice-2" :label "u · U" :grapheme "u"}]}
               :hints []}
              {:schema/version 1
-              :exercise/id "ex-fr-eau"
+              :exercise/id "ex-fr-sound-25-eu-close"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "eu"
+                       :grapheme-upper "EU"
+                       :example "peu"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « eu » dans « peu » ?"}}
+                       :speech-text "Écoute la voyelle de peu"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-25-eu-close-choice-0" :label "/ø/"}
+                                   {:choice/id "ex-fr-sound-25-eu-close-choice-1" :label "/œ/"}
+                                   {:choice/id "ex-fr-sound-25-eu-close-choice-2" :label "/o/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-25-eu-close-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-25-eu-close-sound-choice-1"]
+                           :expected {:grapheme "eu" :phoneme "/ø/" :example "peu" :category :oral-vowel}
+                           :reference-answer {:text "eu — /ø/, comme dans « peu »"
+                                              :speech-text "peu"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-25-eu-close-sound-choice-0" :label "u · U" :grapheme "u"}
+                                               {:choice/id "ex-fr-sound-25-eu-close-sound-choice-1" :label "eu · EU" :grapheme "eu"}
+                                               {:choice/id "ex-fr-sound-25-eu-close-sound-choice-2" :label "ou · OU" :grapheme "ou"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-26-eau"
               :exercise/version 1
               :exercise/type :reading/grapheme-recognition
               :locale "fr-FR"
               :prompt {:mode :grapheme->sound
                        :grapheme "eau"
                        :grapheme-upper "EAU"
-                       :instruction/i18n {"fr-FR" {:text "Quel son fait le graphème « eau » ?"}}
-                       :speech-text "Quel son fait le graphème e a u ?"}
+                       :example "beau"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « eau » dans « beau » ?"}}
+                       :speech-text "Écoute la voyelle de beau"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-eau-choice-o" :label "/o/"}
-                                   {:choice/id "ex-fr-eau-choice-wa" :label "/wa/"}
-                                   {:choice/id "ex-fr-eau-choice-u" :label "/u/"}]}
-              :answer-key {:choice-ids ["ex-fr-eau-choice-o"]
-                           :expected {:grapheme "eau" :phoneme "/o/"}
+                         :choices [{:choice/id "ex-fr-sound-26-eau-choice-0" :label "/ɔ/"}
+                                   {:choice/id "ex-fr-sound-26-eau-choice-1" :label "/o/"}
+                                   {:choice/id "ex-fr-sound-26-eau-choice-2" :label "/ø/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-26-eau-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-26-eau-sound-choice-2"]
+                           :expected {:grapheme "eau" :phoneme "/o/" :example "beau" :category :oral-vowel}
                            :reference-answer {:text "eau — /o/, comme dans « beau »"
                                               :speech-text "beau"
                                               :locale "fr-FR"
                                               :audio-engine :browser-tts
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
-              :presentation {:case :mixed :font-family "system-ui"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-26-eau-sound-choice-0" :label "ou · OU" :grapheme "ou"}
+                                               {:choice/id "ex-fr-sound-26-eau-sound-choice-1" :label "é · É" :grapheme "é"}
+                                               {:choice/id "ex-fr-sound-26-eau-sound-choice-2" :label "eau · EAU" :grapheme "eau"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-27-e-schwa"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "e"
+                       :grapheme-upper "E"
+                       :example "le"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « e » dans « le » ?"}}
+                       :speech-text "Écoute la voyelle de le"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-27-e-schwa-choice-0" :label "/ɛ/"}
+                                   {:choice/id "ex-fr-sound-27-e-schwa-choice-1" :label "/e/"}
+                                   {:choice/id "ex-fr-sound-27-e-schwa-choice-2" :label "/ə/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-27-e-schwa-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-27-e-schwa-sound-choice-0"]
+                           :expected {:grapheme "e" :phoneme "/ə/" :example "le" :category :oral-vowel :variation :elidable}
+                           :reference-answer {:text "e — /ə/, comme dans « le » (souvent élidé dans la parole rapide)"
+                                              :speech-text "le"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-27-e-schwa-sound-choice-0" :label "e · E" :grapheme "e"}
+                                               {:choice/id "ex-fr-sound-27-e-schwa-sound-choice-1" :label "é · É" :grapheme "é"}
+                                               {:choice/id "ex-fr-sound-27-e-schwa-sound-choice-2" :label "eu · EU" :grapheme "eu"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-28-e-grave"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "è"
+                       :grapheme-upper "È"
+                       :example "père"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « è » dans « père » ?"}}
+                       :speech-text "Écoute la voyelle de père"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-28-e-grave-choice-0" :label "/ɛ/"}
+                                   {:choice/id "ex-fr-sound-28-e-grave-choice-1" :label "/e/"}
+                                   {:choice/id "ex-fr-sound-28-e-grave-choice-2" :label "/ɛ̃/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-28-e-grave-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-28-e-grave-sound-choice-1"]
+                           :expected {:grapheme "è" :phoneme "/ɛ/" :example "père" :category :oral-vowel}
+                           :reference-answer {:text "è — /ɛ/, comme dans « père »"
+                                              :speech-text "père"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-28-e-grave-sound-choice-0" :label "eu · EU" :grapheme "eu"}
+                                               {:choice/id "ex-fr-sound-28-e-grave-sound-choice-1" :label "è · È" :grapheme "è"}
+                                               {:choice/id "ex-fr-sound-28-e-grave-sound-choice-2" :label "eau · EAU" :grapheme "eau"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-29-eu-open"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "eu"
+                       :grapheme-upper "EU"
+                       :example "peur"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « eu » dans « peur » ?"}}
+                       :speech-text "Écoute la voyelle de peur"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-29-eu-open-choice-0" :label "/ø/"}
+                                   {:choice/id "ex-fr-sound-29-eu-open-choice-1" :label "/œ/"}
+                                   {:choice/id "ex-fr-sound-29-eu-open-choice-2" :label "/ɔ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-29-eu-open-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-29-eu-open-sound-choice-2"]
+                           :expected {:grapheme "eu" :phoneme "/œ/" :example "peur" :category :oral-vowel}
+                           :reference-answer {:text "eu — /œ/, comme dans « peur »"
+                                              :speech-text "peur"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-29-eu-open-sound-choice-0" :label "eau · EAU" :grapheme "eau"}
+                                               {:choice/id "ex-fr-sound-29-eu-open-sound-choice-1" :label "e · E" :grapheme "e"}
+                                               {:choice/id "ex-fr-sound-29-eu-open-sound-choice-2" :label "eu · EU" :grapheme "eu"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-30-o-open"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "o"
+                       :grapheme-upper "O"
+                       :example "porte"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « o » dans « porte » ?"}}
+                       :speech-text "Écoute la voyelle de porte"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-30-o-open-choice-0" :label "/o/"}
+                                   {:choice/id "ex-fr-sound-30-o-open-choice-1" :label "/ɑ̃/"}
+                                   {:choice/id "ex-fr-sound-30-o-open-choice-2" :label "/ɔ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-30-o-open-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-30-o-open-sound-choice-0"]
+                           :expected {:grapheme "o" :phoneme "/ɔ/" :example "porte" :category :oral-vowel}
+                           :reference-answer {:text "o — /ɔ/, comme dans « porte »"
+                                              :speech-text "porte"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-30-o-open-sound-choice-0" :label "o · O" :grapheme "o"}
+                                               {:choice/id "ex-fr-sound-30-o-open-sound-choice-1" :label "e · E" :grapheme "e"}
+                                               {:choice/id "ex-fr-sound-30-o-open-sound-choice-2" :label "è · È" :grapheme "è"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-31-a"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "a"
+                       :grapheme-upper "A"
+                       :example "papa"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « a » dans « papa » ?"}}
+                       :speech-text "Écoute la voyelle de papa"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-31-a-choice-0" :label "/a/"}
+                                   {:choice/id "ex-fr-sound-31-a-choice-1" :label "/ɑ/"}
+                                   {:choice/id "ex-fr-sound-31-a-choice-2" :label "/ɛ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-31-a-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-31-a-sound-choice-1"]
+                           :expected {:grapheme "a" :phoneme "/a/" :example "papa" :category :oral-vowel}
+                           :reference-answer {:text "a — /a/, comme dans « papa »"
+                                              :speech-text "papa"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-31-a-sound-choice-0" :label "è · È" :grapheme "è"}
+                                               {:choice/id "ex-fr-sound-31-a-sound-choice-1" :label "a · A" :grapheme "a"}
+                                               {:choice/id "ex-fr-sound-31-a-sound-choice-2" :label "eu · EU" :grapheme "eu"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-32-a-back"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "â"
+                       :grapheme-upper "Â"
+                       :example "pâte"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « â » dans « pâte » ?"}}
+                       :speech-text "Écoute la voyelle de pâte"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-32-a-back-choice-0" :label "/a/"}
+                                   {:choice/id "ex-fr-sound-32-a-back-choice-1" :label "/ɑ/"}
+                                   {:choice/id "ex-fr-sound-32-a-back-choice-2" :label "/ɑ̃/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-32-a-back-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-32-a-back-sound-choice-2"]
+                           :expected {:grapheme "â" :phoneme "/ɑ/" :example "pâte" :category :oral-vowel :variation :accent-dependent}
+                           :reference-answer {:text "â — /ɑ/, comme dans « pâte » (distinction selon l’accent)"
+                                              :speech-text "pâte"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-32-a-back-sound-choice-0" :label "eu · EU" :grapheme "eu"}
+                                               {:choice/id "ex-fr-sound-32-a-back-sound-choice-1" :label "o · O" :grapheme "o"}
+                                               {:choice/id "ex-fr-sound-32-a-back-sound-choice-2" :label "â · Â" :grapheme "â"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-33-ain"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "ain"
+                       :grapheme-upper "AIN"
+                       :example "pain"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « ain » dans « pain » ?"}}
+                       :speech-text "Écoute la voyelle de pain"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-33-ain-choice-0" :label "/ɑ̃/"}
+                                   {:choice/id "ex-fr-sound-33-ain-choice-1" :label "/œ̃/"}
+                                   {:choice/id "ex-fr-sound-33-ain-choice-2" :label "/ɛ̃/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-33-ain-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-33-ain-sound-choice-0"]
+                           :expected {:grapheme "ain" :phoneme "/ɛ̃/" :example "pain" :category :nasal-vowel}
+                           :reference-answer {:text "ain — /ɛ̃/, comme dans « pain »"
+                                              :speech-text "pain"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-33-ain-sound-choice-0" :label "ain · AIN" :grapheme "ain"}
+                                               {:choice/id "ex-fr-sound-33-ain-sound-choice-1" :label "an · AN" :grapheme "an"}
+                                               {:choice/id "ex-fr-sound-33-ain-sound-choice-2" :label "on · ON" :grapheme "on"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-34-an"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "an"
+                       :grapheme-upper "AN"
+                       :example "ange"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « an » dans « ange » ?"}}
+                       :speech-text "Écoute la voyelle d’ange"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-34-an-choice-0" :label "/ɑ̃/"}
+                                   {:choice/id "ex-fr-sound-34-an-choice-1" :label "/ɔ̃/"}
+                                   {:choice/id "ex-fr-sound-34-an-choice-2" :label "/ɛ̃/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-34-an-choice-0"]
+                           :sound-choice-ids ["ex-fr-sound-34-an-sound-choice-1"]
+                           :expected {:grapheme "an" :phoneme "/ɑ̃/" :example "ange" :category :nasal-vowel}
+                           :reference-answer {:text "an — /ɑ̃/, comme dans « ange »"
+                                              :speech-text "ange"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-34-an-sound-choice-0" :label "on · ON" :grapheme "on"}
+                                               {:choice/id "ex-fr-sound-34-an-sound-choice-1" :label "an · AN" :grapheme "an"}
+                                               {:choice/id "ex-fr-sound-34-an-sound-choice-2" :label "un · UN" :grapheme "un"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-35-on"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "on"
+                       :grapheme-upper "ON"
+                       :example "nom"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « on » dans « nom » ?"}}
+                       :speech-text "Écoute la voyelle de nom"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-35-on-choice-0" :label "/ɑ̃/"}
+                                   {:choice/id "ex-fr-sound-35-on-choice-1" :label "/ɔ̃/"}
+                                   {:choice/id "ex-fr-sound-35-on-choice-2" :label "/ɔ/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-35-on-choice-1"]
+                           :sound-choice-ids ["ex-fr-sound-35-on-sound-choice-2"]
+                           :expected {:grapheme "on" :phoneme "/ɔ̃/" :example "nom" :category :nasal-vowel}
+                           :reference-answer {:text "on — /ɔ̃/, comme dans « nom »"
+                                              :speech-text "nom"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-35-on-sound-choice-0" :label "un · UN" :grapheme "un"}
+                                               {:choice/id "ex-fr-sound-35-on-sound-choice-1" :label "ain · AIN" :grapheme "ain"}
+                                               {:choice/id "ex-fr-sound-35-on-sound-choice-2" :label "on · ON" :grapheme "on"}]}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "ex-fr-sound-36-un"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "fr-FR"
+              :prompt {:mode :grapheme->sound
+                       :grapheme "un"
+                       :grapheme-upper "UN"
+                       :example "brun"
+                       :instruction/i18n {"fr-FR" {:text "Quel son fait « un » dans « brun » ?"}}
+                       :speech-text "Écoute la voyelle de brun"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "ex-fr-sound-36-un-choice-0" :label "/ɛ̃/"}
+                                   {:choice/id "ex-fr-sound-36-un-choice-1" :label "/œ/"}
+                                   {:choice/id "ex-fr-sound-36-un-choice-2" :label "/œ̃/"}]}
+              :answer-key {:choice-ids ["ex-fr-sound-36-un-choice-2"]
+                           :sound-choice-ids ["ex-fr-sound-36-un-sound-choice-0"]
+                           :expected {:grapheme "un" :phoneme "/œ̃/" :example "brun" :category :nasal-vowel :variation :accent-dependent}
+                           :reference-answer {:text "un — /œ̃/, comme dans « brun » (souvent confondu avec /ɛ̃/)"
+                                              :speech-text "brun"
+                                              :locale "fr-FR"
+                                              :audio-engine :browser-tts
+                                              :review-status :draft}}
+              :grading {:method :exact-choice :grader/version "reading-fr-1"}
+              :presentation {:case :mixed :font-family "system-ui"
+                               :sound-choices [{:choice/id "ex-fr-sound-36-un-sound-choice-0" :label "un · UN" :grapheme "un"}
+                                               {:choice/id "ex-fr-sound-36-un-sound-choice-1" :label "ain · AIN" :grapheme "ain"}
+                                               {:choice/id "ex-fr-sound-36-un-sound-choice-2" :label "an · AN" :grapheme "an"}]}
               :hints []}
              {:schema/version 1
               :exercise/id "ex-fr-moi"
