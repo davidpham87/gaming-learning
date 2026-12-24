@@ -1,7 +1,14 @@
+---
+layout: doc
+title: Learning platform schema
+description: Versioned CLJC contracts for content, attempts, credits, rankings, and synchronization.
+permalink: /docs/schema/
+---
+
 # Learning platform schema
 
-- **Status:** proposed version 1 contracts
-- **Companion documents:** [design](learning-platform-design.md) · [implementation plan](learning-platform-plan.md)
+- **Status:** version 1 contracts; initial CLJC implementation and PBT suite available
+- **Companion documents:** [design]({{ '/docs/design/' | relative_url }}) · [implementation plan]({{ '/docs/implementation-plan/' | relative_url }}) · [CLI]({{ '/docs/cli/' | relative_url }})
 
 ## 1. Conventions
 
@@ -23,6 +30,8 @@ These are the initial contracts to implement and property-test. They intentional
 ```clojure
 (def non-empty-string [:string {:min 1}])
 (def schema-version [:int {:min 1}])
+(defn nonzero? [value] (and (number? value) (not (zero? value))))
+(def nonzero-int [:and :int [:fn nonzero?]])
 (def locale non-empty-string)
 (def asset-id non-empty-string)
 
@@ -80,7 +89,7 @@ These are the initial contracts to implement and property-test. They intentional
 (def difficulty-profile
   [:map
    [:difficulty/id non-empty-string]
-   [:difficulty/name/i18n localized-text]
+   [:difficulty/name localized-text]
    [:case-mode {:optional true} [:enum :upper :lower :mixed :not-applicable]]
    [:font/id {:optional true} asset-id]
    [:distractor-count {:optional true} [:int {:min 0}]]
@@ -105,7 +114,7 @@ These are the initial contracts to implement and property-test. They intentional
    [:difficulty {:optional true} :map]])
 
 (def exercise-view
-  [:map
+  [:map {:closed true}
    [:schema/version schema-version]
    [:exercise/id non-empty-string]
    [:exercise/version [:int {:min 1}]]
@@ -149,9 +158,29 @@ These are the initial contracts to implement and property-test. They intentional
    [:exercises [:vector exercise-authoring]]
    [:assets [:vector asset]]
    [:difficulty-profiles {:optional true} [:vector difficulty-profile]]])
+
+(def content-pack-view
+  [:map {:closed true}
+   [:schema/version schema-version]
+   [:content-pack/id non-empty-string]
+   [:content-pack/version [:int {:min 1}]]
+   [:content-pack/slug non-empty-string]
+   [:title/i18n localized-text]
+   [:owner/id non-empty-string]
+   [:default-locale locale]
+   [:supported-locales [:vector locale]]
+   [:visibility [:enum :private :unlisted :public]]
+   [:status [:enum :draft :in-review :published :archived]]
+   [:license license]
+   [:lessons [:vector lesson]]
+   [:exercises [:vector exercise-view]]
+   [:assets [:vector asset]]
+   [:difficulty-profiles {:optional true} [:vector difficulty-profile]]])
 ```
 
-`exercise-view` is the largest exercise object sent to a ranked/online learner client: it deliberately has no `:answer-key`. Offline practice packages may use `exercise-authoring`, but their results are marked provisional.
+`content-pack-view` and `exercise-view` are closed. The exercise view deliberately contains neither `:answer-key` nor `:grading`. `learning.content/learner-view` constructs the pack view through top-level and exercise allowlists, dropping unknown authoring metadata as well as answer keys. Offline practice packages may use `exercise-authoring`, but their results are marked provisional.
+
+`learning.content/validate-pack` adds semantic checks for duplicate identities, versioned lesson references, registered exercise types, supported locales, difficulty references, answer choices, asset references, unique lesson positions, and hint-track timing. These checks are shared by the JVM and Node CLIs and are covered by portable property-based tests.
 
 ## 3. Exercise examples
 
@@ -268,7 +297,7 @@ The manifest may reference lessons and exercises inline or in versioned EDN/JSON
    [:grade/confidence {:optional true} [:double {:min 0.0 :max 1.0}]]
    [:grade/candidates {:optional true}
     [:vector [:map [:value :any] [:confidence [:double {:min 0.0 :max 1.0}]]]]]
-   [:grade/feedback/i18n {:optional true} localized-text]
+   [:grade/feedback {:optional true} localized-text]
    [:grade/model-versions {:optional true} [:map-of :keyword non-empty-string]]])
 
 (def attempt
@@ -316,19 +345,38 @@ A voice response contains structured recognition output and, only with explicit 
    [:session/command-digest {:optional true} non-empty-string]
    [:validation/status [:enum :pending :verified :rejected]]])
 
+(defn- present-string? [value]
+  (and (string? value) (seq value)))
+
+(defn ledger-entry-valid? [entry]
+  (if-not (map? entry)
+    false
+    (let [delta (:entry/delta entry)
+          kind (:entry/kind entry)]
+      (if-not (number? delta)
+        false
+        (and (nonzero? delta)
+             (case kind
+               :reward (and (pos? delta) (present-string? (:game-session/id entry)))
+               :reversal (and (neg? delta) (present-string? (:reverses/entry-id entry)))
+               :manual-adjustment true
+               false))))))
+
 (def credit-ledger-entry
-  [:map
-   [:schema/version schema-version]
-   [:ledger-entry/id non-empty-string]
-   [:user/id non-empty-string]
-   [:entry/kind [:enum :reward :reversal :manual-adjustment]]
-   [:entry/delta :int]
-   [:entry/reason non-empty-string]
-   [:rule/version {:optional true} non-empty-string]
-   [:game-session/id {:optional true} non-empty-string]
-   [:idempotency/key non-empty-string]
-   [:reverses/entry-id {:optional true} non-empty-string]
-   [:created-at non-empty-string]])
+  [:and
+   [:map
+    [:schema/version schema-version]
+    [:ledger-entry/id non-empty-string]
+    [:user/id non-empty-string]
+    [:entry/kind [:enum :reward :reversal :manual-adjustment]]
+    [:entry/delta nonzero-int]
+    [:entry/reason non-empty-string]
+    [:rule/version {:optional true} non-empty-string]
+    [:game-session/id {:optional true} non-empty-string]
+    [:idempotency/key non-empty-string]
+    [:reverses/entry-id {:optional true} non-empty-string]
+    [:created-at non-empty-string]]
+   [:fn ledger-entry-valid?]])
 
 (def leaderboard-entry
   [:map
@@ -343,7 +391,7 @@ A voice response contains structured recognition output and, only with explicit 
    [:entry/updated-at non-empty-string]])
 ```
 
-A reward has a positive delta; a reversal has a negative delta and references the original entry. Zero-delta entries are invalid. Manual adjustment requires a privileged, audited server workflow and is not available through the client API.
+A reward has a positive delta and a game-session reference; a reversal has a negative delta and references the original entry. Zero-delta entries are invalid. Manual adjustment requires a privileged, audited server workflow and is not available through the client API. The CLJC schema enforces these rules with `ledger-entry-valid?`, and the PBT suite tests valid entries and mutated invalid entries.
 
 ## 7. Server storage
 

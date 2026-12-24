@@ -10,18 +10,18 @@ jobs:
   clojure-test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - name: Prepare java
-      uses: actions/setup-java@v4
+    - uses: actions/checkout@v7
+    - name: Prepare Java
+      uses: actions/setup-java@v6
       with:
-        distribution: 'temurin'
+        distribution: temurin
         java-version: '21'
-    - name: Install clojure tools
-      uses: DeLaGuardo/setup-clojure@12.5
+    - name: Install Clojure tools
+      uses: DeLaGuardo/setup-clojure@13.8.0
       with:
-        cli: 'latest'
-    - name: Cache deps.edn, .shadow-cljs and node modules
-      uses: actions/cache@v3
+        cli: latest
+    - name: Cache dependencies
+      uses: actions/cache@v6
       with:
         path: |
           .shadow-cljs
@@ -30,33 +30,31 @@ jobs:
           ~/.deps.clj
           .cpcache
           node_modules
-          resources
-        key: ${{ runner.os }}-shadow-cljs-${{ hashFiles('deps.edn', 'package.json')}}
+        key: ${{ runner.os }}-shadow-cljs-${{ hashFiles('deps.edn', 'package.json') }}
         restore-keys: |
           ${{ runner.os }}-shadow-cljs-
-    - name: Run tests
+    - name: Run JVM tests
       run: clojure -X:test
-
 
   shadow-cljs-compile:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v4
-    - name: Prepare java
-      uses: actions/setup-java@v4
+    - uses: actions/checkout@v7
+    - name: Prepare Java
+      uses: actions/setup-java@v6
       with:
-        distribution: 'temurin'
+        distribution: temurin
         java-version: '21'
-    - name: Install clojure tools
-      uses: DeLaGuardo/setup-clojure@12.5
+    - name: Install Clojure tools
+      uses: DeLaGuardo/setup-clojure@13.8.0
       with:
-        cli: 'latest'
+        cli: latest
     - name: Install Node.js
-      uses: actions/setup-node@v4
+      uses: actions/setup-node@v7
       with:
-        node-version: '20'
-    - name: Cache deps.edn, .shadow-cljs and node modules
-      uses: actions/cache@v3
+        node-version: '24'
+    - name: Cache dependencies
+      uses: actions/cache@v6
       with:
         path: |
           .shadow-cljs
@@ -65,10 +63,30 @@ jobs:
           ~/.deps.clj
           .cpcache
           node_modules
-        key: ${{ runner.os }}-shadow-cljs-${{ hashFiles('deps.edn', 'package.json')}}
+        key: ${{ runner.os }}-shadow-cljs-${{ hashFiles('deps.edn', 'package.json') }}
         restore-keys: |
           ${{ runner.os }}-shadow-cljs-
     - name: Install npm dependencies
       run: npm install
-    - name: Compile shadow-cljs app
-      run: clojure -M:shadow-cljs compile app
+    - name: Compile app and Node targets
+      run: clojure -M:cljs:cljs-test:shadow-cljs compile app node-cli node-test
+    - name: Run CLJS tests
+      run: node target/node/tests.js
+    - name: Run JVM CLI smoke tests
+      run: |
+        clojure -M:cli version
+        clojure -M:cli validate test/fixtures/pack.edn
+        clojure -M:cli view test/fixtures/pack.edn > /tmp/gaming-learning-jvm-view.edn
+        if grep -q ':answer-key\|:grading\|authoring/metadata' /tmp/gaming-learning-jvm-view.edn; then
+          echo 'JVM learner view leaked authoring data' >&2
+          exit 1
+        fi
+    - name: Run Node CLI smoke tests
+      run: |
+        node target/node/cli.js version
+        node target/node/cli.js validate test/fixtures/pack.edn
+        node target/node/cli.js view test/fixtures/pack.edn > /tmp/gaming-learning-node-view.edn
+        if grep -q ':answer-key\|:grading\|authoring/metadata' /tmp/gaming-learning-node-view.edn; then
+          echo 'Node learner view leaked authoring data' >&2
+          exit 1
+        fi

@@ -7,22 +7,31 @@
            com.github.seancorfield/honeysql {:mvn/version "2.8.85"}
            camel-snake-kebab/camel-snake-kebab {:mvn/version "0.4.3"}}
 
- :aliases 
- {:cljs 
-   {:extra-deps {reagent/reagent {:mvn/version "2.0.1"}
-                 re-frame/re-frame {:mvn/version "1.4.7"}}}
-  :shadow-cljs
-   {:extra-deps {thheller/shadow-cljs {:mvn/version "3.5.14"}}
-    :main-opts ["-m" "shadow.cljs.devtools.cli"]}
+ :aliases
+ {:cljs
+  {:extra-deps {reagent/reagent {:mvn/version "2.0.1"}
+                re-frame/re-frame {:mvn/version "1.4.7"}}}
 
-  :nrepl 
-   {:extra-deps {nrepl/nrepl {:mvn/version "1.8.0"}
-                 cider/cider-nrepl {:mvn/version "0.64.1"}}
-     :main-opts ["-m" "nrepl.cmdline"
-                 "--middleware" "[cider.nrepl/cider-middleware,refactor-nrepl.middleware/wrap-refactor]"]}
+  :cljs-test
+  {:extra-paths ["test"]
+   :extra-deps {org.clojure/test.check {:mvn/version "1.1.3"}}}
+
+  :shadow-cljs
+  {:extra-deps {thheller/shadow-cljs {:mvn/version "3.5.14"}}
+   :main-opts ["-m" "shadow.cljs.devtools.cli"]}
+
+  :cli
+  {:main-opts ["-m" "learning.cli-jvm"]}
+
+  :nrepl
+  {:extra-deps {nrepl/nrepl {:mvn/version "1.8.0"}
+                cider/cider-nrepl {:mvn/version "0.64.1"}}
+   :main-opts ["-m" "nrepl.cmdline"
+               "--middleware" "[cider.nrepl/cider-middleware,refactor-nrepl.middleware/wrap-refactor]"]}
 
   :test
   {:extra-paths ["test"]
-   :extra-deps {io.github.cognitect-labs/test-runner
+   :extra-deps {org.clojure/test.check {:mvn/version "1.1.3"}
+                io.github.cognitect-labs/test-runner
                 {:git/tag "v0.5.1" :git/sha "dfb30dd"}}
    :exec-fn cognitect.test-runner.api/test}}}

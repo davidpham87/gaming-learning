@@ -1,8 +1,15 @@
+---
+layout: doc
+title: Learning and game platform design
+description: Topic-independent architecture for the Gaming Learning webapp.
+permalink: /docs/design/
+---
+
 # Learning and game platform design
 
-- **Status:** proposed target architecture
+- **Status:** target architecture; initial schema/CLI vertical slice implemented
 - **Research snapshot:** 2026-12-24
-- **Companion documents:** [schema](learning-platform-schema.md) · [implementation plan](learning-platform-plan.md)
+- **Companion documents:** [schema]({{ '/docs/schema/' | relative_url }}) · [implementation plan]({{ '/docs/implementation-plan/' | relative_url }})
 
 ## 1. Product contract
 

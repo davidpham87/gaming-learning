@@ -1,0 +1,120 @@
+(ns learning.schema-test
+  (:require [clojure.test :refer [deftest is testing]]
+            [clojure.test.check.clojure-test :refer [defspec]]
+            [clojure.test.check.generators :as gen]
+            [clojure.test.check.properties :as prop]
+            [learning.generators :as generators]
+            [learning.schema :as schema]))
+
+(defspec localized-text-accepts-valid-values 100
+  (prop/for-all [value generators/localized-text]
+    (schema/valid? schema/localized-text value)))
+
+(defspec exercise-authoring-and-view-accept-valid-values 100
+  (prop/for-all [value generators/exercise]
+    (and (schema/valid-exercise-authoring? value)
+         (schema/valid-exercise-view? (dissoc value :answer-key :grading)))))
+
+(defspec exercise-view-rejects-answer-keys 100
+  (prop/for-all [value generators/exercise]
+    (let [view (dissoc value :answer-key :grading)]
+      (and (schema/valid-exercise-view? view)
+           (not (schema/valid-exercise-view? (assoc view :answer-key {})))))))
+
+(defspec exercise-version-must-be-positive 100
+  (prop/for-all [value generators/exercise
+                 version (gen/choose -100 0)]
+    (not (schema/valid-exercise-authoring?
+          (assoc value :exercise/version version)))))
+
+(defspec ledger-entry-accepts-valid-values 100
+  (prop/for-all [value generators/ledger-entry]
+    (schema/valid-credit-ledger-entry? value)))
+
+(defspec ledger-entry-rejects-zero-delta 100
+  (prop/for-all [value generators/ledger-entry]
+    (not (schema/valid-credit-ledger-entry?
+          (assoc value :entry/delta 0)))))
+
+(defspec ledger-entry-rejects-non-numeric-delta 100
+  (prop/for-all [value generators/ledger-entry
+                 delta (gen/elements [nil "1" :one])]
+    (not (schema/valid-credit-ledger-entry?
+          (assoc value :entry/delta delta)))))
+
+(defspec ledger-reward-requires-positive-delta 100
+  (prop/for-all [value generators/ledger-entry]
+    (not (schema/valid-credit-ledger-entry?
+          (assoc value :entry/kind :reward :entry/delta -1)))))
+
+(defspec ledger-reward-requires-session 100
+  (prop/for-all [value generators/ledger-entry]
+    (not (schema/valid-credit-ledger-entry?
+          (assoc value
+                 :entry/kind :reward
+                 :entry/delta 1
+                 :game-session/id nil)))))
+
+(defspec ledger-reversal-requires-negative-delta 100
+  (prop/for-all [value generators/ledger-entry]
+    (not (schema/valid-credit-ledger-entry?
+          (assoc value :entry/kind :reversal :entry/delta 1)))))
+
+(defspec ledger-reversal-requires-original-entry 100
+  (prop/for-all [value generators/ledger-entry]
+    (not (schema/valid-credit-ledger-entry?
+          (assoc value
+                 :entry/kind :reversal
+                 :entry/delta -1
+                 :reverses/entry-id nil)))))
+
+(deftest supporting-schemas-accept-valid-values
+  (testing "Attempt"
+    (is (schema/valid-attempt?
+         {:schema/version 1
+          :attempt/id "attempt-1"
+          :user/id "user-1"
+          :content-pack/id "pack-1"
+          :content-pack/version 1
+          :exercise/id "exercise-1"
+          :exercise/version 1
+          :attempt/started-at "2026-12-24T10:00:00Z"
+          :response {}
+          :provenance {:processing-location :on-device
+                       :offline-provisional? true
+                       :app/version "0.1.0"
+                       :schema/version 1}
+          :sync/status :local})))
+  (testing "Game session"
+    (is (schema/valid-game-session?
+         {:schema/version 1
+          :game-session/id "session-1"
+          :user/id "user-1"
+          :game/id "falling-block"
+          :game/version "1"
+          :game/seed "seed-1"
+          :reward-rule/version "reward-1"
+          :session/status :started
+          :session/started-at "2026-12-24T10:00:00Z"
+          :validation/status :pending})))
+  (testing "Leaderboard entry"
+    (is (schema/valid-leaderboard-entry?
+         {:schema/version 1
+          :leaderboard/scope "global"
+          :leaderboard/period "weekly"
+          :leaderboard/metric :learning-mastery
+          :user/id "user-1"
+          :display/pseudonym "learner-1"
+          :entry/value 100
+          :entry/verified? true
+          :entry/updated-at "2026-12-24T10:00:00Z"})))
+  (testing "Sync command"
+    (is (schema/valid-sync-command?
+         {:schema/version 1
+          :command/id "command-1"
+          :command/type :attempt/create
+          :device/id "device-1"
+          :user/id "user-1"
+          :idempotency/key "attempt-1"
+          :payload {:attempt/id "attempt-1"}
+          :created-at "2026-12-24T10:00:00Z"}))))

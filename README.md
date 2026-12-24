@@ -2,7 +2,17 @@
 
 Mobile-first, multi-language reading and mental-arithmetic learning with optional vocal input, user-authored lessons, on-device ML, and separate Three.js games that award credits.
 
-The repository currently contains the CLJC/shadow-cljs starter template. The target architecture is proposed in these documents:
+## Webapp and documentation
+
+- [Future webapp](https://davidpham87.github.io/gaming-learning/)
+- [Documentation home](https://davidpham87.github.io/gaming-learning/docs/)
+- [CLJC and CLJS CLI guide](https://davidpham87.github.io/gaming-learning/docs/cli/)
+
+The Pages root is the Reagent webapp. Documentation pages use vendored LaTeX.css 1.14.0 and are built with Jekyll.
+
+## Current implementation
+
+The first vertical slice includes shared Malli schemas, semantic content-pack validation, allowlisted learner views, matching JVM/Node CLIs, and portable property-based tests. The target architecture remains in these documents:
 
 - [Learning and game platform design](docs/learning-platform-design.md)
 - [Learning platform schema](docs/learning-platform-schema.md)
@@ -11,9 +21,19 @@ The repository currently contains the CLJC/shadow-cljs starter template. The tar
 ## Development
 
 ```bash
-clojure -X:test
-clojure -M:shadow-cljs compile app
+npm install
+npm test
+npm run build
 clojure -M:nrepl
 ```
 
-The design keeps domain logic in shared CLJC, browser adapters in ClojureScript, and authoritative server logic in Clojure. See the implementation plan for the phased delivery and verification gates.
+Run the CLIs against the example pack:
+
+```bash
+clojure -M:cli validate test/fixtures/pack.edn
+clojure -M:cli view test/fixtures/pack.edn
+node target/node/cli.js validate test/fixtures/pack.edn
+node target/node/cli.js view test/fixtures/pack.edn
+```
+
+The Node CLI requires `npm run build` first. See the [CLI guide](docs/cli.md) for individual JVM/CLJS test commands, exit codes, and redaction behavior.

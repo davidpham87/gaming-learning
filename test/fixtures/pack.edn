@@ -1,0 +1,48 @@
+{:schema/version 1
+ :content-pack/id "pack-cli-example"
+ :content-pack/version 1
+ :content-pack/slug "cli-example"
+ :title/i18n {"en-GB" {:text "CLI example pack"}}
+ :owner/id "owner-example"
+ :default-locale "en-GB"
+ :supported-locales ["en-GB"]
+ :visibility :private
+ :status :draft
+ :license {:license/id "license-example"
+           :license/name "Private test content"
+           :usage/rights {:private-use true}}
+ :lessons [{:schema/version 1
+            :lesson/id "lesson-cli-example"
+            :title/i18n {"en-GB" {:text "Reading and arithmetic"}}
+            :exercise-refs [{:exercise/id "exercise-reading"
+                             :exercise/version 1
+                             :position 0}
+                            {:exercise/id "exercise-math"
+                             :exercise/version 1
+                             :position 1}]
+            :completion-rule {:required-correct 2}}]
+ :exercises [{:schema/version 1
+              :exercise/id "exercise-reading"
+              :exercise/version 1
+              :exercise/type :reading/grapheme-recognition
+              :locale "en-GB"
+              :prompt {:grapheme "oi"}
+              :response {:modes [:choice]
+                         :choices [{:choice/id "choice-oi" :label "oi"}
+                                   {:choice/id "choice-on" :label "on"}]}
+              :answer-key {:choice-ids ["choice-oi"]}
+              :grading {:method :exact-choice}
+              :hints []}
+             {:schema/version 1
+              :exercise/id "exercise-math"
+              :exercise/version 1
+              :exercise/type :math/mental-arithmetic
+              :locale "en-GB"
+              :prompt {:text/i18n {"en-GB" {:text "7 + 8"}}}
+              :response {:modes [:keypad]
+                         :keypad {:number-format :integer}}
+              :answer-key {:numeric "15"}
+              :grading {:method :exact-numeric}
+              :hints []}]
+ :assets []
+ :difficulty-profiles []}
