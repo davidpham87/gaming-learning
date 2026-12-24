@@ -188,10 +188,11 @@
                            :expected {:grapheme "p" :phoneme "/p/" :example "papa" :category :consonant}
                            :reference-answer {:text "p — /p/, comme dans « papa »",
                                               :speech-text "papa",
-                                              :audio-asset/id "audio-fr-kokoro-58cc6181518f",
+                                              :audio-asset/id "audio-fr-kokoro-0933699051bb",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-01-p-sound-choice-0" :label "b · B" :grapheme "b"}
@@ -199,7 +200,7 @@
                                                {:choice/id "ex-fr-sound-01-p-sound-choice-2" :label "t · T" :grapheme "t"}]}
               :hints [{:hint/id "hint-ex-fr-sound-01-p-word",
                        :animation-asset/id "animation-fr-papa-b346b71e8c59",
-                       :audio-asset/id "audio-fr-kokoro-58cc6181518f",
+                       :audio-asset/id "audio-fr-kokoro-0933699051bb",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "papa"}},
                        :static-fallback-asset/id "image-fr-papa-fallback-2c1a76e18f1b",
@@ -229,10 +230,11 @@
                            :expected {:grapheme "b" :phoneme "/b/" :example "bébé" :category :consonant}
                            :reference-answer {:text "b — /b/, comme dans « bébé »",
                                               :speech-text "bébé",
-                                              :audio-asset/id "audio-fr-kokoro-1ecd4d48e02c",
+                                              :audio-asset/id "audio-fr-kokoro-96b9d92f62d4",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-02-b-sound-choice-0" :label "t · T" :grapheme "t"}
@@ -240,7 +242,7 @@
                                                {:choice/id "ex-fr-sound-02-b-sound-choice-2" :label "b · B" :grapheme "b"}]}
               :hints [{:hint/id "hint-ex-fr-sound-02-b-word",
                        :animation-asset/id "animation-fr-bebe-1cc4af3be5f5",
-                       :audio-asset/id "audio-fr-kokoro-1ecd4d48e02c",
+                       :audio-asset/id "audio-fr-kokoro-96b9d92f62d4",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "bébé"}},
                        :static-fallback-asset/id "image-fr-bebe-fallback-f8484205695f",
@@ -270,10 +272,11 @@
                            :expected {:grapheme "t" :phoneme "/t/" :example "tulipe" :category :consonant}
                            :reference-answer {:text "t — /t/, comme dans « tulipe »",
                                               :speech-text "tulipe",
-                                              :audio-asset/id "audio-fr-kokoro-d90255fdc294",
+                                              :audio-asset/id "audio-fr-kokoro-ec93a9c42af4",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-03-t-sound-choice-0" :label "t · T" :grapheme "t"}
@@ -281,7 +284,7 @@
                                                {:choice/id "ex-fr-sound-03-t-sound-choice-2" :label "c · C" :grapheme "c"}]}
               :hints [{:hint/id "hint-ex-fr-sound-03-t-word",
                        :animation-asset/id "animation-fr-tulipe-ed776f9aae51",
-                       :audio-asset/id "audio-fr-kokoro-d90255fdc294",
+                       :audio-asset/id "audio-fr-kokoro-ec93a9c42af4",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "tulipe"}},
                        :static-fallback-asset/id "image-fr-tulipe-fallback-146b3c410447",
@@ -311,10 +314,11 @@
                            :expected {:grapheme "d" :phoneme "/d/" :example "diamant" :category :consonant}
                            :reference-answer {:text "d — /d/, comme dans « diamant »",
                                               :speech-text "diamant",
-                                              :audio-asset/id "audio-fr-kokoro-8548e7d19852",
+                                              :audio-asset/id "audio-fr-kokoro-b9369a5b6da5",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-04-d-sound-choice-0" :label "c · C" :grapheme "c"}
@@ -322,7 +326,7 @@
                                                {:choice/id "ex-fr-sound-04-d-sound-choice-2" :label "g · G" :grapheme "g"}]}
               :hints [{:hint/id "hint-ex-fr-sound-04-d-word",
                        :animation-asset/id "animation-fr-diamant-d891324761a2",
-                       :audio-asset/id "audio-fr-kokoro-8548e7d19852",
+                       :audio-asset/id "audio-fr-kokoro-b9369a5b6da5",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "diamant"}},
                        :static-fallback-asset/id "image-fr-diamant-fallback-3bdd02d653f3",
@@ -352,10 +356,11 @@
                            :expected {:grapheme "c" :phoneme "/k/" :example "camion" :category :consonant}
                            :reference-answer {:text "c — /k/, comme dans « camion »",
                                               :speech-text "camion",
-                                              :audio-asset/id "audio-fr-kokoro-a46104d5a0eb",
+                                              :audio-asset/id "audio-fr-kokoro-64fe00af10a2",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-05-k-sound-choice-0" :label "g · G" :grapheme "g"}
@@ -363,7 +368,7 @@
                                                {:choice/id "ex-fr-sound-05-k-sound-choice-2" :label "c · C" :grapheme "c"}]}
               :hints [{:hint/id "hint-ex-fr-sound-05-k-word",
                        :animation-asset/id "animation-fr-camion-9265091f5663",
-                       :audio-asset/id "audio-fr-kokoro-a46104d5a0eb",
+                       :audio-asset/id "audio-fr-kokoro-64fe00af10a2",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "camion"}},
                        :static-fallback-asset/id "image-fr-camion-fallback-f02c93ef1be3",
@@ -393,10 +398,11 @@
                            :expected {:grapheme "g" :phoneme "/ɡ/" :example "gare" :category :consonant}
                            :reference-answer {:text "g — /ɡ/, comme dans « gare »",
                                               :speech-text "gare",
-                                              :audio-asset/id "audio-fr-kokoro-dc8e5e575bf8",
+                                              :audio-asset/id "audio-fr-kokoro-e364571f45ab",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-06-g-sound-choice-0" :label "g · G" :grapheme "g"}
@@ -404,7 +410,7 @@
                                                {:choice/id "ex-fr-sound-06-g-sound-choice-2" :label "v · V" :grapheme "v"}]}
               :hints [{:hint/id "hint-ex-fr-sound-06-g-word",
                        :animation-asset/id "animation-fr-gare-0f92e57871d8",
-                       :audio-asset/id "audio-fr-kokoro-dc8e5e575bf8",
+                       :audio-asset/id "audio-fr-kokoro-e364571f45ab",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "gare"}},
                        :static-fallback-asset/id "image-fr-gare-fallback-eb54d54a2a4e",
@@ -434,10 +440,11 @@
                            :expected {:grapheme "f" :phoneme "/f/" :example "famille" :category :consonant}
                            :reference-answer {:text "f — /f/, comme dans « famille »",
                                               :speech-text "famille",
-                                              :audio-asset/id "audio-fr-kokoro-abd6a5db86b7",
+                                              :audio-asset/id "audio-fr-kokoro-88164389c553",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-07-f-sound-choice-0" :label "v · V" :grapheme "v"}
@@ -445,7 +452,7 @@
                                                {:choice/id "ex-fr-sound-07-f-sound-choice-2" :label "s · S" :grapheme "s"}]}
               :hints [{:hint/id "hint-ex-fr-sound-07-f-word",
                        :animation-asset/id "animation-fr-famille-eeb945eecb9e",
-                       :audio-asset/id "audio-fr-kokoro-abd6a5db86b7",
+                       :audio-asset/id "audio-fr-kokoro-88164389c553",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "famille"}},
                        :static-fallback-asset/id "image-fr-famille-fallback-f920ba676c7a",
@@ -475,10 +482,11 @@
                            :expected {:grapheme "v" :phoneme "/v/" :example "vallée" :category :consonant}
                            :reference-answer {:text "v — /v/, comme dans « vallée »",
                                               :speech-text "vallée",
-                                              :audio-asset/id "audio-fr-kokoro-d2b045420601",
+                                              :audio-asset/id "audio-fr-kokoro-22c31821b856",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-08-v-sound-choice-0" :label "s · S" :grapheme "s"}
@@ -486,7 +494,7 @@
                                                {:choice/id "ex-fr-sound-08-v-sound-choice-2" :label "v · V" :grapheme "v"}]}
               :hints [{:hint/id "hint-ex-fr-sound-08-v-word",
                        :animation-asset/id "animation-fr-vallee-69e791d46b59",
-                       :audio-asset/id "audio-fr-kokoro-d2b045420601",
+                       :audio-asset/id "audio-fr-kokoro-22c31821b856",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "vallée"}},
                        :static-fallback-asset/id "image-fr-vallee-fallback-c76675211f50",
@@ -516,10 +524,11 @@
                            :expected {:grapheme "s" :phoneme "/s/" :example "salut" :category :consonant}
                            :reference-answer {:text "s — /s/, comme dans « salut »",
                                               :speech-text "salut",
-                                              :audio-asset/id "audio-fr-kokoro-ec9c3a34e791",
+                                              :audio-asset/id "audio-fr-kokoro-cb3c45f779a8",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-09-s-sound-choice-0" :label "s · S" :grapheme "s"}
@@ -527,7 +536,7 @@
                                                {:choice/id "ex-fr-sound-09-s-sound-choice-2" :label "ch · CH" :grapheme "ch"}]}
               :hints [{:hint/id "hint-ex-fr-sound-09-s-word",
                        :animation-asset/id "animation-fr-salut-8d53a49e8327",
-                       :audio-asset/id "audio-fr-kokoro-ec9c3a34e791",
+                       :audio-asset/id "audio-fr-kokoro-cb3c45f779a8",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "salut"}},
                        :static-fallback-asset/id "image-fr-salut-fallback-6912747f0108",
@@ -557,10 +566,11 @@
                            :expected {:grapheme "z" :phoneme "/z/" :example "zèbre" :category :consonant}
                            :reference-answer {:text "z — /z/, comme dans « zèbre »",
                                               :speech-text "zèbre",
-                                              :audio-asset/id "audio-fr-kokoro-619e797fde75",
+                                              :audio-asset/id "audio-fr-kokoro-b5f576a90abe",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-10-z-sound-choice-0" :label "ch · CH" :grapheme "ch"}
@@ -568,7 +578,7 @@
                                                {:choice/id "ex-fr-sound-10-z-sound-choice-2" :label "j · J" :grapheme "j"}]}
               :hints [{:hint/id "hint-ex-fr-sound-10-z-word",
                        :animation-asset/id "animation-fr-zebre-fe6546f65da1",
-                       :audio-asset/id "audio-fr-kokoro-619e797fde75",
+                       :audio-asset/id "audio-fr-kokoro-b5f576a90abe",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "zèbre"}},
                        :static-fallback-asset/id "image-fr-zebre-fallback-db29a6958384",
@@ -598,10 +608,11 @@
                            :expected {:grapheme "ch" :phoneme "/ʃ/" :example "chat" :category :consonant}
                            :reference-answer {:text "ch — /ʃ/, comme dans « chat »",
                                               :speech-text "chat",
-                                              :audio-asset/id "audio-fr-kokoro-31e06f7d89fe",
+                                              :audio-asset/id "audio-fr-kokoro-5cd9d76e03a9",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-11-ch-sound-choice-0" :label "j · J" :grapheme "j"}
@@ -609,7 +620,7 @@
                                                {:choice/id "ex-fr-sound-11-ch-sound-choice-2" :label "ch · CH" :grapheme "ch"}]}
               :hints [{:hint/id "hint-ex-fr-sound-11-ch-word",
                        :animation-asset/id "animation-fr-chat-95c993816be4",
-                       :audio-asset/id "audio-fr-kokoro-31e06f7d89fe",
+                       :audio-asset/id "audio-fr-kokoro-5cd9d76e03a9",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "chat"}},
                        :static-fallback-asset/id "image-fr-chat-fallback-161896197188",
@@ -639,10 +650,11 @@
                            :expected {:grapheme "j" :phoneme "/ʒ/" :example "jour" :category :consonant}
                            :reference-answer {:text "j — /ʒ/, comme dans « jour »",
                                               :speech-text "jour",
-                                              :audio-asset/id "audio-fr-kokoro-b5977b836b44",
+                                              :audio-asset/id "audio-fr-kokoro-c903ac9d2f3c",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-12-j-sound-choice-0" :label "j · J" :grapheme "j"}
@@ -650,7 +662,7 @@
                                                {:choice/id "ex-fr-sound-12-j-sound-choice-2" :label "n · N" :grapheme "n"}]}
               :hints [{:hint/id "hint-ex-fr-sound-12-j-word",
                        :animation-asset/id "animation-fr-jour-5ed9ea402e13",
-                       :audio-asset/id "audio-fr-kokoro-b5977b836b44",
+                       :audio-asset/id "audio-fr-kokoro-c903ac9d2f3c",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "jour"}},
                        :static-fallback-asset/id "image-fr-jour-fallback-f2ad52c530ec",
@@ -680,10 +692,11 @@
                            :expected {:grapheme "m" :phoneme "/m/" :example "maman" :category :consonant}
                            :reference-answer {:text "m — /m/, comme dans « maman »",
                                               :speech-text "maman",
-                                              :audio-asset/id "audio-fr-kokoro-d271a04383ca",
+                                              :audio-asset/id "audio-fr-kokoro-c26044422da4",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-13-m-sound-choice-0" :label "n · N" :grapheme "n"}
@@ -691,7 +704,7 @@
                                                {:choice/id "ex-fr-sound-13-m-sound-choice-2" :label "gn · GN" :grapheme "gn"}]}
               :hints [{:hint/id "hint-ex-fr-sound-13-m-word",
                        :animation-asset/id "animation-fr-maman-4364ce059d56",
-                       :audio-asset/id "audio-fr-kokoro-d271a04383ca",
+                       :audio-asset/id "audio-fr-kokoro-c26044422da4",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "maman"}},
                        :static-fallback-asset/id "image-fr-maman-fallback-baeee9a0b649",
@@ -721,10 +734,11 @@
                            :expected {:grapheme "n" :phoneme "/n/" :example "non" :category :consonant}
                            :reference-answer {:text "n — /n/, comme dans « non »",
                                               :speech-text "non",
-                                              :audio-asset/id "audio-fr-kokoro-bcee72e6df5d",
+                                              :audio-asset/id "audio-fr-kokoro-43377895ef4f",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-14-n-sound-choice-0" :label "gn · GN" :grapheme "gn"}
@@ -732,7 +746,7 @@
                                                {:choice/id "ex-fr-sound-14-n-sound-choice-2" :label "n · N" :grapheme "n"}]}
               :hints [{:hint/id "hint-ex-fr-sound-14-n-word",
                        :animation-asset/id "animation-fr-non-28744bd0feb7",
-                       :audio-asset/id "audio-fr-kokoro-bcee72e6df5d",
+                       :audio-asset/id "audio-fr-kokoro-43377895ef4f",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "non"}},
                        :static-fallback-asset/id "image-fr-non-fallback-97cfe9bd7d27",
@@ -762,10 +776,11 @@
                            :expected {:grapheme "gn" :phoneme "/ɲ/" :example "gnome" :category :consonant}
                            :reference-answer {:text "gn — /ɲ/, comme dans « gnome »",
                                               :speech-text "gnome",
-                                              :audio-asset/id "audio-fr-kokoro-7efe6b06e7c7",
+                                              :audio-asset/id "audio-fr-kokoro-e0ea42399ac8",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-15-gn-sound-choice-0" :label "gn · GN" :grapheme "gn"}
@@ -773,7 +788,7 @@
                                                {:choice/id "ex-fr-sound-15-gn-sound-choice-2" :label "r · R" :grapheme "r"}]}
               :hints [{:hint/id "hint-ex-fr-sound-15-gn-word",
                        :animation-asset/id "animation-fr-gnome-70d54c9bf2c7",
-                       :audio-asset/id "audio-fr-kokoro-7efe6b06e7c7",
+                       :audio-asset/id "audio-fr-kokoro-e0ea42399ac8",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "gnome"}},
                        :static-fallback-asset/id "image-fr-gnome-fallback-31e8636f3665",
@@ -803,10 +818,11 @@
                            :expected {:grapheme "l" :phoneme "/l/" :example "lune" :category :consonant}
                            :reference-answer {:text "l — /l/, comme dans « lune »",
                                               :speech-text "lune",
-                                              :audio-asset/id "audio-fr-kokoro-5c7f259c35a0",
+                                              :audio-asset/id "audio-fr-kokoro-6d877d643445",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-16-l-sound-choice-0" :label "r · R" :grapheme "r"}
@@ -814,7 +830,7 @@
                                                {:choice/id "ex-fr-sound-16-l-sound-choice-2" :label "y · Y" :grapheme "y"}]}
               :hints [{:hint/id "hint-ex-fr-sound-16-l-word",
                        :animation-asset/id "animation-fr-lune-6e51e2f5b7e4",
-                       :audio-asset/id "audio-fr-kokoro-5c7f259c35a0",
+                       :audio-asset/id "audio-fr-kokoro-6d877d643445",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "lune"}},
                        :static-fallback-asset/id "image-fr-lune-fallback-70bf3245d168",
@@ -844,10 +860,11 @@
                            :expected {:grapheme "r" :phoneme "/ʁ/" :example "rouge" :category :consonant}
                            :reference-answer {:text "r — /ʁ/, comme dans « rouge »",
                                               :speech-text "rouge",
-                                              :audio-asset/id "audio-fr-kokoro-36d8324d1b77",
+                                              :audio-asset/id "audio-fr-kokoro-07265e17f0fc",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-17-r-sound-choice-0" :label "y · Y" :grapheme "y"}
@@ -855,7 +872,7 @@
                                                {:choice/id "ex-fr-sound-17-r-sound-choice-2" :label "r · R" :grapheme "r"}]}
               :hints [{:hint/id "hint-ex-fr-sound-17-r-word",
                        :animation-asset/id "animation-fr-rouge-4c9ccd892e3b",
-                       :audio-asset/id "audio-fr-kokoro-36d8324d1b77",
+                       :audio-asset/id "audio-fr-kokoro-07265e17f0fc",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "rouge"}},
                        :static-fallback-asset/id "image-fr-rouge-fallback-9215195db8f0",
@@ -885,10 +902,11 @@
                            :expected {:grapheme "y" :phoneme "/j/" :example "yeux" :category :consonant}
                            :reference-answer {:text "y — /j/, comme dans « yeux »",
                                               :speech-text "yeux",
-                                              :audio-asset/id "audio-fr-kokoro-62f6f9f5f966",
+                                              :audio-asset/id "audio-fr-kokoro-4ea4df219a70",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-18-y-sound-choice-0" :label "y · Y" :grapheme "y"}
@@ -896,7 +914,7 @@
                                                {:choice/id "ex-fr-sound-18-y-sound-choice-2" :label "ui · UI" :grapheme "ui"}]}
               :hints [{:hint/id "hint-ex-fr-sound-18-y-word",
                        :animation-asset/id "animation-fr-yeux-0d4611950b5c",
-                       :audio-asset/id "audio-fr-kokoro-62f6f9f5f966",
+                       :audio-asset/id "audio-fr-kokoro-4ea4df219a70",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "yeux"}},
                        :static-fallback-asset/id "image-fr-yeux-fallback-e0916dc6e6cd",
@@ -926,10 +944,11 @@
                            :expected {:grapheme "w" :phoneme "/w/" :example "week-end" :category :consonant}
                            :reference-answer {:text "w — /w/, comme dans « week-end »",
                                               :speech-text "week-end",
-                                              :audio-asset/id "audio-fr-kokoro-18d41188eee7",
+                                              :audio-asset/id "audio-fr-kokoro-224f049742a7",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-19-w-sound-choice-0" :label "ui · UI" :grapheme "ui"}
@@ -937,7 +956,7 @@
                                                {:choice/id "ex-fr-sound-19-w-sound-choice-2" :label "p · P" :grapheme "p"}]}
               :hints [{:hint/id "hint-ex-fr-sound-19-w-word",
                        :animation-asset/id "animation-fr-week-end-682ef88290dc",
-                       :audio-asset/id "audio-fr-kokoro-18d41188eee7",
+                       :audio-asset/id "audio-fr-kokoro-224f049742a7",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "week-end"}},
                        :static-fallback-asset/id "image-fr-week-end-fallback-9dd59beb8b65",
@@ -968,10 +987,11 @@
                            :expected {:grapheme "ui" :phoneme "/ɥ/" :example "huit" :category :consonant :sequence "/ɥi/"}
                            :reference-answer {:text "ui — /ɥ/ puis /i/ dans « huit »",
                                               :speech-text "huit",
-                                              :audio-asset/id "audio-fr-kokoro-42761d9a2ec4",
+                                              :audio-asset/id "audio-fr-kokoro-1f6dad4f8aa9",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-20-ui-sound-choice-0" :label "p · P" :grapheme "p"}
@@ -979,7 +999,7 @@
                                                {:choice/id "ex-fr-sound-20-ui-sound-choice-2" :label "ui · UI" :grapheme "ui"}]}
               :hints [{:hint/id "hint-ex-fr-sound-20-ui-word",
                        :animation-asset/id "animation-fr-huit-5cc5a97d13ed",
-                       :audio-asset/id "audio-fr-kokoro-42761d9a2ec4",
+                       :audio-asset/id "audio-fr-kokoro-1f6dad4f8aa9",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "huit"}},
                        :static-fallback-asset/id "image-fr-huit-fallback-69cf8e4b1d08",
@@ -1009,10 +1029,11 @@
                            :expected {:grapheme "i" :phoneme "/i/" :example "ici" :category :oral-vowel}
                            :reference-answer {:text "i — /i/, comme dans « ici »",
                                               :speech-text "ici",
-                                              :audio-asset/id "audio-fr-kokoro-af133f1c3385",
+                                              :audio-asset/id "audio-fr-kokoro-c78e37a2a839",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-21-i-sound-choice-0" :label "i · I" :grapheme "i"}
@@ -1020,7 +1041,7 @@
                                                {:choice/id "ex-fr-sound-21-i-sound-choice-2" :label "a · A" :grapheme "a"}]}
               :hints [{:hint/id "hint-ex-fr-sound-21-i-word",
                        :animation-asset/id "animation-fr-ici-08ce82ecdab6",
-                       :audio-asset/id "audio-fr-kokoro-af133f1c3385",
+                       :audio-asset/id "audio-fr-kokoro-c78e37a2a839",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "ici"}},
                        :static-fallback-asset/id "image-fr-ici-fallback-e4a9248808b5",
@@ -1050,10 +1071,11 @@
                            :expected {:grapheme "u" :phoneme "/y/" :example "lune" :category :oral-vowel}
                            :reference-answer {:text "u — /y/, comme dans « lune »",
                                               :speech-text "lune",
-                                              :audio-asset/id "audio-fr-kokoro-5c7f259c35a0",
+                                              :audio-asset/id "audio-fr-kokoro-6d877d643445",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-22-u-sound-choice-0" :label "a · A" :grapheme "a"}
@@ -1061,7 +1083,7 @@
                                                {:choice/id "ex-fr-sound-22-u-sound-choice-2" :label "â · Â" :grapheme "â"}]}
               :hints [{:hint/id "hint-ex-fr-sound-22-u-word",
                        :animation-asset/id "animation-fr-lune-6e51e2f5b7e4",
-                       :audio-asset/id "audio-fr-kokoro-5c7f259c35a0",
+                       :audio-asset/id "audio-fr-kokoro-6d877d643445",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "lune"}},
                        :static-fallback-asset/id "image-fr-lune-fallback-70bf3245d168",
@@ -1091,10 +1113,11 @@
                            :expected {:grapheme "ou" :phoneme "/u/" :example "jou" :category :oral-vowel}
                            :reference-answer {:text "ou — /u/, comme dans « jou »",
                                               :speech-text "jou",
-                                              :audio-asset/id "audio-fr-kokoro-4ae124a8994d",
+                                              :audio-asset/id "audio-fr-kokoro-ab90e71e9d66",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-23-ou-sound-choice-0" :label "â · Â" :grapheme "â"}
@@ -1102,7 +1125,7 @@
                                                {:choice/id "ex-fr-sound-23-ou-sound-choice-2" :label "ou · OU" :grapheme "ou"}]}
               :hints [{:hint/id "hint-ex-fr-sound-23-ou-word",
                        :animation-asset/id "animation-fr-jou-6d113af23784",
-                       :audio-asset/id "audio-fr-kokoro-4ae124a8994d",
+                       :audio-asset/id "audio-fr-kokoro-ab90e71e9d66",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "jou"}},
                        :static-fallback-asset/id "image-fr-jou-fallback-ec9a49d33458",
@@ -1132,10 +1155,11 @@
                            :expected {:grapheme "é" :phoneme "/e/" :example "été" :category :oral-vowel}
                            :reference-answer {:text "é — /e/, comme dans « été »",
                                               :speech-text "été",
-                                              :audio-asset/id "audio-fr-kokoro-bd010c64132b",
+                                              :audio-asset/id "audio-fr-kokoro-37f2d49b479a",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-24-e-acute-sound-choice-0" :label "é · É" :grapheme "é"}
@@ -1143,7 +1167,7 @@
                                                {:choice/id "ex-fr-sound-24-e-acute-sound-choice-2" :label "u · U" :grapheme "u"}]}
               :hints [{:hint/id "hint-ex-fr-sound-24-e-acute-word",
                        :animation-asset/id "animation-fr-ete-850c27d7bb6a",
-                       :audio-asset/id "audio-fr-kokoro-bd010c64132b",
+                       :audio-asset/id "audio-fr-kokoro-37f2d49b479a",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "été"}},
                        :static-fallback-asset/id "image-fr-ete-fallback-adc90895ff46",
@@ -1173,10 +1197,11 @@
                            :expected {:grapheme "eu" :phoneme "/ø/" :example "peu" :category :oral-vowel}
                            :reference-answer {:text "eu — /ø/, comme dans « peu »",
                                               :speech-text "peu",
-                                              :audio-asset/id "audio-fr-kokoro-cde09445a70d",
+                                              :audio-asset/id "audio-fr-kokoro-7d7a7d3dd079",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-25-eu-close-sound-choice-0" :label "u · U" :grapheme "u"}
@@ -1184,7 +1209,7 @@
                                                {:choice/id "ex-fr-sound-25-eu-close-sound-choice-2" :label "ou · OU" :grapheme "ou"}]}
               :hints [{:hint/id "hint-ex-fr-sound-25-eu-close-word",
                        :animation-asset/id "animation-fr-peu-b9cab4105307",
-                       :audio-asset/id "audio-fr-kokoro-cde09445a70d",
+                       :audio-asset/id "audio-fr-kokoro-7d7a7d3dd079",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "peu"}},
                        :static-fallback-asset/id "image-fr-peu-fallback-f2a9e296de6b",
@@ -1214,10 +1239,11 @@
                            :expected {:grapheme "eau" :phoneme "/o/" :example "beau" :category :oral-vowel}
                            :reference-answer {:text "eau — /o/, comme dans « beau »",
                                               :speech-text "beau",
-                                              :audio-asset/id "audio-fr-kokoro-a6ac558e3cc6",
+                                              :audio-asset/id "audio-fr-kokoro-5d2f77482a14",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-26-eau-sound-choice-0" :label "ou · OU" :grapheme "ou"}
@@ -1225,7 +1251,7 @@
                                                {:choice/id "ex-fr-sound-26-eau-sound-choice-2" :label "eau · EAU" :grapheme "eau"}]}
               :hints [{:hint/id "hint-ex-fr-sound-26-eau-word",
                        :animation-asset/id "animation-fr-beau-f053d1fbcdef",
-                       :audio-asset/id "audio-fr-kokoro-a6ac558e3cc6",
+                       :audio-asset/id "audio-fr-kokoro-5d2f77482a14",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "beau"}},
                        :static-fallback-asset/id "image-fr-beau-fallback-ba6ffa197b08",
@@ -1255,10 +1281,11 @@
                            :expected {:grapheme "e" :phoneme "/ə/" :example "le" :category :oral-vowel :variation :elidable}
                            :reference-answer {:text "e — /ə/, comme dans « le » (souvent élidé dans la parole rapide)",
                                               :speech-text "le",
-                                              :audio-asset/id "audio-fr-kokoro-61098a4bf2a5",
+                                              :audio-asset/id "audio-fr-kokoro-5f124365d103",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-27-e-schwa-sound-choice-0" :label "e · E" :grapheme "e"}
@@ -1266,7 +1293,7 @@
                                                {:choice/id "ex-fr-sound-27-e-schwa-sound-choice-2" :label "eu · EU" :grapheme "eu"}]}
               :hints [{:hint/id "hint-ex-fr-sound-27-e-schwa-word",
                        :animation-asset/id "animation-fr-le-d5ebb34d874f",
-                       :audio-asset/id "audio-fr-kokoro-61098a4bf2a5",
+                       :audio-asset/id "audio-fr-kokoro-5f124365d103",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "le"}},
                        :static-fallback-asset/id "image-fr-le-fallback-252e936d539f",
@@ -1296,10 +1323,11 @@
                            :expected {:grapheme "è" :phoneme "/ɛ/" :example "père" :category :oral-vowel}
                            :reference-answer {:text "è — /ɛ/, comme dans « père »",
                                               :speech-text "père",
-                                              :audio-asset/id "audio-fr-kokoro-485ef000344c",
+                                              :audio-asset/id "audio-fr-kokoro-831283667578",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-28-e-grave-sound-choice-0" :label "eu · EU" :grapheme "eu"}
@@ -1307,7 +1335,7 @@
                                                {:choice/id "ex-fr-sound-28-e-grave-sound-choice-2" :label "eau · EAU" :grapheme "eau"}]}
               :hints [{:hint/id "hint-ex-fr-sound-28-e-grave-word",
                        :animation-asset/id "animation-fr-pere-4d7c915fa121",
-                       :audio-asset/id "audio-fr-kokoro-485ef000344c",
+                       :audio-asset/id "audio-fr-kokoro-831283667578",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "père"}},
                        :static-fallback-asset/id "image-fr-pere-fallback-d934fba6eb71",
@@ -1337,10 +1365,11 @@
                            :expected {:grapheme "eu" :phoneme "/œ/" :example "peur" :category :oral-vowel}
                            :reference-answer {:text "eu — /œ/, comme dans « peur »",
                                               :speech-text "peur",
-                                              :audio-asset/id "audio-fr-kokoro-db226a52cd4d",
+                                              :audio-asset/id "audio-fr-kokoro-76a29d0d59cc",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-29-eu-open-sound-choice-0" :label "eau · EAU" :grapheme "eau"}
@@ -1348,7 +1377,7 @@
                                                {:choice/id "ex-fr-sound-29-eu-open-sound-choice-2" :label "eu · EU" :grapheme "eu"}]}
               :hints [{:hint/id "hint-ex-fr-sound-29-eu-open-word",
                        :animation-asset/id "animation-fr-peur-3e34730bebf3",
-                       :audio-asset/id "audio-fr-kokoro-db226a52cd4d",
+                       :audio-asset/id "audio-fr-kokoro-76a29d0d59cc",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "peur"}},
                        :static-fallback-asset/id "image-fr-peur-fallback-4202bf19eeec",
@@ -1378,10 +1407,11 @@
                            :expected {:grapheme "o" :phoneme "/ɔ/" :example "porte" :category :oral-vowel}
                            :reference-answer {:text "o — /ɔ/, comme dans « porte »",
                                               :speech-text "porte",
-                                              :audio-asset/id "audio-fr-kokoro-002c16d9a884",
+                                              :audio-asset/id "audio-fr-kokoro-4313967a79c7",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-30-o-open-sound-choice-0" :label "o · O" :grapheme "o"}
@@ -1389,7 +1419,7 @@
                                                {:choice/id "ex-fr-sound-30-o-open-sound-choice-2" :label "è · È" :grapheme "è"}]}
               :hints [{:hint/id "hint-ex-fr-sound-30-o-open-word",
                        :animation-asset/id "animation-fr-porte-be2990f9a09d",
-                       :audio-asset/id "audio-fr-kokoro-002c16d9a884",
+                       :audio-asset/id "audio-fr-kokoro-4313967a79c7",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "porte"}},
                        :static-fallback-asset/id "image-fr-porte-fallback-67afb65b23db",
@@ -1419,10 +1449,11 @@
                            :expected {:grapheme "a" :phoneme "/a/" :example "papa" :category :oral-vowel}
                            :reference-answer {:text "a — /a/, comme dans « papa »",
                                               :speech-text "papa",
-                                              :audio-asset/id "audio-fr-kokoro-58cc6181518f",
+                                              :audio-asset/id "audio-fr-kokoro-0933699051bb",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-31-a-sound-choice-0" :label "è · È" :grapheme "è"}
@@ -1430,7 +1461,7 @@
                                                {:choice/id "ex-fr-sound-31-a-sound-choice-2" :label "eu · EU" :grapheme "eu"}]}
               :hints [{:hint/id "hint-ex-fr-sound-31-a-word",
                        :animation-asset/id "animation-fr-papa-b346b71e8c59",
-                       :audio-asset/id "audio-fr-kokoro-58cc6181518f",
+                       :audio-asset/id "audio-fr-kokoro-0933699051bb",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "papa"}},
                        :static-fallback-asset/id "image-fr-papa-fallback-2c1a76e18f1b",
@@ -1460,10 +1491,11 @@
                            :expected {:grapheme "â" :phoneme "/ɑ/" :example "pâte" :category :oral-vowel :variation :accent-dependent}
                            :reference-answer {:text "â — /ɑ/, comme dans « pâte » (distinction selon l’accent)",
                                               :speech-text "pâte",
-                                              :audio-asset/id "audio-fr-kokoro-852602988660",
+                                              :audio-asset/id "audio-fr-kokoro-ddbb0d0937b7",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-32-a-back-sound-choice-0" :label "eu · EU" :grapheme "eu"}
@@ -1471,7 +1503,7 @@
                                                {:choice/id "ex-fr-sound-32-a-back-sound-choice-2" :label "â · Â" :grapheme "â"}]}
               :hints [{:hint/id "hint-ex-fr-sound-32-a-back-word",
                        :animation-asset/id "animation-fr-pate-c96fa868713d",
-                       :audio-asset/id "audio-fr-kokoro-852602988660",
+                       :audio-asset/id "audio-fr-kokoro-ddbb0d0937b7",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "pâte"}},
                        :static-fallback-asset/id "image-fr-pate-fallback-4d00e941168b",
@@ -1501,10 +1533,11 @@
                            :expected {:grapheme "ain" :phoneme "/ɛ̃/" :example "pain" :category :nasal-vowel}
                            :reference-answer {:text "ain — /ɛ̃/, comme dans « pain »",
                                               :speech-text "pain",
-                                              :audio-asset/id "audio-fr-kokoro-5c78c8e7160e",
+                                              :audio-asset/id "audio-fr-kokoro-cc565d17ef0b",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-33-ain-sound-choice-0" :label "ain · AIN" :grapheme "ain"}
@@ -1512,7 +1545,7 @@
                                                {:choice/id "ex-fr-sound-33-ain-sound-choice-2" :label "on · ON" :grapheme "on"}]}
               :hints [{:hint/id "hint-ex-fr-sound-33-ain-word",
                        :animation-asset/id "animation-fr-pain-470bc4a829f7",
-                       :audio-asset/id "audio-fr-kokoro-5c78c8e7160e",
+                       :audio-asset/id "audio-fr-kokoro-cc565d17ef0b",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "pain"}},
                        :static-fallback-asset/id "image-fr-pain-fallback-41cea29f85e9",
@@ -1542,10 +1575,11 @@
                            :expected {:grapheme "an" :phoneme "/ɑ̃/" :example "ange" :category :nasal-vowel}
                            :reference-answer {:text "an — /ɑ̃/, comme dans « ange »",
                                               :speech-text "ange",
-                                              :audio-asset/id "audio-fr-kokoro-e6de05506b00",
+                                              :audio-asset/id "audio-fr-kokoro-67dbcc9561f7",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-34-an-sound-choice-0" :label "on · ON" :grapheme "on"}
@@ -1553,7 +1587,7 @@
                                                {:choice/id "ex-fr-sound-34-an-sound-choice-2" :label "un · UN" :grapheme "un"}]}
               :hints [{:hint/id "hint-ex-fr-sound-34-an-word",
                        :animation-asset/id "animation-fr-ange-ea0ac814347a",
-                       :audio-asset/id "audio-fr-kokoro-e6de05506b00",
+                       :audio-asset/id "audio-fr-kokoro-67dbcc9561f7",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "ange"}},
                        :static-fallback-asset/id "image-fr-ange-fallback-5850a706d2fa",
@@ -1583,10 +1617,11 @@
                            :expected {:grapheme "on" :phoneme "/ɔ̃/" :example "nom" :category :nasal-vowel}
                            :reference-answer {:text "on — /ɔ̃/, comme dans « nom »",
                                               :speech-text "nom",
-                                              :audio-asset/id "audio-fr-kokoro-2f588afe14a6",
+                                              :audio-asset/id "audio-fr-kokoro-118e4895fa49",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-35-on-sound-choice-0" :label "un · UN" :grapheme "un"}
@@ -1594,7 +1629,7 @@
                                                {:choice/id "ex-fr-sound-35-on-sound-choice-2" :label "on · ON" :grapheme "on"}]}
               :hints [{:hint/id "hint-ex-fr-sound-35-on-word",
                        :animation-asset/id "animation-fr-nom-d7ddb3104103",
-                       :audio-asset/id "audio-fr-kokoro-2f588afe14a6",
+                       :audio-asset/id "audio-fr-kokoro-118e4895fa49",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "nom"}},
                        :static-fallback-asset/id "image-fr-nom-fallback-b290549f670f",
@@ -1624,10 +1659,11 @@
                            :expected {:grapheme "un" :phoneme "/œ̃/" :example "brun" :category :nasal-vowel :variation :accent-dependent}
                            :reference-answer {:text "un — /œ̃/, comme dans « brun » (souvent confondu avec /ɛ̃/)",
                                               :speech-text "brun",
-                                              :audio-asset/id "audio-fr-kokoro-3fa8a7bba5a6",
+                                              :audio-asset/id "audio-fr-kokoro-febf9c7c557f",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
                                :sound-choices [{:choice/id "ex-fr-sound-36-un-sound-choice-0" :label "un · UN" :grapheme "un"}
@@ -1635,7 +1671,7 @@
                                                {:choice/id "ex-fr-sound-36-un-sound-choice-2" :label "an · AN" :grapheme "an"}]}
               :hints [{:hint/id "hint-ex-fr-sound-36-un-word",
                        :animation-asset/id "animation-fr-brun-a541fcb5dc2d",
-                       :audio-asset/id "audio-fr-kokoro-3fa8a7bba5a6",
+                       :audio-asset/id "audio-fr-kokoro-febf9c7c557f",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "brun"}},
                        :static-fallback-asset/id "image-fr-brun-fallback-eac401bd5729",
@@ -1663,15 +1699,16 @@
                            :expected {:word "moi" :grapheme "oi" :phoneme "/wa/"}
                            :reference-answer {:text "moi — /mwa/",
                                               :speech-text "moi",
-                                              :audio-asset/id "audio-fr-kokoro-a4f0e1d1b5eb",
+                                              :audio-asset/id "audio-fr-kokoro-08cfeceb0fe3",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
               :hints [{:hint/id "hint-ex-fr-moi-word",
                        :animation-asset/id "animation-fr-moi-0252df49957f",
-                       :audio-asset/id "audio-fr-kokoro-a4f0e1d1b5eb",
+                       :audio-asset/id "audio-fr-kokoro-08cfeceb0fe3",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "moi"}},
                        :static-fallback-asset/id "image-fr-moi-fallback-bea364821757",
@@ -1699,15 +1736,16 @@
                            :expected {:word "toi" :grapheme "oi" :phoneme "/wa/"}
                            :reference-answer {:text "toi — /twa/",
                                               :speech-text "toi",
-                                              :audio-asset/id "audio-fr-kokoro-d19cc6e906a1",
+                                              :audio-asset/id "audio-fr-kokoro-5ae32172ddb3",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
               :hints [{:hint/id "hint-ex-fr-toi-word",
                        :animation-asset/id "animation-fr-toi-5d2334c9b0ee",
-                       :audio-asset/id "audio-fr-kokoro-d19cc6e906a1",
+                       :audio-asset/id "audio-fr-kokoro-5ae32172ddb3",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "toi"}},
                        :static-fallback-asset/id "image-fr-toi-fallback-828d6a20d913",
@@ -1735,15 +1773,16 @@
                            :expected {:word "roi" :grapheme "oi" :phoneme "/wa/"}
                            :reference-answer {:text "roi — /ʁwa/",
                                               :speech-text "roi",
-                                              :audio-asset/id "audio-fr-kokoro-23c8f1bdd488",
+                                              :audio-asset/id "audio-fr-kokoro-aa91ed4e5304",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
               :hints [{:hint/id "hint-ex-fr-roi-word",
                        :animation-asset/id "animation-fr-roi-0d3424e608f5",
-                       :audio-asset/id "audio-fr-kokoro-23c8f1bdd488",
+                       :audio-asset/id "audio-fr-kokoro-aa91ed4e5304",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "roi"}},
                        :static-fallback-asset/id "image-fr-roi-fallback-ae06b82a471a",
@@ -1771,15 +1810,16 @@
                            :expected {:word "jour" :grapheme "ou" :phoneme "/u/"}
                            :reference-answer {:text "jour — /ʒuʁ/",
                                               :speech-text "jour",
-                                              :audio-asset/id "audio-fr-kokoro-b5977b836b44",
+                                              :audio-asset/id "audio-fr-kokoro-c903ac9d2f3c",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
               :hints [{:hint/id "hint-ex-fr-jour-word",
                        :animation-asset/id "animation-fr-jour-5ed9ea402e13",
-                       :audio-asset/id "audio-fr-kokoro-b5977b836b44",
+                       :audio-asset/id "audio-fr-kokoro-c903ac9d2f3c",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "jour"}},
                        :static-fallback-asset/id "image-fr-jour-fallback-f2ad52c530ec",
@@ -1807,15 +1847,16 @@
                            :expected {:word "pain" :grapheme "ain" :phoneme "/ɛ̃/"}
                            :reference-answer {:text "pain — /pɛ̃/",
                                               :speech-text "pain",
-                                              :audio-asset/id "audio-fr-kokoro-5c78c8e7160e",
+                                              :audio-asset/id "audio-fr-kokoro-cc565d17ef0b",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
               :hints [{:hint/id "hint-ex-fr-pain-word",
                        :animation-asset/id "animation-fr-pain-470bc4a829f7",
-                       :audio-asset/id "audio-fr-kokoro-5c78c8e7160e",
+                       :audio-asset/id "audio-fr-kokoro-cc565d17ef0b",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "pain"}},
                        :static-fallback-asset/id "image-fr-pain-fallback-41cea29f85e9",
@@ -1843,15 +1884,16 @@
                            :expected {:word "beau" :grapheme "eau" :phoneme "/o/"}
                            :reference-answer {:text "beau — /bo/",
                                               :speech-text "beau",
-                                              :audio-asset/id "audio-fr-kokoro-a6ac558e3cc6",
+                                              :audio-asset/id "audio-fr-kokoro-5d2f77482a14",
                                               :locale "fr-FR",
                                               :audio-engine :author-supplied,
-                                              :review-status :draft}}
+                                              :review-status :draft,
+                                              :audio-rate 0.75}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
               :hints [{:hint/id "hint-ex-fr-beau-word",
                        :animation-asset/id "animation-fr-beau-f053d1fbcdef",
-                       :audio-asset/id "audio-fr-kokoro-a6ac558e3cc6",
+                       :audio-asset/id "audio-fr-kokoro-5d2f77482a14",
                        :locale "fr-FR",
                        :caption/i18n {"fr-FR" {:text "beau"}},
                        :static-fallback-asset/id "image-fr-beau-fallback-ba6ffa197b08",
@@ -1885,7 +1927,8 @@
   :reference-answer
   {:text "A — a",
    :speech-text "a",
-   :audio-asset/id "audio-fr-kokoro-ca978112ca1b",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-f53a5190befd",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -1920,7 +1963,8 @@
   :reference-answer
   {:text "B — bé",
    :speech-text "bé",
-   :audio-asset/id "audio-fr-kokoro-701813d6d5ac",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-d4593a017d02",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -1955,7 +1999,8 @@
   :reference-answer
   {:text "C — cé",
    :speech-text "cé",
-   :audio-asset/id "audio-fr-kokoro-c6f202244ac4",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-40196eaa45f4",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -1990,7 +2035,8 @@
   :reference-answer
   {:text "D — dé",
    :speech-text "dé",
-   :audio-asset/id "audio-fr-kokoro-42e8f0efacfc",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-9ee5b6dbbb67",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2025,7 +2071,8 @@
   :reference-answer
   {:text "E — e",
    :speech-text "e",
-   :audio-asset/id "audio-fr-kokoro-3f79bb7b435b",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-f2ad15b575c2",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2060,7 +2107,8 @@
   :reference-answer
   {:text "F — effe",
    :speech-text "effe",
-   :audio-asset/id "audio-fr-kokoro-eba91b004533",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-d874ebe3fa8f",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2095,7 +2143,8 @@
   :reference-answer
   {:text "G — gé",
    :speech-text "gé",
-   :audio-asset/id "audio-fr-kokoro-89aa6089e596",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-251f668a3cdb",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2130,7 +2179,8 @@
   :reference-answer
   {:text "H — ache",
    :speech-text "ache",
-   :audio-asset/id "audio-fr-kokoro-8f7111e5e2ef",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-0edc80df1537",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2165,7 +2215,8 @@
   :reference-answer
   {:text "I — i",
    :speech-text "i",
-   :audio-asset/id "audio-fr-kokoro-de7d1b721a1e",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-051f38808c4b",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2200,7 +2251,8 @@
   :reference-answer
   {:text "J — ji",
    :speech-text "ji",
-   :audio-asset/id "audio-fr-kokoro-bddf2d2528c7",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-2633d5aab14b",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2235,7 +2287,8 @@
   :reference-answer
   {:text "K — ka",
    :speech-text "ka",
-   :audio-asset/id "audio-fr-kokoro-3ebb1c99b12b",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-2412e34ad10f",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2270,7 +2323,8 @@
   :reference-answer
   {:text "L — elle",
    :speech-text "elle",
-   :audio-asset/id "audio-fr-kokoro-18ae79fac195",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-ac0d92c1ac2c",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2305,7 +2359,8 @@
   :reference-answer
   {:text "M — emme",
    :speech-text "emme",
-   :audio-asset/id "audio-fr-kokoro-36a9c031c832",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-e7459ca5eeca",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2340,7 +2395,8 @@
   :reference-answer
   {:text "N — enne",
    :speech-text "enne",
-   :audio-asset/id "audio-fr-kokoro-0591a2aec65c",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-2782c0d558c1",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2375,7 +2431,8 @@
   :reference-answer
   {:text "O — o",
    :speech-text "o",
-   :audio-asset/id "audio-fr-kokoro-65c74c15a686",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-9ad9c90e26ec",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2410,7 +2467,8 @@
   :reference-answer
   {:text "P — pé",
    :speech-text "pé",
-   :audio-asset/id "audio-fr-kokoro-c26c0a1f2f46",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-fbed9b4ce3d7",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2445,7 +2503,8 @@
   :reference-answer
   {:text "Q — ku",
    :speech-text "ku",
-   :audio-asset/id "audio-fr-kokoro-88d178d728e8",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-bb9de04c1cf4",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2480,7 +2539,8 @@
   :reference-answer
   {:text "R — erre",
    :speech-text "erre",
-   :audio-asset/id "audio-fr-kokoro-b460e051097d",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-190802090373",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2515,7 +2575,8 @@
   :reference-answer
   {:text "S — esse",
    :speech-text "esse",
-   :audio-asset/id "audio-fr-kokoro-94c2821958d4",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-259d2555a4de",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2550,7 +2611,8 @@
   :reference-answer
   {:text "T — té",
    :speech-text "té",
-   :audio-asset/id "audio-fr-kokoro-7e6e466f7e96",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-3aa18b328bee",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2585,7 +2647,8 @@
   :reference-answer
   {:text "U — u",
    :speech-text "u",
-   :audio-asset/id "audio-fr-kokoro-0bfe935e70c3",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-f9e249728671",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2620,7 +2683,8 @@
   :reference-answer
   {:text "V — vé",
    :speech-text "vé",
-   :audio-asset/id "audio-fr-kokoro-01cb79234ea2",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-7e9d7415b7e0",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2655,7 +2719,8 @@
   :reference-answer
   {:text "W — double vé",
    :speech-text "double vé",
-   :audio-asset/id "audio-fr-kokoro-aa7f49156e95",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-1d86b9919abc",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2690,7 +2755,8 @@
   :reference-answer
   {:text "X — ixe",
    :speech-text "ixe",
-   :audio-asset/id "audio-fr-kokoro-9881dad2bfd8",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-06d78b2b3e67",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2725,7 +2791,8 @@
   :reference-answer
   {:text "Y — i grec",
    :speech-text "i grec",
-   :audio-asset/id "audio-fr-kokoro-d6964d40c92b",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-d2a824404f7e",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2760,7 +2827,8 @@
   :reference-answer
   {:text "Z — zède",
    :speech-text "zède",
-   :audio-asset/id "audio-fr-kokoro-145fc31cbf4b",
+   :audio-rate 0.65,
+   :audio-asset/id "audio-fr-kokoro-418e6c51cfba",
    :locale "fr-FR",
    :audio-engine :author-supplied,
    :review-status :draft}},
@@ -2799,18 +2867,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-58cc6181518f"
+  :asset/id "audio-fr-kokoro-0933699051bb"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7872
-  :media/sha-256 "230f51e6ae2d0eaf3dc0f9405239979da43f781b3db76c193b6f05758adb9b60"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-58cc6181518f.mp3"
+  :media/bytes 10176
+  :media/sha-256 "afe231976db231e8cfe5520050dd06da6a1d87f7f5975b8fd58a2ed6cd2e3b74"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-0933699051bb.mp3"
   :locale "fr-FR"
-  :duration-ms 900
+  :duration-ms 1200
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -2818,7 +2886,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "58cc6181518fbfb49da9c50db08ce31aa92feebaecc6c46a3a8084e87b50f037"
-  :media/prosody-sha-256 "58cc6181518fbfb49da9c50db08ce31aa92feebaecc6c46a3a8084e87b50f037"
+  :media/prosody-sha-256 "0933699051bb11c281a8f12f2bd3f1f98e9a1283c2c057d47538f8d1808490d6"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -2854,18 +2922,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-1ecd4d48e02c"
+  :asset/id "audio-fr-kokoro-96b9d92f62d4"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 9984
-  :media/sha-256 "7baf0ca72d4363b0ec32f30cb121a1f9d60289ed0f10a12017eb4e914382391c"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-1ecd4d48e02c.mp3"
+  :media/bytes 13248
+  :media/sha-256 "92e2818b59de95cc0557ea21ef8f067d8b65267d13bc43b4acf677e07f5a1282"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-96b9d92f62d4.mp3"
   :locale "fr-FR"
-  :duration-ms 1175
+  :duration-ms 1567
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -2873,7 +2941,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "1ecd4d48e02c3a7368d1a21c8a1b1698a94c3b2f09fa62ae69012e5fd2259bda"
-  :media/prosody-sha-256 "1ecd4d48e02c3a7368d1a21c8a1b1698a94c3b2f09fa62ae69012e5fd2259bda"
+  :media/prosody-sha-256 "96b9d92f62d43e5338e8695b3b897feb36e307ffbbc30f224f2afee2d39daf61"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -2909,18 +2977,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-d90255fdc294"
+  :asset/id "audio-fr-kokoro-ec93a9c42af4"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10176
-  :media/sha-256 "263ae9fbe755eb32f863df6fed23574913a18b0a50b2f671a5b721b47189c52b"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-d90255fdc294.mp3"
+  :media/bytes 13440
+  :media/sha-256 "6f02142db672c479512c36b3e9897e5b30e3223e2b94753782c606c6dcec6684"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-ec93a9c42af4.mp3"
   :locale "fr-FR"
-  :duration-ms 1200
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -2928,7 +2996,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "d90255fdc294ce2f04b111ddd92bf51526d7e1fef243acf46697ee3f38d93d57"
-  :media/prosody-sha-256 "d90255fdc294ce2f04b111ddd92bf51526d7e1fef243acf46697ee3f38d93d57"
+  :media/prosody-sha-256 "ec93a9c42af4e1a663f430e2334d8ddf1ed36ff4d86a62889fc99f1293f3fbe3"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -2964,18 +3032,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-8548e7d19852"
+  :asset/id "audio-fr-kokoro-b9369a5b6da5"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10944
-  :media/sha-256 "b8f50d2f418c8a1b8856fbb56b22c5665cecf319358875e83d42fe8181927c24"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-8548e7d19852.mp3"
+  :media/bytes 14208
+  :media/sha-256 "a69450a2575afd8dae2e68245f138f796727634eef2df8450e0f0aa1536aea23"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-b9369a5b6da5.mp3"
   :locale "fr-FR"
-  :duration-ms 1275
+  :duration-ms 1700
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -2983,7 +3051,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "8548e7d19852495e5a4397ae15fc133e14e4be084f0eecb4eb17388aa09e7d78"
-  :media/prosody-sha-256 "8548e7d19852495e5a4397ae15fc133e14e4be084f0eecb4eb17388aa09e7d78"
+  :media/prosody-sha-256 "b9369a5b6da5ebd20686fd3be7fff38b64568196184a7cc82d474ee605eff7e3"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3019,18 +3087,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-a46104d5a0eb"
+  :asset/id "audio-fr-kokoro-64fe00af10a2"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10752
-  :media/sha-256 "e668c4b469d7f1dabd842b4623fe88f39e64acb51599a8d9c73e48171f48e596"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-a46104d5a0eb.mp3"
+  :media/bytes 14016
+  :media/sha-256 "067053a0a4821822b3e352cc717517b03b7b55f231f6df6a0d801cd94a2f541f"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-64fe00af10a2.mp3"
   :locale "fr-FR"
-  :duration-ms 1250
+  :duration-ms 1667
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3038,7 +3106,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "a46104d5a0ebe0e22751012f24a3399e8a3ff1c6bbf5c8835d0673990cd464a4"
-  :media/prosody-sha-256 "a46104d5a0ebe0e22751012f24a3399e8a3ff1c6bbf5c8835d0673990cd464a4"
+  :media/prosody-sha-256 "64fe00af10a237af7ce52e05f1fa1a245c7e8369c619e75b5686deae471d9cc1"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3074,18 +3142,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-dc8e5e575bf8"
+  :asset/id "audio-fr-kokoro-e364571f45ab"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 9024
-  :media/sha-256 "e6565c486450c1b07fc3301fd5ed601e4de667b19ba586d2f12be3cb04d2fa4f"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-dc8e5e575bf8.mp3"
+  :media/bytes 11904
+  :media/sha-256 "88601366065f0ee4c8da9080dd4cb10deb21463348d9d2c9654c7105a1730303"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-e364571f45ab.mp3"
   :locale "fr-FR"
-  :duration-ms 1050
+  :duration-ms 1400
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3093,7 +3161,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "dc8e5e575bf8c0e5e91135b937f063d32ee54ff05bbec9a1f51c91ca26bc7a40"
-  :media/prosody-sha-256 "dc8e5e575bf8c0e5e91135b937f063d32ee54ff05bbec9a1f51c91ca26bc7a40"
+  :media/prosody-sha-256 "e364571f45ab83891961cf9bf057fcc39556f061a53c774794c53cab3b6ac7c9"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3129,18 +3197,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-abd6a5db86b7"
+  :asset/id "audio-fr-kokoro-88164389c553"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10176
-  :media/sha-256 "c124d921c458e9cb313e0086644f12d39091db2ac34ca51a4e8cb9e981543761"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-abd6a5db86b7.mp3"
+  :media/bytes 13440
+  :media/sha-256 "6f260b4c93da465eae0363a50509459c532fce911f6af481ffaf1a7655eac2a7"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-88164389c553.mp3"
   :locale "fr-FR"
-  :duration-ms 1200
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3148,7 +3216,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "abd6a5db86b71e7b626757043b63fcb2e2d5ad9c26bfe91265eb1f44a46f8543"
-  :media/prosody-sha-256 "abd6a5db86b71e7b626757043b63fcb2e2d5ad9c26bfe91265eb1f44a46f8543"
+  :media/prosody-sha-256 "88164389c553eb526506e1cf43b0b7a897bb754895cf36d86ba3502591013702"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3184,18 +3252,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-d2b045420601"
+  :asset/id "audio-fr-kokoro-22c31821b856"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 9408
-  :media/sha-256 "c494006b49ac7f150a20a3aeb4da396dfbb74a630bb4962fa89c1e747fa845fe"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-d2b045420601.mp3"
+  :media/bytes 12480
+  :media/sha-256 "beb341a49def05aea1a14f08bf543c77f8d2ce309ee8999fbfa9feb62e0c252c"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-22c31821b856.mp3"
   :locale "fr-FR"
-  :duration-ms 1100
+  :duration-ms 1467
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3203,7 +3271,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "d2b0454206012e15f7bad746a67ef0103053cf26182be49e99a5cc64d67d1841"
-  :media/prosody-sha-256 "d2b0454206012e15f7bad746a67ef0103053cf26182be49e99a5cc64d67d1841"
+  :media/prosody-sha-256 "22c31821b8566c587117ae8428d5ad91b4a00f67499d96f62eff9fbcfc74576c"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3239,18 +3307,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-ec9c3a34e791"
+  :asset/id "audio-fr-kokoro-cb3c45f779a8"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8448
-  :media/sha-256 "a05a2023338f40900c3caf3fcfb8aedf02044ab9f174d3493a6a02742f26d7d0"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-ec9c3a34e791.mp3"
+  :media/bytes 11136
+  :media/sha-256 "b9e85a36abef062743703748d57d3a127c12a1b6d6d7a0ee524e60a7ce9e5cce"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-cb3c45f779a8.mp3"
   :locale "fr-FR"
-  :duration-ms 975
+  :duration-ms 1300
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3258,7 +3326,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "ec9c3a34e791bda21bbcb69ea0eb875857497e0d48c75771b3d1adb5073ce791"
-  :media/prosody-sha-256 "ec9c3a34e791bda21bbcb69ea0eb875857497e0d48c75771b3d1adb5073ce791"
+  :media/prosody-sha-256 "cb3c45f779a8ae4c2a08cc36479aef390ff75620ea936a97a82d8845afa6712b"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3294,18 +3362,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-619e797fde75"
+  :asset/id "audio-fr-kokoro-b5f576a90abe"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 9216
-  :media/sha-256 "236ee92aab115b7d00972326cc2332db274f9a47c580b52ac47e0859ab310cf5"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-619e797fde75.mp3"
+  :media/bytes 12096
+  :media/sha-256 "e941407af4999271fcd19670edb34cc72d30257ec48ac5179c46c0798dac2531"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-b5f576a90abe.mp3"
   :locale "fr-FR"
-  :duration-ms 1075
+  :duration-ms 1433
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3313,7 +3381,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "619e797fde750c6a8bbeb3b1e914f7c2379bcd08e67f9897e502b1c0566036f7"
-  :media/prosody-sha-256 "619e797fde750c6a8bbeb3b1e914f7c2379bcd08e67f9897e502b1c0566036f7"
+  :media/prosody-sha-256 "b5f576a90abe5c95b9048c5921652d48c65e2042df83f8218195faa05de2a92b"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3349,18 +3417,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-31e06f7d89fe"
+  :asset/id "audio-fr-kokoro-5cd9d76e03a9"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8064
-  :media/sha-256 "0a042620e75a9459e010afbc95755eed99ba97f3769de1c3e5666a723c6e68d4"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-31e06f7d89fe.mp3"
+  :media/bytes 10560
+  :media/sha-256 "e1e32b86c18309066b8094359f41d8dabe756d504f2d51f1541f88137264148b"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-5cd9d76e03a9.mp3"
   :locale "fr-FR"
-  :duration-ms 925
+  :duration-ms 1233
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3368,7 +3436,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "31e06f7d89feb99a0e6c0affe198748c3bb5bef5e3cc92d95cb9e996197d3fc3"
-  :media/prosody-sha-256 "31e06f7d89feb99a0e6c0affe198748c3bb5bef5e3cc92d95cb9e996197d3fc3"
+  :media/prosody-sha-256 "5cd9d76e03a96fbc6f2b6cb2468bda6c735d0ac50763f32fc9c9a55e37a458c7"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3404,18 +3472,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-b5977b836b44"
+  :asset/id "audio-fr-kokoro-c903ac9d2f3c"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 9216
-  :media/sha-256 "700620276e8b412d6c81834ea2ced745f771123c60cedc20af256fc6d51a8368"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-b5977b836b44.mp3"
+  :media/bytes 12096
+  :media/sha-256 "90133895b36ca82b6a52906bfac5eaa4e66421ad98700d9596b6f8dc8a3d88dd"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-c903ac9d2f3c.mp3"
   :locale "fr-FR"
-  :duration-ms 1075
+  :duration-ms 1433
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3423,7 +3491,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "b5977b836b445eafefdfebe5d6463785186ff90d78f03af3864190d729957cf2"
-  :media/prosody-sha-256 "b5977b836b445eafefdfebe5d6463785186ff90d78f03af3864190d729957cf2"
+  :media/prosody-sha-256 "c903ac9d2f3cd698a18679d4edb854dec22807a289df9fb4b3befff99e9e9817"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3459,18 +3527,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-d271a04383ca"
+  :asset/id "audio-fr-kokoro-c26044422da4"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10752
-  :media/sha-256 "074abfb9507da5bd31d23a62b46ea447c4d4b3c622b014741d855a0e7d98a9bf"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-d271a04383ca.mp3"
+  :media/bytes 14016
+  :media/sha-256 "ca1f37a83d75634a6108e231a8a727e162333dc44f690cf7187385dd75e1c017"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-c26044422da4.mp3"
   :locale "fr-FR"
-  :duration-ms 1250
+  :duration-ms 1667
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3478,7 +3546,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "d271a04383cac9099854a4bff976358684182abd960f879485de7e8abc7f43de"
-  :media/prosody-sha-256 "d271a04383cac9099854a4bff976358684182abd960f879485de7e8abc7f43de"
+  :media/prosody-sha-256 "c26044422da48d081869f590bad37ba507bb5f8c3502817f36a010bf540d7a0e"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3514,18 +3582,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-bcee72e6df5d"
+  :asset/id "audio-fr-kokoro-43377895ef4f"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8640
-  :media/sha-256 "0b76302362c939e9a30d3adf00dce1ea7cfce7a3627e45f80b2e8aef41a15c87"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-bcee72e6df5d.mp3"
+  :media/bytes 11328
+  :media/sha-256 "6e1c84158dffb758c52c0f6e4646e33879abf55dec9915563b8cf96fc005af93"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-43377895ef4f.mp3"
   :locale "fr-FR"
-  :duration-ms 1000
+  :duration-ms 1333
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3533,7 +3601,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "bcee72e6df5d56319125920f6c69d8001e938e122cd14597e547d49cc9126e42"
-  :media/prosody-sha-256 "bcee72e6df5d56319125920f6c69d8001e938e122cd14597e547d49cc9126e42"
+  :media/prosody-sha-256 "43377895ef4fa8cb7e82606caff116145090fdd6d11fe5009129098159c9d140"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3569,18 +3637,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-7efe6b06e7c7"
+  :asset/id "audio-fr-kokoro-e0ea42399ac8"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10560
-  :media/sha-256 "d28f75aef9793aeba827858e81ae757e7286937d12ccb66987735ddbff24dc08"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-7efe6b06e7c7.mp3"
+  :media/bytes 13824
+  :media/sha-256 "966aaa424d597fd24981ed72105d3e7939db16d95ca07cd6b9c4e5c7abf51cea"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-e0ea42399ac8.mp3"
   :locale "fr-FR"
-  :duration-ms 1225
+  :duration-ms 1633
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3588,7 +3656,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "7efe6b06e7c7b87884712e76487b83b1db46564cca67e5639b02c95535e5ab1a"
-  :media/prosody-sha-256 "7efe6b06e7c7b87884712e76487b83b1db46564cca67e5639b02c95535e5ab1a"
+  :media/prosody-sha-256 "e0ea42399ac8cf1d5aa66d52a5bca48fef85031a7f4559d7a6bc56350fcb53b4"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3624,18 +3692,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-5c7f259c35a0"
+  :asset/id "audio-fr-kokoro-6d877d643445"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10560
-  :media/sha-256 "b41b31db227fed68138928c47b460ef823420453770ada33929d5fd54c8662ea"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-5c7f259c35a0.mp3"
+  :media/bytes 13824
+  :media/sha-256 "7342a2466f073447175faf8f168e597c36364a5e181f5677563899119d8b89b6"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-6d877d643445.mp3"
   :locale "fr-FR"
-  :duration-ms 1225
+  :duration-ms 1633
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3643,7 +3711,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "5c7f259c35a05f39074787588eeae82c2a277ce7c8111a9d3de4f2b2b2db37d1"
-  :media/prosody-sha-256 "5c7f259c35a05f39074787588eeae82c2a277ce7c8111a9d3de4f2b2b2db37d1"
+  :media/prosody-sha-256 "6d877d643445eb5e99bb10f2733f08447cb0e2aefed6730ed29d948ec3db6d6c"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3679,18 +3747,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-36d8324d1b77"
+  :asset/id "audio-fr-kokoro-07265e17f0fc"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10176
-  :media/sha-256 "daca974d0d7c7c4bd416497c37189aca3917eb4e31b1a24f0b8a0079a312b9be"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-36d8324d1b77.mp3"
+  :media/bytes 13440
+  :media/sha-256 "1731e414b67951f4678cc70cf620121c0aea795c3d68cf532ed98570965780f2"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-07265e17f0fc.mp3"
   :locale "fr-FR"
-  :duration-ms 1200
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3698,7 +3766,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "36d8324d1b77a342d518bb5005cd8065440109d827c57bc05601d60f6b684ff0"
-  :media/prosody-sha-256 "36d8324d1b77a342d518bb5005cd8065440109d827c57bc05601d60f6b684ff0"
+  :media/prosody-sha-256 "07265e17f0fcd0a6038cba39ac3ad2c46a0095167e4c0d8995d7f03d18df056e"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3734,18 +3802,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-62f6f9f5f966"
+  :asset/id "audio-fr-kokoro-4ea4df219a70"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "92ef96ebdfc6f1185ae9ca32aa01879c1e571ac258054f1d133baf47b51a6e8d"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-62f6f9f5f966.mp3"
+  :media/bytes 9792
+  :media/sha-256 "a5251fe4e6f43c86dca0820f9de1480e8f7257957acf4a54ddbf94633bb5ef93"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-4ea4df219a70.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1133
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3753,7 +3821,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "62f6f9f5f966ab073fa2d34f70c21d7cc6bf90e4454ce4496a38ef9a8d6bc15a"
-  :media/prosody-sha-256 "62f6f9f5f966ab073fa2d34f70c21d7cc6bf90e4454ce4496a38ef9a8d6bc15a"
+  :media/prosody-sha-256 "4ea4df219a70971ec0756f3638d9d35f21ac6411477c45c17c9c9c19a416be4e"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3789,18 +3857,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-18d41188eee7"
+  :asset/id "audio-fr-kokoro-224f049742a7"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 12480
-  :media/sha-256 "210311aee60cc78b4e24846dc1308dac938ff7228b441c739ac7bcf99428ba02"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-18d41188eee7.mp3"
+  :media/bytes 16320
+  :media/sha-256 "694b825e61b69bfa6488505953d32b6face0babe90751872efdfc63f2cdd423c"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-224f049742a7.mp3"
   :locale "fr-FR"
-  :duration-ms 1475
+  :duration-ms 1967
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3808,7 +3876,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "18d41188eee7546d165c0bd5cbdf871b1d23e863a3cc435bd30af9fc4e644af2"
-  :media/prosody-sha-256 "18d41188eee7546d165c0bd5cbdf871b1d23e863a3cc435bd30af9fc4e644af2"
+  :media/prosody-sha-256 "224f049742a75c64363494e533368f0be32596324f66a6caa2ab5b9cf54e33e6"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3844,18 +3912,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-42761d9a2ec4"
+  :asset/id "audio-fr-kokoro-1f6dad4f8aa9"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 9600
-  :media/sha-256 "c0b56d5c94b470b7242bc51f94e48692b913600ca00a4229c03263900e8a998f"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-42761d9a2ec4.mp3"
+  :media/bytes 12672
+  :media/sha-256 "de72f5f88e7a50b95bfbd8428b8feaeb4f93349fa071bc873225aee3f9175c01"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-1f6dad4f8aa9.mp3"
   :locale "fr-FR"
-  :duration-ms 1125
+  :duration-ms 1500
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3863,7 +3931,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "42761d9a2ec4d85c38aef15699bc18679216a48548d5c854ca300ec0892821dc"
-  :media/prosody-sha-256 "42761d9a2ec4d85c38aef15699bc18679216a48548d5c854ca300ec0892821dc"
+  :media/prosody-sha-256 "1f6dad4f8aa96d7932b2c10db1da0a0d6527b6a8be621e3183c6fd57a6d47edc"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3899,18 +3967,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-af133f1c3385"
+  :asset/id "audio-fr-kokoro-c78e37a2a839"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 9792
-  :media/sha-256 "555105dd7f94cbbba390ef8ba9e4150c64522647f5ff0345801282f2bb7b5602"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-af133f1c3385.mp3"
+  :media/bytes 12864
+  :media/sha-256 "fcb1e9c5c358d6591b8649e99c28b98ac1d1fcdf1eb2cc3087f8cf57a202da6f"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-c78e37a2a839.mp3"
   :locale "fr-FR"
-  :duration-ms 1150
+  :duration-ms 1533
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -3918,7 +3986,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "af133f1c3385f7f7739dc25349f5b212a7fa046c032bdf52999e91ab15e55ad1"
-  :media/prosody-sha-256 "af133f1c3385f7f7739dc25349f5b212a7fa046c032bdf52999e91ab15e55ad1"
+  :media/prosody-sha-256 "c78e37a2a8392b6d433205645f379801620863a47ba46a750265a8f647d933c2"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -3982,18 +4050,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-4ae124a8994d"
+  :asset/id "audio-fr-kokoro-ab90e71e9d66"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8256
-  :media/sha-256 "98a366d68cdd6a0a46cffa2ccc1acd7916b9e6e89874352161181f17e94c280d"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-4ae124a8994d.mp3"
+  :media/bytes 10752
+  :media/sha-256 "4c6779b8d52c830c12a87b28b1842bc3b89b88457cd750f2b154186202967f6f"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-ab90e71e9d66.mp3"
   :locale "fr-FR"
-  :duration-ms 950
+  :duration-ms 1267
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4001,7 +4069,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "4ae124a8994d26938d09dc33e59d813f231bb2b84914fe955f751267009b25a9"
-  :media/prosody-sha-256 "4ae124a8994d26938d09dc33e59d813f231bb2b84914fe955f751267009b25a9"
+  :media/prosody-sha-256 "ab90e71e9d662e1696e23a3f99d4abc27547c4ed0c90b4e6bda4fb8dcc1d0bdf"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4037,18 +4105,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-bd010c64132b"
+  :asset/id "audio-fr-kokoro-37f2d49b479a"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 9024
-  :media/sha-256 "eea34ff507ce7b7eabd9fb67edafc35253c6d9affbc062d62a76f46b9084f3b0"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-bd010c64132b.mp3"
+  :media/bytes 11904
+  :media/sha-256 "fb535356b8c2572fd91c91b029d853a4cb689fe61460b3e255c2c56ccc0c3ef0"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-37f2d49b479a.mp3"
   :locale "fr-FR"
-  :duration-ms 1050
+  :duration-ms 1400
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4056,7 +4124,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "bd010c64132bf5cae8aea89f6762515727dcf68a5dd1de813c87f50a16c4513c"
-  :media/prosody-sha-256 "bd010c64132bf5cae8aea89f6762515727dcf68a5dd1de813c87f50a16c4513c"
+  :media/prosody-sha-256 "37f2d49b479a98f7e0b9c6082c7671b0c9487448d38f6bbe07f5c39fa48015f4"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4092,18 +4160,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-cde09445a70d"
+  :asset/id "audio-fr-kokoro-7d7a7d3dd079"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6720
-  :media/sha-256 "0a783b5ebe9d4cb371e2868b14749ef3fb24dea044f7287750bab8b787c9f105"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-cde09445a70d.mp3"
+  :media/bytes 8640
+  :media/sha-256 "e1bf6729fbd9ec31da48849243fb1840865013f45993e00d67da5d4b248751b0"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-7d7a7d3dd079.mp3"
   :locale "fr-FR"
-  :duration-ms 750
+  :duration-ms 1000
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4111,7 +4179,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "cde09445a70d23a2a8e2f133f74910306d1d79b5a793521e7086bacaecb8ed15"
-  :media/prosody-sha-256 "cde09445a70d23a2a8e2f133f74910306d1d79b5a793521e7086bacaecb8ed15"
+  :media/prosody-sha-256 "7d7a7d3dd07974801cad65275f41618b378051cc5150fee92609b4b8a57b7488"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4147,18 +4215,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-a6ac558e3cc6"
+  :asset/id "audio-fr-kokoro-5d2f77482a14"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7296
-  :media/sha-256 "ad979003e77322566fb2557e4caebbd6e14468cb88315c0ecf98eba120a9aaf3"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-a6ac558e3cc6.mp3"
+  :media/bytes 9408
+  :media/sha-256 "2a4efaa1606bfe2a789a6863df70d2fe576cdacc4d9d11a3d153333beaf91eb8"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-5d2f77482a14.mp3"
   :locale "fr-FR"
-  :duration-ms 825
+  :duration-ms 1100
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4166,7 +4234,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "a6ac558e3cc659a5e6cbd200141d984ffd3c06f357101f411cc78624f212a976"
-  :media/prosody-sha-256 "a6ac558e3cc659a5e6cbd200141d984ffd3c06f357101f411cc78624f212a976"
+  :media/prosody-sha-256 "5d2f77482a1429d41590bd6d2780cef9191d3a5fa4c5c6f512807e44654b3ba4"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4202,18 +4270,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-61098a4bf2a5"
+  :asset/id "audio-fr-kokoro-5f124365d103"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8256
-  :media/sha-256 "bf462e5d2ec390c7d7075e7057f47a8df78180c4853e8acc304f34e56488ed09"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-61098a4bf2a5.mp3"
+  :media/bytes 10752
+  :media/sha-256 "f1a10127f7dab71c4f44c7c0ad369a46b54e24eb47a8a4ae3eced99d36e909e5"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-5f124365d103.mp3"
   :locale "fr-FR"
-  :duration-ms 950
+  :duration-ms 1267
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4221,7 +4289,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "61098a4bf2a5e216533e5f2994d8f290308b310f2efa046548a96302afe412ea"
-  :media/prosody-sha-256 "61098a4bf2a5e216533e5f2994d8f290308b310f2efa046548a96302afe412ea"
+  :media/prosody-sha-256 "5f124365d103339c25187c3d000cc691e06868174ec071902bd15d4e1b32a3c1"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4257,18 +4325,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-485ef000344c"
+  :asset/id "audio-fr-kokoro-831283667578"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8256
-  :media/sha-256 "3e5dfef47045b0ce9114e219e5dde8cfd870b390337ae2e4d0df4ac96070040d"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-485ef000344c.mp3"
+  :media/bytes 10752
+  :media/sha-256 "32b0a992d2843368d5d6de4c4be7bf7bfd094055d1e6a96163b77570619250af"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-831283667578.mp3"
   :locale "fr-FR"
-  :duration-ms 950
+  :duration-ms 1267
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4276,7 +4344,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "485ef000344c201d24d44df3cf542f3b490a9fd553f03e396fe2fbd69d2324ee"
-  :media/prosody-sha-256 "485ef000344c201d24d44df3cf542f3b490a9fd553f03e396fe2fbd69d2324ee"
+  :media/prosody-sha-256 "83128366757899768fde89df8822d87a43848581451522c0e9465b0fa8ac092f"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4312,18 +4380,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-db226a52cd4d"
+  :asset/id "audio-fr-kokoro-76a29d0d59cc"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "c2bc0ee7f5dd58b599d9936926151b4d647149547a5a5a29cc6aff06806975e9"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-db226a52cd4d.mp3"
+  :media/bytes 9792
+  :media/sha-256 "03957da76e5cc0e17c7663d1f18f6e78fbe65438f2e35a965f7c1f529ec41670"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-76a29d0d59cc.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1133
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4331,7 +4399,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "db226a52cd4d99fad49c3bd367aeccf04a496b075c69927f539796742b97f5df"
-  :media/prosody-sha-256 "db226a52cd4d99fad49c3bd367aeccf04a496b075c69927f539796742b97f5df"
+  :media/prosody-sha-256 "76a29d0d59cc7a4205618e3b611366805ea2418613b67e98a55a127667f21b93"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4367,18 +4435,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-002c16d9a884"
+  :asset/id "audio-fr-kokoro-4313967a79c7"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8256
-  :media/sha-256 "b76fde525e7de8019d58515904881aaa68f2f36d80f7f953829e2d12467053ef"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-002c16d9a884.mp3"
+  :media/bytes 10752
+  :media/sha-256 "e49ed0974c455b980a93edeeae5293ab2cdb7d82f490635d257358156537aa8e"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-4313967a79c7.mp3"
   :locale "fr-FR"
-  :duration-ms 950
+  :duration-ms 1267
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4386,7 +4454,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "002c16d9a88473bd07de07d4a27c0388150c5f16d213640678bec5bdd9542480"
-  :media/prosody-sha-256 "002c16d9a88473bd07de07d4a27c0388150c5f16d213640678bec5bdd9542480"
+  :media/prosody-sha-256 "4313967a79c7017a762f8030816198fc37db3b7c3f998ad0309957f1448da6c7"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4450,18 +4518,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-852602988660"
+  :asset/id "audio-fr-kokoro-ddbb0d0937b7"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8832
-  :media/sha-256 "ea53410aec017dffefab2b551d0f6b23795b7906cc6ad545b1b1be3bc0d0ee4d"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-852602988660.mp3"
+  :media/bytes 11520
+  :media/sha-256 "a39068fe0c4ec73ad15432da7246ab68fb034cb64e48a1d6028023fcc14ad076"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-ddbb0d0937b7.mp3"
   :locale "fr-FR"
-  :duration-ms 1025
+  :duration-ms 1367
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4469,7 +4537,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "852602988660705a54e1d460253621c5f7ca5e7e3e166524ffa8b97b0188a03a"
-  :media/prosody-sha-256 "852602988660705a54e1d460253621c5f7ca5e7e3e166524ffa8b97b0188a03a"
+  :media/prosody-sha-256 "ddbb0d0937b77ae9d844bc04b9174c2e4fa47f4a82e885ca098f5b6ec4911a0e"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4505,18 +4573,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-5c78c8e7160e"
+  :asset/id "audio-fr-kokoro-cc565d17ef0b"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7296
-  :media/sha-256 "8320beacce1e3273ab4975f8f8645dbcf92956242151b688bd3f1369d4f128ae"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-5c78c8e7160e.mp3"
+  :media/bytes 9408
+  :media/sha-256 "114b0c9cee58799eca3f478ee0fc9e6a03f79a05d4636e07d23a57f4f896fa03"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-cc565d17ef0b.mp3"
   :locale "fr-FR"
-  :duration-ms 825
+  :duration-ms 1100
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4524,7 +4592,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "5c78c8e7160e76ba9b6c41f74247bb7ba4887f5c06faecd6b9a009785b248c72"
-  :media/prosody-sha-256 "5c78c8e7160e76ba9b6c41f74247bb7ba4887f5c06faecd6b9a009785b248c72"
+  :media/prosody-sha-256 "cc565d17ef0b7934231cc240036230dd8ef5ee795ea2b003e169eb67aa10bd99"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4560,18 +4628,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-e6de05506b00"
+  :asset/id "audio-fr-kokoro-67dbcc9561f7"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7872
-  :media/sha-256 "8cec71a111e0d0b3feb72091d71d5844306b1124e0c721bb5593ec1cdfaf8ca9"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-e6de05506b00.mp3"
+  :media/bytes 10176
+  :media/sha-256 "3037d43ee31ece0fe50b19a4806a4bea03778cdbe4ab42dd4f9b251ad59602e1"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-67dbcc9561f7.mp3"
   :locale "fr-FR"
-  :duration-ms 900
+  :duration-ms 1200
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4579,7 +4647,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "e6de05506b006a14f087acc722dba3be77444e8965dfa28ff954dca558831f18"
-  :media/prosody-sha-256 "e6de05506b006a14f087acc722dba3be77444e8965dfa28ff954dca558831f18"
+  :media/prosody-sha-256 "67dbcc9561f7dbfe2ad0a6c767fb9b5c63552e0749ec346ff889635950f5829d"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4615,18 +4683,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-2f588afe14a6"
+  :asset/id "audio-fr-kokoro-118e4895fa49"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8640
-  :media/sha-256 "0b76302362c939e9a30d3adf00dce1ea7cfce7a3627e45f80b2e8aef41a15c87"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-2f588afe14a6.mp3"
+  :media/bytes 11328
+  :media/sha-256 "6e1c84158dffb758c52c0f6e4646e33879abf55dec9915563b8cf96fc005af93"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-118e4895fa49.mp3"
   :locale "fr-FR"
-  :duration-ms 1000
+  :duration-ms 1333
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4634,7 +4702,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "2f588afe14a613cb44993b87574220e5af06f5e035cadaa682ec08a20b47c66f"
-  :media/prosody-sha-256 "2f588afe14a613cb44993b87574220e5af06f5e035cadaa682ec08a20b47c66f"
+  :media/prosody-sha-256 "118e4895fa498ff0280ef7e9014ced31b0423424881c1792b2541d439f4312c6"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4670,18 +4738,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-3fa8a7bba5a6"
+  :asset/id "audio-fr-kokoro-febf9c7c557f"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 9984
-  :media/sha-256 "bc2d82c525036abd5b886bbc5ec83a4494ec6037c142ccf9560dfa7ccf95890d"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-3fa8a7bba5a6.mp3"
+  :media/bytes 13248
+  :media/sha-256 "32f444fc1708a9374b594f47c26caa069209d0d36507dec35941bae5334f8da8"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-febf9c7c557f.mp3"
   :locale "fr-FR"
-  :duration-ms 1175
+  :duration-ms 1567
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4689,7 +4757,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "3fa8a7bba5a6b789fbc3c7652b97d89ad6e42693ffff0a84adaf3bca78f42536"
-  :media/prosody-sha-256 "3fa8a7bba5a6b789fbc3c7652b97d89ad6e42693ffff0a84adaf3bca78f42536"
+  :media/prosody-sha-256 "febf9c7c557fa317a04c441fb94d0e16f16837c8ceeb6bdd2c8a20c94dd9ee9e"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4725,18 +4793,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-a4f0e1d1b5eb"
+  :asset/id "audio-fr-kokoro-08cfeceb0fe3"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8064
-  :media/sha-256 "69925ad3d12c4ac9c724424e7e8157f905f7ed73d08cc01188fc75b5ea58ce3b"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-a4f0e1d1b5eb.mp3"
+  :media/bytes 10560
+  :media/sha-256 "de7771db04902cbf611c65f13804d0023907b188c82045b696f4c1746c31d1ba"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-08cfeceb0fe3.mp3"
   :locale "fr-FR"
-  :duration-ms 925
+  :duration-ms 1233
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4744,7 +4812,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "a4f0e1d1b5eb23e3482a14b4a9d4e8106e83f7887471e4a73c2557ade280bfe5"
-  :media/prosody-sha-256 "a4f0e1d1b5eb23e3482a14b4a9d4e8106e83f7887471e4a73c2557ade280bfe5"
+  :media/prosody-sha-256 "08cfeceb0fe36f6ffffbd04fa51e3e0cfe41a55f1fa97cb8034f7846d1900c95"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4780,18 +4848,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-d19cc6e906a1"
+  :asset/id "audio-fr-kokoro-5ae32172ddb3"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "9961b3351da2f2d892df9a0fde737f76b0b2fe37cf1bed7f02714de6831e77d4"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-d19cc6e906a1.mp3"
+  :media/bytes 9984
+  :media/sha-256 "9837d454d1157dff355412bf2098de156ea81556bfbac193aa1ccf07ebbf6baa"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-5ae32172ddb3.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1167
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4799,7 +4867,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "d19cc6e906a11f97b6de5240c0f6e595ec88269072ed6dd889d7fee4600c614d"
-  :media/prosody-sha-256 "d19cc6e906a11f97b6de5240c0f6e595ec88269072ed6dd889d7fee4600c614d"
+  :media/prosody-sha-256 "5ae32172ddb3c9f91acc58921897b5dbaf45df88d7ec46b6f57c1415cc86c1d4"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4835,18 +4903,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-23c8f1bdd488"
+  :asset/id "audio-fr-kokoro-aa91ed4e5304"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "c485a9f241a6badad5ea748a3f441b4896c10708f44d71c2836e3324df11eafc"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-23c8f1bdd488.mp3"
+  :media/bytes 9984
+  :media/sha-256 "2254d8bfe20e17ab3af1b95fc1b7979bad6a8ebda19cd5d648619369decab71f"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-aa91ed4e5304.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1167
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.75
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4854,7 +4922,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "23c8f1bdd488e9bc079b81e4f2f6f6e5651359fdb8ed43c4287d1eb1ef24697d"
-  :media/prosody-sha-256 "23c8f1bdd488e9bc079b81e4f2f6f6e5651359fdb8ed43c4287d1eb1ef24697d"
+  :media/prosody-sha-256 "aa91ed4e5304be1ee7339b658a27d95cdb3272a0f1e5e1902ed72d16ee5ca86f"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4918,18 +4986,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-ca978112ca1b"
+  :asset/id "audio-fr-kokoro-f53a5190befd"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6144
-  :media/sha-256 "13c160d63fb23b4324b5112c3f021bf9afc89835c2b5329481582cc33a42dc28"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-ca978112ca1b.mp3"
+  :media/bytes 9024
+  :media/sha-256 "272bfb5cef6b1dd8bfbf00e3da7df54c8b3e092fbdf27fb2dbc0163cf3d79f6f"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-f53a5190befd.mp3"
   :locale "fr-FR"
-  :duration-ms 675
+  :duration-ms 1038
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4937,7 +5005,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
-  :media/prosody-sha-256 "ca978112ca1bbdcafac231b39a23dc4da786eff8147c4e72b9807785afee48bb"
+  :media/prosody-sha-256 "f53a5190befd5b079e8de4342f9dde3f0879ea49d79a70630570088f8437a613"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -4973,18 +5041,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-701813d6d5ac"
+  :asset/id "audio-fr-kokoro-d4593a017d02"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "53eb4fc396dca5f3cf77a996ebd794fc5f7c542e4d8e4183b51b150ec6cd77cb"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-701813d6d5ac.mp3"
+  :media/bytes 11136
+  :media/sha-256 "900d278a1c2c555321ff0440526e4d880cbd51b1402567ecf8c0a413e02f7263"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-d4593a017d02.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1308
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -4992,7 +5060,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "701813d6d5ac9e087e4b469881bd4bf116fee5027a3b7ea436d513b0d8049737"
-  :media/prosody-sha-256 "701813d6d5ac9e087e4b469881bd4bf116fee5027a3b7ea436d513b0d8049737"
+  :media/prosody-sha-256 "d4593a017d029b3ba7d69b97ce9bd896c722f60b03e0ea9a59bbc5d2e181b397"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5028,18 +5096,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-c6f202244ac4"
+  :asset/id "audio-fr-kokoro-40196eaa45f4"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "e860d0286b8b0e9719740a0f0cda8adfaf0ae93e6f42aecd644e505a57b1ff84"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-c6f202244ac4.mp3"
+  :media/bytes 11136
+  :media/sha-256 "69396a81449416063c00c26fc64de312aa9f99da8e6cdb61a9dd2465685356bb"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-40196eaa45f4.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1308
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5047,7 +5115,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "c6f202244ac4466db60f18785e7bdc8dc313ed1e2e18847acbbb327ce63bdb87"
-  :media/prosody-sha-256 "c6f202244ac4466db60f18785e7bdc8dc313ed1e2e18847acbbb327ce63bdb87"
+  :media/prosody-sha-256 "40196eaa45f4aa01d1c1286859157357ebd5a9210b0797089ea70531dd5282e0"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5083,18 +5151,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-42e8f0efacfc"
+  :asset/id "audio-fr-kokoro-9ee5b6dbbb67"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8256
-  :media/sha-256 "7087dd35dff8aa408b5f6d66b19303f9b8948fc921d934c44ed822e695e83033"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-42e8f0efacfc.mp3"
+  :media/bytes 12288
+  :media/sha-256 "8362a642831ab55790ac24e93d8f3338a7ce1b421be1288341bdec1036990d52"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-9ee5b6dbbb67.mp3"
   :locale "fr-FR"
-  :duration-ms 950
+  :duration-ms 1462
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5102,7 +5170,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "42e8f0efacfcb528c03dca84bbd28d7d7297b20722a66e9f63f44ec4141bcc04"
-  :media/prosody-sha-256 "42e8f0efacfcb528c03dca84bbd28d7d7297b20722a66e9f63f44ec4141bcc04"
+  :media/prosody-sha-256 "9ee5b6dbbb679b3bd3b98b72821984091e427663bc8055be86292966dc227b6c"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5138,18 +5206,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-3f79bb7b435b"
+  :asset/id "audio-fr-kokoro-f2ad15b575c2"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6528
-  :media/sha-256 "d610840720f607736e6300de95264dabe9f34740e3e0250b6a3792a840b5d13d"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-3f79bb7b435b.mp3"
+  :media/bytes 9600
+  :media/sha-256 "d44908de4732f5fd101db52b3806c5a3d41a7de2bd93105d6d23cd8c6b907841"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-f2ad15b575c2.mp3"
   :locale "fr-FR"
-  :duration-ms 725
+  :duration-ms 1115
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5157,7 +5225,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea"
-  :media/prosody-sha-256 "3f79bb7b435b05321651daefd374cdc681dc06faa65e374e38337b88ca046dea"
+  :media/prosody-sha-256 "f2ad15b575c2cf8e3ece985becfc27b087fd26ee6e2dce1205c3fdbf78b429bf"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5193,18 +5261,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-eba91b004533"
+  :asset/id "audio-fr-kokoro-d874ebe3fa8f"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7104
-  :media/sha-256 "bb5943b61ea23e31b69d96926aaaf05a271a2b9be67ea129bf0a33aad5708cbe"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-eba91b004533.mp3"
+  :media/bytes 10560
+  :media/sha-256 "8247342c3ba4b248f69810f61b59f18049ed2822fd4cf44aabaffd8158adef8f"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-d874ebe3fa8f.mp3"
   :locale "fr-FR"
-  :duration-ms 800
+  :duration-ms 1231
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5212,7 +5280,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "eba91b0045332907cb5d4594280aa63863ad6cdc24bebcfb82f5e7ec2513c995"
-  :media/prosody-sha-256 "eba91b0045332907cb5d4594280aa63863ad6cdc24bebcfb82f5e7ec2513c995"
+  :media/prosody-sha-256 "d874ebe3fa8fbf786f19d4ee6c6ef485fcff7eedbf0cfc1e5d5cfd7d1a24739c"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5248,18 +5316,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-89aa6089e596"
+  :asset/id "audio-fr-kokoro-251f668a3cdb"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "b6a8a61c86703d5182e6e7c951dfdccfeab9f86813091ef398c7d371f1119479"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-89aa6089e596.mp3"
+  :media/bytes 11520
+  :media/sha-256 "33e6b3fd776882b617472ef094e2888908ba9ca468b3470331a9b4636c594fee"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-251f668a3cdb.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1346
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5267,7 +5335,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "89aa6089e5965d8a8f5d2c1d8ad88b3eae0db2d4d7f90395f3bd0b6c157a8a99"
-  :media/prosody-sha-256 "89aa6089e5965d8a8f5d2c1d8ad88b3eae0db2d4d7f90395f3bd0b6c157a8a99"
+  :media/prosody-sha-256 "251f668a3cdb57ee103699fa0b9fa99d8f1115ed6a266db52947595f9ff22685"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5303,18 +5371,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-8f7111e5e2ef"
+  :asset/id "audio-fr-kokoro-0edc80df1537"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7104
-  :media/sha-256 "744a3a2dabcab94e9e02bd0c73a60184105e6290a4ce32be1a4919fdfd76915c"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-8f7111e5e2ef.mp3"
+  :media/bytes 10560
+  :media/sha-256 "66ba410ba0abc831f00a756de925d64073f89c8f54044871e73297fe136d202c"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-0edc80df1537.mp3"
   :locale "fr-FR"
-  :duration-ms 800
+  :duration-ms 1231
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5322,7 +5390,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "8f7111e5e2ef50b5711db6b1c556f45ec59db01e1ae0900ad1d2104b95bb30d2"
-  :media/prosody-sha-256 "8f7111e5e2ef50b5711db6b1c556f45ec59db01e1ae0900ad1d2104b95bb30d2"
+  :media/prosody-sha-256 "0edc80df1537c4a4162ec58ce7e4bd59ada9987f81ce0705a4f0fbad6eb71230"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5358,18 +5426,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-de7d1b721a1e"
+  :asset/id "audio-fr-kokoro-051f38808c4b"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6720
-  :media/sha-256 "3cd6cdfc561f603bec12f1a998dae0302f900e79e4eec19c9ed8a250f60aaf09"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-de7d1b721a1e.mp3"
+  :media/bytes 9984
+  :media/sha-256 "8087ca26f6625c96e66761850fa915b05ac70f006a052c2ad1e869be9fe2383f"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-051f38808c4b.mp3"
   :locale "fr-FR"
-  :duration-ms 750
+  :duration-ms 1154
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5377,7 +5445,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "de7d1b721a1e0632b7cf04edf5032c8ecffa9f9a08492152b926f1a5a7e765d7"
-  :media/prosody-sha-256 "de7d1b721a1e0632b7cf04edf5032c8ecffa9f9a08492152b926f1a5a7e765d7"
+  :media/prosody-sha-256 "051f38808c4b74660feaafd5e199a9408626ee400f8bf5ef7f439ef03aec7ede"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5413,18 +5481,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-bddf2d2528c7"
+  :asset/id "audio-fr-kokoro-2633d5aab14b"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7296
-  :media/sha-256 "9b65d716194a6ca4319e3f30f7ab3ce3902ed1cfdce229002c4dff6dd12169e0"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-bddf2d2528c7.mp3"
+  :media/bytes 10752
+  :media/sha-256 "4d6d3f1a949c625e64cc3c75415da4bcd35fe1c6e6647dddaafbaa080209e09c"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-2633d5aab14b.mp3"
   :locale "fr-FR"
-  :duration-ms 825
+  :duration-ms 1269
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5432,7 +5500,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "bddf2d2528c7bbf509403a66f7f90222904c6dacdd7191089e0e4ad9ff2f05f7"
-  :media/prosody-sha-256 "bddf2d2528c7bbf509403a66f7f90222904c6dacdd7191089e0e4ad9ff2f05f7"
+  :media/prosody-sha-256 "2633d5aab14b22aa61798a4144a4d1f52a5c71843e0faba9b6981ae880119a7b"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5468,18 +5536,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-3ebb1c99b12b"
+  :asset/id "audio-fr-kokoro-2412e34ad10f"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 5952
-  :media/sha-256 "3cde1fc52192303a0f940dec0ffbbdd8377e093c32dc810daaa806724e3a61f8"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-3ebb1c99b12b.mp3"
+  :media/bytes 8640
+  :media/sha-256 "42b9e006b3e936a9561f9b8dd394e94bb2a8a7c851ef1940a0bfd540955ce29f"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-2412e34ad10f.mp3"
   :locale "fr-FR"
-  :duration-ms 650
+  :duration-ms 1000
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5487,7 +5555,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "3ebb1c99b12b77463e97c3a0f206e4fd46176cd1b8e183816a67338c04b25e5b"
-  :media/prosody-sha-256 "3ebb1c99b12b77463e97c3a0f206e4fd46176cd1b8e183816a67338c04b25e5b"
+  :media/prosody-sha-256 "2412e34ad10feb7bb0622deb83204756e0a88f976f9949042e18f995cfdc92ad"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5523,18 +5591,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-18ae79fac195"
+  :asset/id "audio-fr-kokoro-ac0d92c1ac2c"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "b1a02f842cf1b1b599481e142ee6f9bba28726cd70d0396b8cd73bf801748f9e"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-18ae79fac195.mp3"
+  :media/bytes 11136
+  :media/sha-256 "cbd14b2724b49265b3fa82324d63015be506e3edb52812bac2caeaae68e8fc99"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-ac0d92c1ac2c.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1308
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5542,7 +5610,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "18ae79fac1952555a3a6ff738a9081fbc9e497e604c35451fd318717b6095331"
-  :media/prosody-sha-256 "18ae79fac1952555a3a6ff738a9081fbc9e497e604c35451fd318717b6095331"
+  :media/prosody-sha-256 "ac0d92c1ac2cdcf8dbfe2b110261e2adacc09739fc7ba873ad7c0ce0d9d7288c"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5578,18 +5646,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-36a9c031c832"
+  :asset/id "audio-fr-kokoro-e7459ca5eeca"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8064
-  :media/sha-256 "4bec1e48a7b6ee49a9614c13aefcfaa058d5ee77c2b04dcb2bbe0ec8d0f9fdea"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-36a9c031c832.mp3"
+  :media/bytes 12096
+  :media/sha-256 "9d8fb3ffc0a164f5d7d0e97fcd7f9e9db09f74a5c6768e1b562cce194d1d0821"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-e7459ca5eeca.mp3"
   :locale "fr-FR"
-  :duration-ms 925
+  :duration-ms 1423
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5597,7 +5665,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "36a9c031c83277bb6ffadfca742558bd9b69b698a124aff404b806d56d530072"
-  :media/prosody-sha-256 "36a9c031c83277bb6ffadfca742558bd9b69b698a124aff404b806d56d530072"
+  :media/prosody-sha-256 "e7459ca5eeca03700b672d8eb61dbc4e4579d18d4a320782480cef6398e8117f"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5633,18 +5701,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-0591a2aec65c"
+  :asset/id "audio-fr-kokoro-2782c0d558c1"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "e38c71133120c5043f6d62e24ab5894d0169023fb772a3d41db481b940ce4fe4"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-0591a2aec65c.mp3"
+  :media/bytes 11520
+  :media/sha-256 "d2de6bcd824d671beead53cf9c23145b4d85e3f4053b69a5ecaa4a9fbcc7da07"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-2782c0d558c1.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1346
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5652,7 +5720,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "0591a2aec65cb963fc69340a96facf5378f804dfe752299e988bb854f9051af8"
-  :media/prosody-sha-256 "0591a2aec65cb963fc69340a96facf5378f804dfe752299e988bb854f9051af8"
+  :media/prosody-sha-256 "2782c0d558c1515384bf07977db2a93064b354cf7799f5790d1746d986bff037"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5688,18 +5756,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-65c74c15a686"
+  :asset/id "audio-fr-kokoro-9ad9c90e26ec"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6336
-  :media/sha-256 "7eefe690c0ffcd0ff384d5ea5282db84a250ffea48354e233bb442f569d8ecaa"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-65c74c15a686.mp3"
+  :media/bytes 9216
+  :media/sha-256 "9df8c39ff1ebe488d99d0c43afa22ae821c1f3c86e70f42589e51b6f5089548b"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-9ad9c90e26ec.mp3"
   :locale "fr-FR"
-  :duration-ms 700
+  :duration-ms 1077
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5707,7 +5775,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "65c74c15a686187bb6bbf9958f494fc6b80068034a659a9ad44991b08c58f2d2"
-  :media/prosody-sha-256 "65c74c15a686187bb6bbf9958f494fc6b80068034a659a9ad44991b08c58f2d2"
+  :media/prosody-sha-256 "9ad9c90e26ecd651855fad9827cad6570d32408d85a4b48c1f3f7aaae12a381f"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5743,18 +5811,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-c26c0a1f2f46"
+  :asset/id "audio-fr-kokoro-fbed9b4ce3d7"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7104
-  :media/sha-256 "4d996e436721983ff729ab82b94f36d52f2c430368f02a8f10db77a815f809bf"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-c26c0a1f2f46.mp3"
+  :media/bytes 10560
+  :media/sha-256 "17affcdbf06fd1d82514a01b7f667a2cbfd1841f1b0953a204d38f4b5dfc511e"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-fbed9b4ce3d7.mp3"
   :locale "fr-FR"
-  :duration-ms 800
+  :duration-ms 1231
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5762,7 +5830,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "c26c0a1f2f46b3f733c51b3f4b735c4ea6b824a9eca44df5c81931ab50035fb5"
-  :media/prosody-sha-256 "c26c0a1f2f46b3f733c51b3f4b735c4ea6b824a9eca44df5c81931ab50035fb5"
+  :media/prosody-sha-256 "fbed9b4ce3d756120b15a71486ef98ee976bd27d2f01327cb5d5b8ddd232f535"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5798,18 +5866,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-88d178d728e8"
+  :asset/id "audio-fr-kokoro-bb9de04c1cf4"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6528
-  :media/sha-256 "3d6fc49f1e23a5e31014b8fd7620939d294cf527e2296385704f4cc2bc2a34a6"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-88d178d728e8.mp3"
+  :media/bytes 9600
+  :media/sha-256 "984698c4edd662d04a5a5e55f8f89f155ccde177b8b5ccb19d5aad33c5eaa17b"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-bb9de04c1cf4.mp3"
   :locale "fr-FR"
-  :duration-ms 725
+  :duration-ms 1115
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5817,7 +5885,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "88d178d728e8394f3bddcbf9718730f9c0b5b6ce689d99a5146ba9a9d02b4b1b"
-  :media/prosody-sha-256 "88d178d728e8394f3bddcbf9718730f9c0b5b6ce689d99a5146ba9a9d02b4b1b"
+  :media/prosody-sha-256 "bb9de04c1cf4471802dcfa7b6c1527f7b97592cee439bf38bdee92f8a1c0770f"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5853,18 +5921,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-b460e051097d"
+  :asset/id "audio-fr-kokoro-190802090373"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "9779b5853908a123799a474ba1519bffe1d23a484d2aa377241d8731a398e7e9"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-b460e051097d.mp3"
+  :media/bytes 11520
+  :media/sha-256 "04732caeed329d7c43af359e5022e66885e589e9c3531d3208db347320507a17"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-190802090373.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1346
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5872,7 +5940,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "b460e051097d1caccd8f998d997f5966b9e567e2d7d69d21ca058ef80a321335"
-  :media/prosody-sha-256 "b460e051097d1caccd8f998d997f5966b9e567e2d7d69d21ca058ef80a321335"
+  :media/prosody-sha-256 "19080209037348619617b5a136249057c48dbe4d5773761473701916700482ae"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5908,18 +5976,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-94c2821958d4"
+  :asset/id "audio-fr-kokoro-259d2555a4de"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "6d09b678d21381c0009851c0f6ab63f138babcd3cec8f9ecf061b9bc7f99b51a"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-94c2821958d4.mp3"
+  :media/bytes 11520
+  :media/sha-256 "7a59293c301ccebc2059a7ae18044a6a56f85b8fc98a9d48b7ce03c5372be9d2"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-259d2555a4de.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1346
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5927,7 +5995,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "94c2821958d4fa785bad55b57443daf0e5930a1e2211d41ac83b264a7dd13643"
-  :media/prosody-sha-256 "94c2821958d4fa785bad55b57443daf0e5930a1e2211d41ac83b264a7dd13643"
+  :media/prosody-sha-256 "259d2555a4dee79cadcffcfe6c7e2011cbc6b81b0a1269d3650b5c3a084912ad"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -5963,18 +6031,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-7e6e466f7e96"
+  :asset/id "audio-fr-kokoro-3aa18b328bee"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "afd582aab31450774c803e3cd328d57f526d06ba259f892cbef85ec47448f85c"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-7e6e466f7e96.mp3"
+  :media/bytes 11136
+  :media/sha-256 "bd9808bf6487e1729fe7c90f259d6797256bfb0eeff1698d85954af88de267fa"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-3aa18b328bee.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1308
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -5982,7 +6050,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "7e6e466f7e9609ee611c6b9bd17f1d0e344395f36c0523558b81e0059a6103ce"
-  :media/prosody-sha-256 "7e6e466f7e9609ee611c6b9bd17f1d0e344395f36c0523558b81e0059a6103ce"
+  :media/prosody-sha-256 "3aa18b328bee37286d6d3192348abbf08ffa33113434e84bbb308869f17c65e0"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -6018,18 +6086,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-0bfe935e70c3"
+  :asset/id "audio-fr-kokoro-f9e249728671"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6144
-  :media/sha-256 "77c65d2cf6004d52d226b1003717603e79c0c79c6fe96ca2e33f86aad9864bb7"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-0bfe935e70c3.mp3"
+  :media/bytes 9024
+  :media/sha-256 "a38176b8fa41479f2880f6b932bf2c58ae3b710c82bfbcd440869b67cdcbc6b7"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-f9e249728671.mp3"
   :locale "fr-FR"
-  :duration-ms 675
+  :duration-ms 1038
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -6037,7 +6105,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6"
-  :media/prosody-sha-256 "0bfe935e70c321c7ca3afc75ce0d0ca2f98b5422e008bb31c00c6d7f1f1c0ad6"
+  :media/prosody-sha-256 "f9e24972867177d5adc2c49f8efd7c66f7609f534a03c5e56d1201ff4d496a96"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -6073,18 +6141,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-01cb79234ea2"
+  :asset/id "audio-fr-kokoro-7e9d7415b7e0"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "eb71af3de681f3470c575035ff516fe0bc07ea97421ee2354f4c36d60690275c"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-01cb79234ea2.mp3"
+  :media/bytes 11136
+  :media/sha-256 "342b35de08eecc679a6ae1da1cc20e35d967b6fdae1ade065f100350c3d409b4"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-7e9d7415b7e0.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1308
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -6092,7 +6160,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "01cb79234ea25c63bb774f1b9133296f1e2680139bbd31a654192f6046fb92cb"
-  :media/prosody-sha-256 "01cb79234ea25c63bb774f1b9133296f1e2680139bbd31a654192f6046fb92cb"
+  :media/prosody-sha-256 "7e9d7415b7e0dd6947801798a4616978bf476c0a187566a1cdbac16dfcf9c095"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -6128,18 +6196,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-aa7f49156e95"
+  :asset/id "audio-fr-kokoro-1d86b9919abc"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 11520
-  :media/sha-256 "20b4a34a333e29bdf447f14561d323756b8ae6bb8c7cbbe404e3b9f56e8cd88e"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-aa7f49156e95.mp3"
+  :media/bytes 17280
+  :media/sha-256 "de42c10454d83404c631e63bd0de676b5db08f9a4731c6b79f661e4ca5b23aab"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-1d86b9919abc.mp3"
   :locale "fr-FR"
-  :duration-ms 1350
+  :duration-ms 2077
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -6147,7 +6215,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "aa7f49156e953c6a3022ea6d83b7cc10a18831f7f3aaee92e9898d6591578675"
-  :media/prosody-sha-256 "aa7f49156e953c6a3022ea6d83b7cc10a18831f7f3aaee92e9898d6591578675"
+  :media/prosody-sha-256 "1d86b9919abcbd3e695cd9d8b6ef9f432f70b11c53eadaa7cbd36de0aa9cc4cc"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -6183,18 +6251,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-9881dad2bfd8"
+  :asset/id "audio-fr-kokoro-06d78b2b3e67"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7872
-  :media/sha-256 "43ccef7e2df3229da36b4a9790bc7a8fab3317ed7c97a6e1a6b284fe53d3d858"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-9881dad2bfd8.mp3"
+  :media/bytes 11712
+  :media/sha-256 "d6156a869bfaf8ee57d2b1a03b21d9347382a947c9de860cf5176b639701ae1e"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-06d78b2b3e67.mp3"
   :locale "fr-FR"
-  :duration-ms 900
+  :duration-ms 1385
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -6202,7 +6270,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "9881dad2bfd881571a16d6bcc743779e8cb9ed4bac54b99253b0b05e26f4dc20"
-  :media/prosody-sha-256 "9881dad2bfd881571a16d6bcc743779e8cb9ed4bac54b99253b0b05e26f4dc20"
+  :media/prosody-sha-256 "06d78b2b3e671f4ed0fe2cfb0163f7fbaba09307612064db4f57263d886ed56b"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -6238,18 +6306,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-d6964d40c92b"
+  :asset/id "audio-fr-kokoro-d2a824404f7e"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10176
-  :media/sha-256 "15de3d3474b8765ac889d4f1b79324e792ba1e7329a700d46e44a774c6945453"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-d6964d40c92b.mp3"
+  :media/bytes 15360
+  :media/sha-256 "47887291efdd240ff4384901d8cd6b814d0e0b5d9a31dcec152c5fd10f006253"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-d2a824404f7e.mp3"
   :locale "fr-FR"
-  :duration-ms 1200
+  :duration-ms 1846
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -6257,7 +6325,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "d6964d40c92b0d1a76d1d13f0187bbad2ec9bfcbda8237fb611e30cb784c4dc9"
-  :media/prosody-sha-256 "d6964d40c92b0d1a76d1d13f0187bbad2ec9bfcbda8237fb611e30cb784c4dc9"
+  :media/prosody-sha-256 "d2a824404f7e2f666a2dc9257b46213ce9e48675328389f26046b80f13e26f67"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"
@@ -6293,18 +6361,18 @@
             :usage/rights {:private-use true :review-required true :generated-audio true :license "Apache-2.0"}}
   :upload/status :draft}
 {:schema/version 1
-  :asset/id "audio-fr-kokoro-145fc31cbf4b"
+  :asset/id "audio-fr-kokoro-418e6c51cfba"
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8256
-  :media/sha-256 "47173e20603e797602e6f82fe6cd792af85f47809addc69715ad909c0307a9e4"
-  :media/uri "assets/audio/fr/audio-fr-kokoro-145fc31cbf4b.mp3"
+  :media/bytes 12288
+  :media/sha-256 "df8ac4b16a494fb3474befc5bd80b539a78423e62b04d6d44fbe3fdb8b2544b4"
+  :media/uri "assets/audio/fr/audio-fr-kokoro-418e6c51cfba.mp3"
   :locale "fr-FR"
-  :duration-ms 950
+  :duration-ms 1462
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
-  :media/rate 1
+  :media/rate 0.65
   :media/sample-rate-hz 24000
   :media/model-repository "litert-community/Kokoro-82M"
   :media/model-revision "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -6312,7 +6380,7 @@
   :media/encoder "LAME 64bits version 3.100 (http://lame.sf.net)"
   :media/encoding "64 kbps mono"
   :media/text-sha-256 "145fc31cbf4b4162998733b892e33d46fe8721a0479b830dcebaf0301407ed5e"
-  :media/prosody-sha-256 "145fc31cbf4b4162998733b892e33d46fe8721a0479b830dcebaf0301407ed5e"
+  :media/prosody-sha-256 "418e6c51cfba97e0bae8927184a7b495f9f64da24ea83334b11e72efbcf33c5c"
   :license {:license/id "license-kokoro-french-draft"
             :license/name "Kokoro-82M Apache-2.0 generated draft — review required"
             :license/url "https://huggingface.co/litert-community/Kokoro-82M"

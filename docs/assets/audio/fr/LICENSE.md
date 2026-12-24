@@ -6,7 +6,7 @@ Model: `litert-community/Kokoro-82M` at revision `8129e71b215716f408fc459ffc4b39
 
 The audio remains a draft until a French reviewer approves pronunciation and curriculum mappings. Neural synthesis reduces robotic artifacts but does not replace listening review.
 
-Each asset records its source-text SHA-256, prosody SHA-256, file SHA-256, byte length, duration, rate, emphasis, engine, voice, model revision, and encoder in `docs/packs/french-foundations.edn`. Prompt IDs include prosody so slow emphasized word and letter-name prompts remain distinct from normal reference clips. Engine-specific asset IDs prevent stale audio caches.
+Each asset records its source-text SHA-256, prosody SHA-256, file SHA-256, byte length, duration, rate, emphasis, engine, voice, model revision, and encoder in `docs/packs/french-foundations.edn`. Prompt and reference IDs include rate so speed changes cannot reuse stale audio; prompt IDs also include emphasis. Each reference uses the same rate as its corresponding prompt, while emphasis remains prompt-only. Engine-specific asset IDs prevent stale audio caches.
 
 Download the pinned SDK and model, then regenerate from the repository root:
 

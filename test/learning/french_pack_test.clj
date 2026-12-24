@@ -25,7 +25,7 @@
 (defn- prosody-digest [text {:keys [rate emphasis]}]
   (text-digest
    (if (or rate emphasis)
-     (str text "\u001f" (or rate 1) "\u001f"
+     (str text "\u001f" (if (nil? rate) 1 rate) "\u001f"
           (when emphasis
             (str (:start-ratio emphasis) ","
                  (:end-ratio emphasis) ","
@@ -174,6 +174,11 @@
   (is (every? #(seq (reading/reference-speech-text %)) (:exercises pack)))
   (is (every? #(seq (get-in % [:prompt :audio-asset/id])) (:exercises pack)))
   (is (every? #(seq (get-in % [:answer-key :reference-answer :audio-asset/id]))
+              (:exercises pack)))
+  (is (every? #(= (get-in % [:prompt :audio-rate])
+                  (get-in % [:answer-key :reference-answer :audio-rate]))
+              (:exercises pack)))
+  (is (every? #(nil? (get-in % [:answer-key :reference-answer :audio-emphasis]))
               (:exercises pack))))
 
 (deftest playback-and-scoring-are-specialized-by-lesson
@@ -217,8 +222,9 @@
         references (filter #(= :audio-asset/id (:key %))
                            (content/collect-asset-references (dissoc pack :assets)))]
     (is (= 129 (count assets)))
-    (is (= 1290432 (reduce + (map :media/bytes assets))))
-    (is (= {0.75 40 0.65 26 1 63} (frequencies (map :media/rate assets))))
+    (is (= 1488384 (reduce + (map :media/bytes assets))))
+    (is (= {0.75 77 0.65 52} (frequencies (map :media/rate assets))))
+    (is (= 66 (count (filter :media/emphasis assets))))
     (is (= (set (keys assets-by-id)) (set (map :asset/id references))))
     (is (not (str/includes? (pr-str assets) "eSpeak")))
     (doseq [asset assets]
@@ -235,10 +241,12 @@
       (is (= "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
              (:media/engine asset)))
       (is (= "ff_siwis" (:media/voice asset)))
-      (is (contains? #{0.65 0.75 1} (:media/rate asset)))
-      (if (== 1 (double (:media/rate asset)))
-        (is (nil? (:media/emphasis asset)))
-        (is (map? (:media/emphasis asset))))
+      (is (contains? #{0.65 0.75} (:media/rate asset)))
+      (when-let [{:keys [start-ratio end-ratio gain]} (:media/emphasis asset)]
+        (is (<= 0.0 start-ratio))
+        (is (< start-ratio end-ratio))
+        (is (<= end-ratio 1.0))
+        (is (<= 1.0 gain 2.0)))
       (is (= 24000 (:media/sample-rate-hz asset)))
       (is (= "litert-community/Kokoro-82M" (:media/model-repository asset)))
       (is (= "8129e71b215716f408fc459ffc4b39cb98c9b8e0"
@@ -251,18 +259,23 @@
       (is (= :draft (:upload/status asset))))
     (doseq [exercise (:exercises pack)]
       (let [prompt (:prompt exercise)
+            reference (get-in exercise [:answer-key :reference-answer])
+            reference-prosody (when (contains? reference :audio-rate)
+                                {:rate (:audio-rate reference)})
             prompt-asset (get assets-by-id (get-in prompt [:audio-asset/id]))
-            reference-asset (get assets-by-id
-                                 (get-in exercise [:answer-key :reference-answer :audio-asset/id]))
+            reference-asset (get assets-by-id (:audio-asset/id reference))
             items [[(get-in prompt [:audio-asset/id])
                     (:speech-text prompt)
                     {:rate (:audio-rate prompt)
                      :emphasis (:audio-emphasis prompt)}]
-                   [(get-in exercise [:answer-key :reference-answer :audio-asset/id])
+                   [(:audio-asset/id reference)
                     (reading/reference-speech-text exercise)
-                    nil]]]
+                    reference-prosody]]]
         (is (not= (:media/sha-256 prompt-asset) (:media/sha-256 reference-asset))
             (str "Prosody did not change the audio for " (:exercise/id exercise)))
+        (is (= (:media/rate prompt-asset) (:media/rate reference-asset)))
+        (is (= (:duration-ms prompt-asset) (:duration-ms reference-asset))
+            (str "Prompt/reference duration mismatch for " (:exercise/id exercise)))
         (doseq [[asset-id text prosody] items]
           (let [asset (get assets-by-id asset-id)
                 expected-digest (prosody-digest text prosody)]
