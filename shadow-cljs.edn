@@ -1,6 +1,13 @@
-{:deps {:aliases [:cljs]}
+{:deps {:aliases [:cljs :cljs-test]}
  :builds
  {:app {:target :browser
-        :output-dir "public/js"
-        :asset-path "/js"
-        :modules {:main {:entries [example.core]}}}}}
+        :output-dir "docs/assets/js"
+        :asset-path "./assets/js"
+        :modules {:main {:entries [app.core]}}}
+  :node-cli {:target :node-script
+             :main learning.cli-cljs/main
+             :output-to "target/node/cli.js"}
+  :node-test {:target :node-test
+              :output-to "target/node/tests.js"
+              :namespaces [learning.schema-test learning.content-test learning.cli-test]
+              :autorun false}}}

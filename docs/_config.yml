@@ -1,0 +1,11 @@
+title: Gaming Learning
+description: Mobile-first reading and mental-arithmetic learning with shared CLJC tools.
+url: "https://davidpham87.github.io"
+baseurl: "/gaming-learning"
+markdown: kramdown
+kramdown:
+  input: GFM
+  syntax_highlighter: rouge
+permalink: pretty
+exclude:
+  - clojure.md

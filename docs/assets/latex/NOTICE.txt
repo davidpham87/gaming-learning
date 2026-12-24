@@ -1,0 +1,12 @@
+LaTeX.css 1.14.0
+Source: https://github.com/vincentdoerig/latex-css
+Package: https://www.npmjs.com/package/latex.css/v/1.14.0
+
+CSS license: MIT; see LICENSE.
+Latin Modern font license (LM-* files): GUST Font License; see GUST-FONT-LICENSE.txt and LPPL.txt.
+Libertinus font license (Libertinus-* files): SIL Open Font License 1.1; see Libertinus-OFL.txt.
+
+The style.css file and fonts are vendored unchanged from the npm package so documentation pages and their font assets are served from the same GitHub Pages origin. Font license texts are retrieved from their upstream projects:
+- https://www.gust.org.pl/fonts/licenses/GUST-FONT-LICENSE.txt
+- https://www.latex-project.org/lppl.txt
+- https://github.com/alerque/libertinus/blob/master/OFL.txt

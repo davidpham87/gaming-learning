@@ -1,13 +1,24 @@
 {
-  "name": "clojure-base-template",
-  "version": "0.0.1",
-  "description": "Template for clojure projects",
+  "name": "gaming-learning",
+  "version": "0.1.0",
+  "description": "Mobile-first learning with shared CLJC schemas, CLIs, and property-based tests",
+  "scripts": {
+    "build": "clojure -M:cljs:cljs-test:shadow-cljs compile app node-cli node-test",
+    "build:app": "clojure -M:cljs:shadow-cljs compile app",
+    "build:cli": "clojure -M:cljs:shadow-cljs compile node-cli",
+    "build:pages": "rm -rf docs/assets/js && clojure -M:cljs:shadow-cljs release app",
+    "test": "npm run test:clj && npm run test:cljs",
+    "test:clj": "clojure -X:test",
+    "test:cljs": "clojure -M:cljs:cljs-test:shadow-cljs compile node-test && node target/node/tests.js",
+    "cli": "node target/node/cli.js",
+    "cli:clj": "clojure -M:cli"
+  },
   "dependencies": {
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "create-react-class": "^15.7.0"
   },
   "devDependencies": {
-    "shadow-cljs": "^3.3.2"
+    "shadow-cljs": "^3.5.14"
   }
 }

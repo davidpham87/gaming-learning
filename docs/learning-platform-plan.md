@@ -1,11 +1,18 @@
+---
+layout: doc
+title: Learning platform implementation plan
+description: Phased delivery plan with acceptance criteria and requirements traceability.
+permalink: /docs/implementation-plan/
+---
+
 # Learning platform implementation plan
 
-- **Status:** proposed sequenced delivery plan
-- **Companion documents:** [design](learning-platform-design.md) · [schema](learning-platform-schema.md)
+- **Status:** sequenced delivery plan; phase 1 schema/CLI vertical slice started
+- **Companion documents:** [design]({{ '/docs/design/' | relative_url }}) · [schema]({{ '/docs/schema/' | relative_url }}) · [CLI]({{ '/docs/cli/' | relative_url }})
 
 ## 1. Delivery approach
 
-The repository currently contains a minimal CLJC/shadow-cljs template, not an existing learning platform. Implement the target as small vertical slices with versioned data and feature flags. Do not wait for the ML, game, and backend workstreams to finish before testing the topic-neutral learning core.
+The repository contains the first CLJC schema/CLI vertical slice. Continue the target as small vertical slices with versioned data and feature flags. Do not wait for the ML, game, and backend workstreams to finish before testing the topic-neutral learning core.
 
 Each phase below has concrete deliverables and exit criteria. Calendar estimates require the pilot languages, target devices, account/age model, and team capacity; they are intentionally not invented here.
 
@@ -13,10 +20,12 @@ Current verification commands are:
 
 ```bash
 clojure -X:test
-clojure -M:shadow-cljs compile app
+clojure -M:cljs:shadow-cljs compile app
+clojure -M:cljs:cljs-test:shadow-cljs compile node-test
+node target/node/tests.js
 ```
 
-Phase 1 extends CI to execute shared CLJC tests on both JVM Clojure and ClojureScript rather than relying only on compilation.
+Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript, compiles the webapp, and smoke-tests both CLI adapters.
 
 ## 2. Phase overview
 
@@ -64,7 +73,7 @@ Phase 1 extends CI to execute shared CLJC tests on both JVM Clojure and ClojureS
 ### Work
 
 - Create the proposed `learning.*` and `game.rules` CLJC modules and keep browser/server adapters outside them.
-- Implement schema version 1 from [the schema](learning-platform-schema.md), including registered exercise-type refinement and localized fallback.
+- Implement schema version 1 from [the schema]({{ '/docs/schema/' | relative_url }}), including registered exercise-type refinement and localized fallback.
 - Add JVM and ClojureScript test runners, old-version fixtures, and generative tests for schemas, normalization, session transitions, and sync commands.
 - Establish the mobile Reagent/re-frame shell, safe-area layouts, accessible controls, and separate Learning/Games navigation.
 - Define content, attempt, asset, and outbox storage ports; implement an in-memory test adapter and an IndexedDB adapter.
