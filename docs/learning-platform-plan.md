@@ -151,7 +151,7 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 
 ### French foundations vertical slice — playable draft
 
-**Implementation status:** the versioned pack, deterministic choice grading, session progression, mobile player, 73-file authored-audio generator/player, local browser TTS fallback, and provisional browser voice-answer adapter are implemented. French audio review, production on-device recognition, any needed small-model TTS, generic upload caching, and authorized/ranked delivery remain open. Browser recognition is not represented as completed Phase 4 MediaPipe/LiteRT work.
+**Implementation status:** the versioned pack, deterministic choice grading, session progression, mobile player, 73-file local MediaPipe/Kokoro audio generator/player, local browser TTS fallback, and provisional browser voice-answer adapter are implemented. French audio review, runtime on-device TTS playback, production on-device recognition, generic upload caching, and authorized/ranked delivery remain open. Offline neural generation is not represented as a completed runtime TTS or Phase 4 recognition integration.
 
 #### Learning sequence
 
@@ -163,9 +163,9 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 #### Authored, browser, and on-device answer audio
 
 - Keep the expected answer as versioned text, grapheme, and phoneme data graded deterministically in CLJC. Audio renders prompts and reference answers; it never decides correctness or awards credits.
-- Play authored prompt/reference assets first. The reproducible French generator creates versioned MP3 assets with locale, normalized source-text digest, file checksum, byte length, duration, engine, voice, rate, license, and draft review status.
+- Play authored prompt/reference assets first. The reproducible French generator runs MediaPipe TextToSpeech locally with Kokoro-82M `ff_siwis`, then creates versioned 24 kHz MP3 assets with locale, normalized source-text digest, file checksum, byte length, duration, engine, voice, rate, model revision/SHA-256, encoder, license, and draft review status. The pinned model is downloaded and verified locally rather than committed to Git.
 - Use the browser/OS `SpeechSynthesis` voice for `fr-FR` only when authored playback is missing or fails and a suitable local voice is available. Handle asynchronous voice loading, a user gesture before playback, rate controls, replay, rejected promises, and unsupported voices.
-- When authored audio and browser voices are insufficient or rejected by the French reviewer, evaluate a small on-device French TTS model through the approved LiteRT/MediaPipe pipeline. Do not silently fall back to a cloud service.
+- When pregenerated Kokoro audio and browser voices are insufficient or rejected by the French reviewer, evaluate runtime on-device French TTS playback through the approved LiteRT/MediaPipe pipeline. Offline Kokoro generation is implemented; runtime model loading and playback remain separate work. Do not silently fall back to a cloud service.
 - Provide visible text, replay controls, and a choice-based fallback when audio is unavailable. Do not autoplay before explicit learner opt-in or require sound to understand feedback.
 
 #### Provisional vocal answers
@@ -177,7 +177,7 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 
 #### Mobile-first deliverables and exit criteria
 
-- Deliver a versioned French pack with letter-sound foundations and intermediate short-word lessons, plus browser and optional small-model TTS adapters with explicit capability/provenance reporting.
+- Deliver a versioned French pack with letter-sound foundations and intermediate short-word lessons, pregenerated Kokoro audio, browser fallback, and optional runtime small-model TTS adapters with explicit capability/provenance reporting.
 - At 320 pixels and above, keep one-handed single-column flows, at least 44 by 44 pixel audio/answer targets, safe-area support, readable graphemes, and no horizontal overflow. Support touch, keyboard, screen readers, reduced motion, and light/dark themes.
 - A French reviewer approves every mapping, word, and generated reference answer before publication. Audio is used only for playback; deterministic `choice-ids` determine correctness, and every lesson remains usable when audio is denied, unavailable, offline, or muted.
 
@@ -290,7 +290,7 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 | Storage | Design §9; schema §7–§8 | Phases 1, 2, and 6; offline, retry, backup/restore, deletion tests |
 | Rankings | Design §10; schema §6–§7 | Phase 6; eligibility, opt-in, rebuild, abuse, and privacy tests |
 | Teach reading and mental math | Design §5; schema §3 | Phase 3; complete pilot packs and exact grader tests |
-| French letter-sound lessons and audio answers | Phase 3 French foundations specification | Playable draft; deterministic grading, 73 authored assets, local-voice fallback, short words, decoded non-silent PCM, and muted fallbacks verified; reviewer, any needed small-model TTS, generic caching, and authorized delivery remain |
+| French letter-sound lessons and audio answers | Phase 3 French foundations specification | Playable draft; deterministic grading, 73 local MediaPipe/Kokoro assets with pinned provenance, local-voice fallback, short words, decoded non-silent PCM, and muted fallbacks verified; reviewer, runtime on-device TTS, generic caching, and authorized delivery remain |
 | Vocal input | Design §5–§6; schema §5 | Provisional browser adapter with exact/ambiguous alias, metadata, denial, and fallback tests; production on-device recognition and privacy/accent evaluation remain Phase 4 gates |
 | Math number pad | Design §5.2; schema §3.2 | Phase 3; touch/keyboard/accessibility and exact arithmetic tests |
 | Multiple languages | Design §4; schema §1–§4 | Phases 0, 2, 3, and 4; locale fallback, Unicode, reviewer, and accent evaluations |
