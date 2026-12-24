@@ -6,8 +6,8 @@
             [learning.reading :as reading]
             [pack-edit :as pack]))
 
-(def prompt-rate 0.75)
-(def alphabet-rate 0.65)
+(def prompt-rate 1)
+(def alphabet-rate 1)
 
 (defn emphasis [start-ratio end-ratio]
   {:start-ratio start-ratio :end-ratio end-ratio :gain 1.35})

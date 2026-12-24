@@ -28,7 +28,7 @@ The foundation uses a common 36-phoneme classroom inventory; it is not a univers
 
 The `/a/`–`/ɑ/` and `/ɛ̃/`–`/œ̃/` distinctions vary by accent, and `/ə/` is often elided in rapid speech. These cases remain draft metadata. Audio uses natural words because isolated consonants and glides cannot be pronounced without a supporting vowel.
 
-Prompt MP3s say **only the example word**, slowly, with a smooth gain envelope around the draft target region. They no longer say “Écoute le premier son…” or other spoken instructions. Visible instructions remain in the UI. The C example and both related `/k/` voice-alias sets use **camion**; the D example uses **diamant**.
+Prompt MP3s say **only the example word at 1x**, with a smooth gain envelope around the draft target region. They no longer say “Écoute le premier son…” or other spoken instructions. Visible instructions remain in the UI. The C example and both related `/k/` voice-alias sets use **camion**; the D example uses **diamant**.
 
 ## Run and validate
 
@@ -60,13 +60,13 @@ The generator uses whole-word or whole-letter-name synthesis rather than concate
 
 | Audio | Speaking rate | Emphasis |
 | --- | ---: | --- |
-| Foundation and intermediate prompts | 0.75 | Draft target-region gain envelope |
-| Alphabet letter-name prompts | 0.65 | Full-clip gain 1.1 |
-| Reference answers | Same as the corresponding prompt: 0.75 for words, 0.65 for letter names | None |
+| Foundation and intermediate prompts | 1 | Draft target-region gain envelope |
+| Alphabet letter-name prompts | 1 | Full-clip gain 1.1 |
+| Reference answers | 1 for every exercise | None |
 
 The Python helper validates every rate and region, applies a smoothstep gain ramp, limits emphasized peaks to 0.95, rejects silent/non-finite PCM, and preserves 24 kHz mono output. LAME encodes 64-kbit/s MP3. These procedures reduce robotic artifacts but do **not** prove perceived pronunciation or emphasis quality; regions, letter names, and every clip remain subject to French listening review.
 
-The current run produces **129 unique MP3s totaling 1,488,384 bytes**: 40 distinct slow word prompts, 37 matching-rate word references, 26 slow letter-name prompts, and 26 matching-rate letter-name references. Engine-specific `audio-fr-kokoro-<digest>` IDs use NFC-normalized text plus prosody. Prompt and reference rates match for each exercise; prompt IDs also include emphasis, while reference IDs include rate only. Each asset retains separate source-text and prosody SHA-256 values, preventing clips with different prosody from sharing cache entries. Provenance and review requirements are recorded in `docs/assets/audio/fr/LICENSE.md` and in every pack asset. `lame` must be on `PATH`.
+The current run produces **129 unique MP3s totaling 1,084,032 bytes** at 1x: 40 distinct word prompts, 37 matching-rate word references, 26 letter-name prompts, and 26 matching-rate letter-name references. Engine-specific `audio-fr-kokoro-<digest>` IDs use NFC-normalized text plus prosody. Prompt and reference rates match for each exercise; prompt IDs also include emphasis, while reference IDs include rate only. Each asset retains separate source-text and prosody SHA-256 values, preventing clips with different prosody from sharing cache entries. Provenance and review requirements are recorded in `docs/assets/audio/fr/LICENSE.md` and in every pack asset. `lame` must be on `PATH`.
 
 ## Alphabet countdown and scoring
 
@@ -118,9 +118,9 @@ This is **not** an on-device MediaPipe/LiteRT transcription claim. Production re
 
 ## Verification and draft boundaries
 
-JVM and ClojureScript tests cover schema/PBT contracts, pack/media checksums, prosody IDs, alphabet composition, deterministic session scoring, retry history, deadline expiry, one-time bonuses, immediate advancement, audio fallback, and learner-view redaction. The current suites pass 77 JVM tests with 5,718 assertions and 111 ClojureScript tests with 450 assertions. All 68 prompt/reference pairs have identical durations; prompt files remained byte-identical while references changed to their matching-rate versions. Loopback Chromium completed all 68 exercises with 74 layout audits at 320 pixels, no horizontal overflow or undersized targets, and no unexpected page, console, or HTTP errors. Correct-answer transitions completed in under 500 ms including browser actions. The same run verified countdown expiry with zero bonuses, retry penalties, completion scoring, sound-mode answer keys, reduced motion, context loss, and WebGL failure.
+JVM and ClojureScript tests cover schema/PBT contracts, pack/media checksums, prosody IDs, alphabet composition, deterministic session scoring, retry history, deadline expiry, one-time bonuses, immediate advancement, audio fallback, and learner-view redaction. The current suites pass 77 JVM tests with 5,719 assertions and 111 ClojureScript tests with 450 assertions. All 68 prompt/reference pairs have identical durations at 1x. Loopback Chromium completed all 68 exercises with 74 layout audits at 320 pixels, no horizontal overflow or undersized targets, and no unexpected page, console, or HTTP errors. Correct-answer transitions completed in under 500 ms including browser actions. The same run verified countdown expiry with zero bonuses, retry penalties, completion scoring, sound-mode answer keys, reduced motion, context loss, and WebGL failure.
 
-Real Chromium HTMLAudio/Web Audio playback produced non-zero analyser data for `papa`, `bébé`, `tulipe`, `diamant`, and `camion`, without inserting reference clips after correct answers. A separate incorrect-answer check measured the `papa` prompt and reference at rate 0.75 and exactly 1.2 seconds each (0 ms duration difference), then advanced to the next prompt. Chromium decoded all 129 MP3s (1,488,384 bytes) to non-silent PCM; independent LAME decoding also passed. These checks establish playable non-silent output, not perceptual quality or audibility on every phone.
+Real Chromium HTMLAudio/Web Audio playback produced non-zero analyser data for `papa`, `bébé`, `tulipe`, `diamant`, and `camion`, without inserting reference clips after correct answers. A separate incorrect-answer check measured the `papa` prompt and reference at rate 1 and exactly 0.9 seconds each (0 ms duration difference), then advanced to the next prompt. Chromium decoded all 129 MP3s (1,084,032 bytes) to non-silent PCM; independent LAME decoding also passed. These checks establish playable non-silent output, not perceptual quality or audibility on every phone.
 
 This static draft contains answer keys so the browser can grade local provisional practice. Anyone who downloads the EDN can read those answers; it is not an access-control boundary. The app stores no attempts and awards no credits or rankings.
 
