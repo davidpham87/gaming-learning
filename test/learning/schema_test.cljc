@@ -77,6 +77,7 @@
     (is (schema/valid? schema/lesson
                        (assoc lesson :playback
                               {:immersive? true
+                               :layout :minimal
                                :auto-prompt? true
                                :auto-reference? true
                                :auto-advance-ms 500})))
@@ -84,7 +85,9 @@
       (is (not (schema/valid? schema/lesson
                               (assoc lesson :playback {:auto-advance-ms delay})))))
     (is (not (schema/valid? schema/lesson
-                            (assoc lesson :playback {:auto-prompt? "yes"}))))))
+                            (assoc lesson :playback {:auto-prompt? "yes"}))))
+    (is (not (schema/valid? schema/lesson
+                            (assoc lesson :playback {:layout :compact}))))))
 
 (deftest supporting-schemas-accept-valid-values
   (testing "Attempt"

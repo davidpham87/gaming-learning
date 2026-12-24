@@ -39,6 +39,14 @@
     (is (= answered (session/answer pack answered "old")))
     (is (= answered (session/answer pack answered "new")))))
 
+(deftest alternate-answer-keys-remain-deterministic
+  (let [initial (session/start)
+        alternate (session/answer pack initial "old" ["old"])
+        default (session/answer pack initial "old")]
+    (is (true? (get-in alternate [:answers ["shared" 2] :correct?])))
+    (is (false? (get-in default [:answers ["shared" 2] :correct?])))
+    (is (= "old" (:selected-choice alternate)))))
+
 (deftest progression-scoring-and-restart
   (let [initial (session/start)
         first-answer (session/answer pack initial "new")

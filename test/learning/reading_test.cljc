@@ -18,6 +18,16 @@
 
 (def pack {:exercises [exercise]})
 
+(def sound-exercise
+  (-> exercise
+      (assoc :presentation
+             {:sound-choices [{:choice/id "oi-sound" :label "oi · OI" :grapheme "oi"}
+                              {:choice/id "ou-sound" :label "ou · OU" :grapheme "ou"}]})
+      (assoc-in [:answer-key :sound-choice-ids] ["oi-sound"])
+      (assoc-in [:answer-key :expected :grapheme] "oi")))
+
+(def sound-pack {:exercises [sound-exercise]})
+
 (defn- error-codes [value required?]
   (set (map :code (reading/pack-errors value required?))))
 
@@ -57,3 +67,27 @@
   (let [missing-prompt (assoc-in pack [:exercises 0 :prompt] {})]
     (is (contains? (error-codes missing-prompt true)
                    :reading/missing-prompt-speech-text))))
+
+(deftest sound-mode-uses-its-own-deterministic-answer-key
+  (is (= ["wa"] (reading/correct-choice-ids exercise :sound->grapheme)))
+  (is (= ["oi-sound"] (reading/correct-choice-ids sound-exercise :sound->grapheme)))
+  (is (reading/correct-choice? sound-exercise "oi-sound" :sound->grapheme))
+  (is (false? (reading/correct-choice? sound-exercise "wa" :sound->grapheme)))
+  (is (empty? (reading/pack-errors sound-pack true))))
+
+(deftest invalid-sound-choice-metadata-is-rejected
+  (let [missing-answer (assoc-in sound-pack
+                                 [:exercises 0 :answer-key :sound-choice-ids]
+                                 ["missing"])
+        wrong-grapheme (assoc-in sound-pack
+                                 [:exercises 0 :presentation :sound-choices 0 :grapheme]
+                                 "ou")
+        duplicate-ids (assoc-in sound-pack
+                                [:exercises 0 :presentation :sound-choices 1 :choice/id]
+                                "oi-sound")]
+    (is (contains? (error-codes missing-answer true)
+                   :reading/missing-sound-answer))
+    (is (contains? (error-codes wrong-grapheme true)
+                   :reading/sound-answer-mismatch))
+    (is (contains? (error-codes duplicate-ids true)
+                   :reading/duplicate-sound-choice))))
