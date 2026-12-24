@@ -2,6 +2,7 @@
   (:require [app.animation :as animation]
             [app.audio :as audio]
             [app.config :as config]
+            [app.storage :as storage]
             [app.tts :as tts]
             [app.voice-input :as voice-input]
             [cljs.reader :as reader]
@@ -16,6 +17,7 @@
             [clojure.string :as str]
             [learning.cli :as cli]
             [learning.content :as content]
+            [learning.diagnostics :as diagnostics]
             [learning.reading :as reading]
             [learning.schema :as schema]
             [learning.session :as session]
@@ -34,12 +36,20 @@
           :fullscreen? false
           :fullscreen-error? false
           :response-mode :grapheme->sound
-          :voice-input-status :idle}
+          :voice-input-status :idle
+          :diagnostics-conn (diagnostics/create-conn)
+          :diagnostics-version 0
+          :storage-status :loading
+          :storage-error nil
+          :rules-by-lesson {}
+          :draft-rules session/default-learner-rules
+          :rules-error nil}
          (session/start)))
 
 (defonce practice-state (r/atom (initial-state)))
 (defonce react-root (atom nil))
 (defonce pack-request-started? (atom false))
+(defonce storage-request-started? (atom false))
 (defonce tts-cleanup (atom nil))
 (defonce fullscreen-cleanup (atom nil))
 (defonce auto-advance-timer (atom nil))
@@ -50,6 +60,82 @@
 
 (defn now-ms []
   (js/Date.now))
+
+(defn new-run-id []
+  (if (and (exists? js/crypto) (fn? (.-randomUUID js/crypto)))
+    (.randomUUID js/crypto)
+    (str "run-" (now-ms) "-" (rand-int 1000000000))))
+
+(defn- ensure-run [state timestamp]
+  (if (:run-id state)
+    state
+    (assoc state
+           :run-id (new-run-id)
+           :run-started-at-ms timestamp)))
+
+(defn- lesson-rules [state lesson-index]
+  (let [lesson (get-in state [:pack :lessons lesson-index])
+        lesson-id (:lesson/id lesson)]
+    (or (get-in state [:rules-by-lesson lesson-id])
+        (session/effective-rules (:pack state) {:lesson-index lesson-index}))))
+
+(defn- watch-storage! [promise]
+  (when promise
+    (.then promise
+           (fn [status]
+             (swap! practice-state
+                    (fn [state]
+                      (assoc state
+                             :storage-status status
+                             :storage-error (when (= :memory status)
+                                              (or (:error @storage/runtime)
+                                                  (:storage-error state)))
+                             :diagnostics-version (inc (:diagnostics-version state)))))))))
+
+(defn- persist-transition!
+  ([previous next]
+   (persist-transition! previous next (now-ms)))
+  ([previous next timestamp]
+   (let [entities (diagnostics/transition-entities
+                   (:pack next) previous next timestamp)]
+     (when (or (seq (:runs entities)) (seq (:attempts entities)))
+       (diagnostics/transact-entities! (:diagnostics-conn next) entities)
+       (swap! practice-state update :diagnostics-version inc)
+       (watch-storage! (storage/persist-entities! entities))))))
+
+(defn- persist-settings! [lesson-id rules timestamp]
+  (watch-storage! (storage/persist-settings! lesson-id rules timestamp)))
+
+(defn init-storage! []
+  (when (compare-and-set! storage-request-started? false true)
+    (-> (storage/init!)
+        (.then
+         (fn [snapshot]
+           (let [conn (:diagnostics-conn @practice-state)]
+             (when (or (seq (:runs snapshot)) (seq (:attempts snapshot)))
+               (diagnostics/restore! conn (:runs snapshot) (:attempts snapshot))))
+           (swap! practice-state
+                  (fn [state]
+                    (let [settings (merge (:settings snapshot) (:rules-by-lesson state))
+                          lesson-index (:lesson-index state)
+                          lesson-id (get-in state [:pack :lessons lesson-index :lesson/id])
+                          saved-rules (get settings lesson-id)
+                          default-rules (lesson-rules state lesson-index)
+                          rules (or saved-rules default-rules)
+                          inactive? (and (nil? (:run-id state))
+                                         (empty? (:attempts state))
+                                         (not (:lesson-started? state)))]
+                      (cond-> (assoc state
+                                     :storage-status (:status snapshot)
+                                     :storage-error (:error snapshot)
+                                     :rules-by-lesson settings
+                                     :diagnostics-version (inc (:diagnostics-version state)))
+                        inactive? (assoc :rules saved-rules :draft-rules rules)))))))
+        (.catch
+         (fn [error]
+           (swap! practice-state assoc
+                  :storage-status :memory
+                  :storage-error (storage/error-message error)))))))
 
 (defn action-link [href label]
   (let [props {:skin config/component-skin
@@ -88,10 +174,15 @@
       (throw (ex-info "French pack validation failed" {:errors errors}))
       (swap! practice-state
              (fn [state]
-               (merge state
-                      {:status :ready :pack pack :error nil
-                       :response-mode :grapheme->sound}
-                      (session/start)))))))
+               (let [lesson-id (get-in pack [:lessons 0 :lesson/id])
+                     saved-rules (get-in state [:rules-by-lesson lesson-id])
+                     default-rules (session/effective-rules pack {:lesson-index 0})]
+                 (merge state
+                        {:status :ready :pack pack :error nil
+                         :response-mode :grapheme->sound}
+                        (session/start)
+                        {:rules saved-rules
+                         :draft-rules (or saved-rules default-rules)})))))))
 
 (defn load-pack! []
   (-> (js/fetch "./packs/french-foundations.edn")
@@ -113,9 +204,15 @@
   (reset! pack-request-started? false)
   (swap! practice-state
          (fn [state]
-           (merge state {:status :loading :error nil
-                         :response-mode :grapheme->sound}
-                  (session/start))))
+           (let [pack (:pack state)
+                 lesson-id (get-in pack [:lessons 0 :lesson/id])
+                 saved-rules (get-in state [:rules-by-lesson lesson-id])
+                 default-rules (session/effective-rules pack {:lesson-index 0})]
+             (merge state {:status :loading :error nil
+                           :response-mode :grapheme->sound}
+                    (session/start)
+                    {:rules saved-rules
+                     :draft-rules (or saved-rules default-rules)}))))
   (start-pack-load!))
 
 (defn lesson-playback [state]
@@ -131,7 +228,8 @@
   (and (:immersive? state) (immersive-lesson? state)))
 
 (defn requires-start? [state]
-  (true? (:requires-start? (lesson-playback state))))
+  (or (true? (:requires-start? (lesson-playback state)))
+      (session/timer-enabled? (:pack state) state)))
 
 (defn auto-prompt? [state]
   (and (true? (:auto-prompt? (lesson-playback state)))
@@ -297,6 +395,7 @@
                      (reset! practice-state next-state))
                    (when (and (not (:lesson-complete? previous))
                               (:lesson-complete? next-state))
+                     (persist-transition! previous next-state)
                      (cancel-countdown!)
                      (cancel-auto-advance!)
                      (stop-speech!))))
@@ -306,9 +405,14 @@
   (cancel-auto-advance!)
   (cancel-countdown!)
   (stop-speech!)
-  (let [next-state (swap! practice-state
+  (let [timestamp (now-ms)
+        previous @practice-state
+        next-state (swap! practice-state
                           (fn [state]
-                            (session/start-lesson (:pack state) state (now-ms))))]
+                            (session/start-lesson (:pack state)
+                                                  (ensure-run state timestamp)
+                                                  timestamp)))]
+    (persist-transition! previous next-state timestamp)
     (start-countdown!)
     (when (auto-prompt? next-state)
       (play-prompt!))))
@@ -372,10 +476,14 @@
      (when (or (nil? expected-exercise-key) (= expected-exercise-key current-key))
        (cancel-auto-advance!)
        (stop-speech!)
-       (let [next-state (swap! practice-state
+       (let [timestamp (now-ms)
+             previous @practice-state
+             next-state (swap! practice-state
                                (fn [current]
-                                 (session/answer (:pack current) current choice-id
-                                                 correct-ids input-method (now-ms))))]
+                                 (session/answer (:pack current)
+                                                 (ensure-run current timestamp)
+                                                 choice-id correct-ids input-method timestamp)))]
+         (persist-transition! previous next-state timestamp)
          (cond
            (and (:lesson-complete? next-state)
                 (not (:lesson-complete? state)))
@@ -395,9 +503,12 @@
 (defn advance! []
   (cancel-auto-advance!)
   (stop-speech!)
-  (let [next-state (swap! practice-state
+  (let [timestamp (now-ms)
+        previous @practice-state
+        next-state (swap! practice-state
                           (fn [state]
-                            (session/advance (:pack state) state (now-ms))))]
+                            (session/advance (:pack state) state timestamp)))]
+    (persist-transition! previous next-state timestamp)
     (if (:lesson-complete? next-state)
       (cancel-countdown!)
       (when (and (session/timer-running? next-state)
@@ -406,21 +517,83 @@
     (when (auto-prompt? next-state)
       (play-prompt!))))
 
+(defn- selected-lesson-state [state lesson-index]
+  (let [rules (lesson-rules state lesson-index)]
+    (merge state
+           (session/start)
+           {:lesson-index lesson-index
+            :rules rules
+            :draft-rules rules
+            :response-mode :grapheme->sound
+            :immersive? false
+            :fullscreen? false
+            :fullscreen-error? false})))
+
+(defn select-lesson! [lesson-index]
+  (cancel-auto-advance!)
+  (cancel-countdown!)
+  (stop-speech!)
+  (set-body-immersive! false)
+  (exit-browser-fullscreen!)
+  (let [previous @practice-state
+        next-state (swap! practice-state selected-lesson-state lesson-index)]
+    (persist-transition! previous next-state)))
+
 (defn restart! []
   (cancel-auto-advance!)
   (cancel-countdown!)
   (stop-speech!)
-  (let [next-state (swap! practice-state
+  (let [previous @practice-state
+        next-state (swap! practice-state
                           (fn [state]
                             (merge state (session/restart-lesson state))))]
+    (persist-transition! previous next-state)
     (when (auto-prompt? next-state)
       (play-prompt!))))
 
 (defn next-lesson! []
-  (exit-immersive!)
+  (when (session/next-lesson-available? (:pack @practice-state) @practice-state)
+    (select-lesson! (inc (:lesson-index @practice-state)))))
+
+(defn update-draft-rule! [rule-key value]
   (swap! practice-state
          (fn [state]
-           (merge state (session/next-lesson (:pack state) state)))))
+           (assoc state
+                  :draft-rules (assoc (:draft-rules state) rule-key value)
+                  :rules-error nil))))
+
+(defn reset-draft-rules! []
+  (swap! practice-state
+         (fn [state]
+           (assoc state
+                  :draft-rules (session/effective-rules
+                                (:pack state) (assoc state :rules nil))
+                  :rules-error nil))))
+
+(defn apply-rules! [event]
+  (.preventDefault event)
+  (let [state @practice-state
+        rules (session/normalize-rules (:draft-rules state))]
+    (if-not (session/valid-learner-rules? rules)
+      (swap! practice-state assoc
+             :rules-error "Utilise des nombres entiers dans les limites indiquées.")
+      (let [timestamp (now-ms)
+            lesson-id (get-in state [:pack :lessons (:lesson-index state) :lesson/id])]
+        (cancel-auto-advance!)
+        (cancel-countdown!)
+        (stop-speech!)
+        (let [previous @practice-state
+              next-state (swap! practice-state
+                                (fn [current]
+                                  (merge current
+                                         (session/restart-lesson current)
+                                         {:rules rules
+                                          :draft-rules rules
+                                          :rules-error nil
+                                          :rules-by-lesson (assoc (:rules-by-lesson current)
+                                                                  lesson-id rules)})))]
+          (persist-transition! previous next-state timestamp)
+          (persist-settings! lesson-id rules timestamp))))))
 
 (defn- french-voice [state]
   (when (:tts-supported state)
@@ -640,10 +813,123 @@
         :on-click #(toggle-voice-input!)}
        (if listening? "Arrêter" "Micro")])))
 
-(defn- lesson-title [state]
+(defn- lesson-title-at [state lesson-index]
   (reading/localized-text
-   (get-in state [:pack :lessons (:lesson-index state) :title/i18n])
+   (get-in state [:pack :lessons lesson-index :title/i18n])
    (current-locale state)))
+
+(defn- lesson-title [state]
+  (lesson-title-at state (:lesson-index state)))
+
+(defn- percent [value]
+  (str (js/Math.round (* 100 (or value 0))) " %"))
+
+(defn- lesson-picker-view [state]
+  (when (:pack state)
+    [card/card
+     {:skin config/component-skin
+      :class "app-status lesson-picker-card"
+      :aria-labelledby "lesson-picker-title"}
+     [:h2 {:id "lesson-picker-title"} "Choisis une leçon"]
+     [:p.app-lead "Les quatre leçons sont accessibles directement. Tes règles sont enregistrées séparément pour chacune."]
+     [:div.lesson-picker {:role "group" :aria-label "Leçons disponibles"}
+      (for [[lesson-index lesson] (map-indexed vector (get-in state [:pack :lessons]))]
+        (let [lesson-id (:lesson/id lesson)
+              summary (diagnostics/lesson-summary (:diagnostics-conn state) lesson-id)
+              selected? (= lesson-index (:lesson-index state))]
+          ^{:key lesson-id}
+          [button/button
+           {:skin config/component-skin
+            :variant (if selected? :primary :tonal)
+            :size :lg
+            :class (str "lesson-choice" (when selected? " selected"))
+            :data-lesson-id lesson-id
+            :aria-pressed selected?
+            :on-click #(select-lesson! lesson-index)}
+           [:span.lesson-choice-title (lesson-title-at state lesson-index)]
+           [:span.lesson-choice-meta
+            (str (count (:exercise-refs lesson)) " exercices · "
+                 (if (pos? (:attempts summary))
+                   (str (percent (:accuracy summary)) " de réussite · record "
+                        (:best-score summary) " points")
+                   "pas encore pratiquée"))]]))]]))
+
+(defn- rule-number-field [label rule-key value minimum maximum]
+  [:label.rule-field
+   [:span label]
+   [:input
+    {:type "number"
+     :value value
+     :min minimum
+     :max maximum
+     :step 1
+     :on-change (fn [event]
+                  (let [raw (-> event .-target .-value)]
+                    (update-draft-rule! rule-key
+                                        (if (str/blank? raw) 0 (js/parseInt raw 10)))))}]])
+
+(defn- rule-checkbox [label rule-key checked?]
+  [:label.rule-checkbox
+   [:input
+    {:type "checkbox"
+     :checked checked?
+     :on-change #(update-draft-rule! rule-key (-> % .-target .-checked))}]
+   [:span label]])
+
+(defn- rules-editor [state]
+  (when (:pack state)
+    (let [rules (or (:draft-rules state)
+                    (session/effective-rules (:pack state) state))]
+      [card/card
+       {:skin config/component-skin :class "app-status rules-card"}
+       [:details.lesson-settings
+        [:summary "Minuteur et score"]
+        [:form.rules-form
+         {:data-rules-form "true" :on-submit apply-rules!}
+         [:div.rule-toggles
+          [rule-checkbox "Activer les points" :scoring? (:scoring? rules)]
+          [rule-checkbox "Activer le minuteur" :timer? (:timer? rules)]]
+         [:div.rule-fields
+          [rule-number-field "Points par bonne réponse" :correct-points
+           (:correct-points rules) 0 10000]
+          [rule-number-field "Points par erreur" :mistake-points
+           (:mistake-points rules) -10000 0]
+          [rule-number-field "Bonus de fin" :completion-bonus
+           (:completion-bonus rules) 0 100000]
+          [rule-number-field "Bonus par seconde" :time-bonus-per-second
+           (:time-bonus-per-second rules) 0 1000]
+          [:label.rule-field
+           [:span "Durée en secondes"]
+           [:input
+            {:type "number"
+             :value (quot (:time-limit-ms rules) 1000)
+             :min 1
+             :max 3600
+             :step 1
+             :on-change (fn [event]
+                          (let [raw (-> event .-target .-value)
+                                seconds (if (str/blank? raw) 0 (js/parseInt raw 10))]
+                            (update-draft-rule! :time-limit-ms (* 1000 seconds))))}]]]
+         (when (:rules-error state)
+           [:p.form-error {:role "alert"} (:rules-error state)])
+         [:p.rules-help
+          "Appliquer enregistre ces règles et recommence la leçon. Une leçon en cours est alors marquée comme interrompue dans l’historique."]
+         [:div.rules-actions
+          [button/button
+           {:skin config/component-skin
+            :variant :primary
+            :size :lg
+            :type "submit"
+            :class "app-button apply-rules-button"}
+           "Appliquer et recommencer"]
+          [button/button
+           {:skin config/component-skin
+            :variant :tonal
+            :size :lg
+            :type "button"
+            :class "app-button secondary"
+            :on-click reset-draft-rules!}
+           "Valeurs de la leçon"]]]]])))
 
 (defn- prompt-view [exercise state]
   (let [prompt (:prompt exercise)
@@ -892,23 +1178,29 @@
          "→"])]]))
 
 (defn- scoring-rule [state]
-  (get-in state [:pack :lessons (:lesson-index state) :scoring]))
+  (let [rule (session/effective-rules (:pack state) state)]
+    (when (:scoring? rule) rule)))
+
+(defn- timer-rule [state]
+  (let [rule (session/effective-rules (:pack state) state)]
+    (when (:timer? rule) rule)))
 
 (defn- scoreboard-view [state]
-  (when (scoring-rule state)
+  (when (or (scoring-rule state) (timer-rule state))
     (let [remaining (session/remaining-seconds state)]
       [:div.scoreboard {:aria-label "Score et temps"}
-       [:span.score-value {:data-score (:score state)
-                           :role "status" :aria-live "polite"}
-        (str "Score : " (:score state) " points")]
-       (when (some? remaining)
+       (when (scoring-rule state)
+         [:span.score-value {:data-score (:score state)
+                             :role "status" :aria-live "polite"}
+          (str "Score : " (:score state) " points")])
+       (when (and (timer-rule state) (some? remaining))
          [:span.timer-value {:data-remaining-ms (:remaining-ms state)
                              :role "timer" :aria-live "off"}
           (str "Temps : " remaining " s")])])))
 
 (defn- lesson-start-view [state]
   (let [lesson (session/current-lesson (:pack state) state)
-        rule (:scoring lesson)
+        rule (session/effective-rules (:pack state) state)
         total (count (:exercise-refs lesson))
         locale (current-locale state)]
     [card/card
@@ -921,15 +1213,17 @@
      [:h2 {:id "lesson-start-title"} (lesson-title state)]
      [:p.app-lead
       (reading/localized-text (:description/i18n lesson) locale)]
-     (when rule
+     (when (or (:scoring? rule) (:timer? rule))
        [:ul.lesson-rules
         [:li (str total " exercices"
-                  (when-let [limit-ms (:time-limit-ms rule)]
-                    (str " et " (quot limit-ms 1000) " secondes")) ".")]
-        [:li (str "+" (:correct-points rule) " par bonne réponse, "
-                  (:mistake-points rule) " par erreur.")]
-        [:li (str "+" (:completion-bonus rule) " à la fin et +"
-                  (:time-bonus-per-second rule) " par seconde restante.")]])
+                  (when (:timer? rule)
+                    (str " et " (quot (:time-limit-ms rule) 1000) " secondes")) ".")]
+        (when (:scoring? rule)
+          [:li (str "+" (:correct-points rule) " par bonne réponse, "
+                    (:mistake-points rule) " par erreur.")])
+        (when (:scoring? rule)
+          [:li (str "+" (:completion-bonus rule) " à la fin et +"
+                    (:time-bonus-per-second rule) " par seconde restante.")])])
      [button/button
       {:skin config/component-skin
        :variant :primary
@@ -939,12 +1233,16 @@
       "Commencer"]]))
 
 (defn- score-breakdown-view [state]
-  (when (scoring-rule state)
+  (when (or (scoring-rule state) (timer-rule state))
     [:div.score-breakdown
-     [:p.final-score (str "Score final : " (:score state) " points")]
-     [:p (str "Points des réponses : " (:attempt-points state))]
-     [:p (str "Bonus de fin : " (:completion-bonus state))]
-     [:p (str "Bonus de temps : " (:time-bonus state))]]))
+     (when (scoring-rule state)
+       [:div
+        [:p.final-score (str "Score final : " (:score state) " points")]
+        [:p (str "Points des réponses : " (:attempt-points state))]
+        [:p (str "Bonus de fin : " (:completion-bonus state))]
+        [:p (str "Bonus de temps : " (:time-bonus state))]])
+     (when (and (timer-rule state) (not (scoring-rule state)))
+       [:p (str "Temps restant : " (session/remaining-seconds state)) " s"])]))
 
 (defn- standard-exercise-view [state]
   (let [exercise (session/current-exercise (:pack state) state)
@@ -1023,6 +1321,96 @@
     (minimal-lesson-complete-view state)
     (standard-lesson-complete-view state)))
 
+(defn- format-time [timestamp]
+  (if timestamp
+    (.toLocaleString (js/Date. timestamp) "fr-FR")
+    "—"))
+
+(def outcome-labels
+  {:in-progress "En cours"
+   :completed "Terminée"
+   :expired "Temps écoulé"
+   :abandoned "Interrompue"})
+
+(defn- storage-message [state]
+  (case (:storage-status state)
+    :ready "Sauvegarde SQLite WASM active sur cet appareil."
+    :memory "Mode mémoire : SQLite WASM est indisponible. Les nouveaux résultats ne survivront pas au rechargement."
+    "Initialisation de la sauvegarde SQLite WASM…"))
+
+(defn- run-history-table [runs]
+  [:div.table-scroll
+   [:table
+    [:thead
+     [:tr [:th "Date"] [:th "Leçon"] [:th "Résultat"]
+      [:th "Score"] [:th "Bonnes réponses"] [:th "Temps restant"]]]
+    [:tbody
+     (for [run runs]
+       ^{:key (:run/id run)}
+       [:tr
+        [:td (format-time (:run/started-at-ms run))]
+        [:td (:run/lesson-id run)]
+        [:td (get outcome-labels (:run/status run) "Inconnu")]
+        [:td (:run/score run)]
+        [:td (str (:run/correct-count run) " / " (:run/exercise-count run))]
+        [:td (if (some? (:run/remaining-ms run))
+               (str (session/remaining-seconds
+                     {:remaining-ms (:run/remaining-ms run)})
+                    " s")
+               "—")]])]]])
+
+(defn- attempt-history-table [attempts]
+  [:div.table-scroll
+   [:table
+    [:thead
+     [:tr [:th "Date"] [:th "Exercice"] [:th "Réponse"]
+      [:th "Résultat"] [:th "Entrée"] [:th "Points"]]]
+    [:tbody
+     (for [attempt attempts]
+       ^{:key (:attempt/id attempt)}
+       [:tr
+        [:td (format-time (:attempt/at-ms attempt))]
+        [:td (:attempt/exercise-id attempt)]
+        [:td (:attempt/choice-id attempt)]
+        [:td (str (if (:attempt/correct? attempt) "Correct" "Erreur")
+                  (when (:attempt/retry? attempt) " · réessai"))]
+        [:td (case (:attempt/input-method attempt)
+               :voice "Voix"
+               :choice "Choix"
+               "Choix")]
+        [:td (:attempt/points-delta attempt)]])]]])
+
+(defn- diagnostics-view [state]
+  (when (and (:pack state) (:diagnostics-conn state))
+    (let [conn (:diagnostics-conn state)
+          overall (diagnostics/overall conn)
+          runs (diagnostics/recent-runs conn 20)
+          attempts (diagnostics/attempt-history conn 50)]
+      [card/card
+       {:skin config/component-skin
+        :class "app-status diagnostics-card"
+        :data-diagnostics "true"
+        :aria-labelledby "diagnostics-title"}
+       [:h2 {:id "diagnostics-title"} "Tes progrès"]
+       [:p.storage-status
+        {:data-storage-status (name (:storage-status state)) :role "status"}
+        (storage-message state)]
+       (when (and (= :memory (:storage-status state)) (:storage-error state))
+         [:p.storage-error (:storage-error state)])
+       [:dl.diagnostic-summary
+        [:div [:dt "Réponses"] [:dd (:attempts overall)]]
+        [:div [:dt "Réussite"] [:dd (percent (:accuracy overall))]]
+        [:div [:dt "Erreurs"] [:dd (:mistakes overall)]]
+        [:div [:dt "Réessais"] [:dd (:retries overall)]]
+        [:div [:dt "Leçons terminées"] [:dd (:completed-runs overall)]]
+        [:div [:dt "Points des leçons terminées"] [:dd (:score overall)]]]
+       (if (zero? (:attempts overall))
+         [:p.empty-diagnostics
+          "Réponds à un exercice pour voir ici tes progrès, tes erreurs et tes réessais."]
+         [:div.diagnostic-details
+          [:section [:h3 "Évolution et minuteurs"] [run-history-table runs]]
+          [:section [:h3 "Dernières réponses"] [attempt-history-table attempts]]])])))
+
 (defn practice-view [state]
   (cond
     (= :loading (:status state))
@@ -1056,8 +1444,8 @@
    [:p.app-eyebrow "French reading · mobile first"]
    [:h1 "Read, calculate, and play."]
    [:p.app-lead
-    "Practice French letter sounds, short words, and all 26 letter names with "
-    "bundled audio, a timed alphabet challenge, animated Three.js word hints, "
+    "Choose any French lesson, configure its timer and scoring, and review "
+    "saved progress with bundled audio, animated Three.js word hints, "
     "and text-based fallbacks."]
    [:div.app-actions
     [action-link "#lesson-player" "Start French lessons"]]])
@@ -1073,8 +1461,9 @@
     [:li "Property-based tests on JVM Clojure and Node ClojureScript"]
     [:li "Matching JVM and Node command-line workflows"]
     [:li "Reusable components with switchable skins and color themes"]
-    [:li "Four French lessons with prosody-aware bundled audio"]
-    [:li "Timed 26-letter alphabet practice with retries and score bonuses"]
+    [:li "Four directly selectable French lessons with prosody-aware bundled audio"]
+    [:li "Configurable timers and scoring with the original alphabet defaults"]
+    [:li "DataScript progress queries synchronized with SQLite WASM"]
     [:li "Three.js word animations with static and reduced-motion fallbacks"]]])
 
 (defn app
@@ -1094,7 +1483,13 @@
        :class (str "lesson-section" (when (:immersive? state) " immersive"))
        :lang "fr"
        :aria-label "Leçons de français"}
-      [practice-view state]]
+      (when-not (:immersive? state)
+        [lesson-picker-view state])
+      [practice-view state]
+      (when-not (:immersive? state)
+        [:div.lesson-support
+         [rules-editor state]
+         [diagnostics-view state]])]
      [hero]
      [foundation-status]]
     [:footer.app-footer
@@ -1114,6 +1509,7 @@
       (init-tts!)
       (init-fullscreen!)
       (start-pack-load!)
+      (init-storage!)
       (let [root (or @react-root
                      (reset! react-root
                              (reagent-dom/create-root element)))]

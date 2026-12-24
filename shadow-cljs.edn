@@ -1,6 +1,7 @@
 {:deps {:aliases [:cljs :cljs-test]}
  :builds
  {:app {:target :browser
+        :compiler-options {:externs ["datascript/externs.js"]}
         :output-dir "docs/assets/js"
         :asset-path "./assets/js"
         :modules {:main {:entries [app.core]}}}
@@ -8,9 +9,10 @@
              :main learning.cli-cljs/main
              :output-to "target/node/cli.js"}
   :node-test {:target :node-test
+              :compiler-options {:externs ["datascript/externs.js"]}
               :output-to "target/node/tests.js"
               :namespaces [learning.schema-test learning.content-test learning.cli-test
                            learning.animation-test learning.reading-test learning.session-test
-                           app.core-test app.tts-test app.audio-test
-                           app.voice-input-test]
+                           learning.diagnostics-test app.core-test app.tts-test app.audio-test
+                           app.voice-input-test app.storage-test]
               :autorun false}}}

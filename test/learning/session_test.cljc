@@ -193,3 +193,61 @@
            (= expected (:attempt-points answered))
            (= expected
               (get-in answered [:attempts 0 :points/delta]))))))
+
+(deftest learner-rules-control-scoring-and-timer-independently
+  (let [scoring-rules (assoc session/default-learner-rules
+                             :scoring? true :timer? false)
+        scoring-start (assoc (session/start) :rules scoring-rules)
+        started (session/start-lesson pack scoring-start 1000)
+        first-answer (session/answer pack started "new" nil nil 2000)
+        second (session/advance pack first-answer 2000)
+        second-answer (session/answer pack second "wrong" nil nil 3000)
+        completed (session/advance pack second-answer 3000)]
+    (is (= :untimed (:timer-status started)))
+    (is (nil? (:deadline-ms started)))
+    (is (= 57 (:score completed)))
+    (is (= 50 (:completion-bonus completed)))
+    (is (zero? (:time-bonus completed)))
+    (is (= scoring-rules (:rules (session/restart-lesson completed)))))
+  (let [timer-rules (assoc session/default-learner-rules
+                           :scoring? false :timer? true :time-limit-ms 5000)
+        timer-start (assoc (session/start) :rules timer-rules)
+        started (session/start-lesson pack timer-start 1000)
+        first-answer (session/answer pack started "new" nil nil 2000)
+        second (session/advance pack first-answer 2000)
+        second-answer (session/answer pack second "right" nil nil 3000)
+        completed (session/advance pack second-answer 3000)]
+    (is (= 6000 (:deadline-ms started)))
+    (is (= :completed (:timer-status completed)))
+    (is (= 3000 (:remaining-ms completed)))
+    (is (zero? (:score completed)))
+    (is (zero? (:attempt-points completed)))
+    (is (zero? (:completion-bonus completed)))
+    (is (zero? (:time-bonus completed)))))
+
+(deftest learner-rule-validation-checks-bounds-and-types
+  (is (session/valid-learner-rules? session/default-learner-rules))
+  (is (not (session/valid-learner-rules?
+            (assoc session/default-learner-rules :correct-points -1))))
+  (is (not (session/valid-learner-rules?
+            (assoc session/default-learner-rules :mistake-points 1))))
+  (is (not (session/valid-learner-rules?
+            (assoc session/default-learner-rules :time-limit-ms 999))))
+  (is (not (session/valid-learner-rules?
+            (assoc session/default-learner-rules :timer? "yes")))))
+
+(defspec learner-rule-score-uses-the-configured-delta 100
+  (prop/for-all [correct? gen/boolean
+                 correct-points (gen/choose 0 100)
+                 mistake-points (gen/choose -100 0)]
+    (let [rules (assoc session/default-learner-rules
+                       :scoring? true
+                       :timer? false
+                       :correct-points correct-points
+                       :mistake-points mistake-points)
+          initial (assoc (session/start) :rules rules)
+          answered (session/answer pack initial (if correct? "new" "old"))
+          expected (if correct? correct-points mistake-points)]
+      (and (= expected (:score answered))
+           (= expected (:attempt-points answered))
+           (= expected (get-in answered [:attempts 0 :points/delta]))))))

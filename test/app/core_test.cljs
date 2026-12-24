@@ -2,10 +2,12 @@
   (:require [app.audio :as audio]
             [app.config :as config]
             [app.core :as core]
+            [app.storage :as storage]
             [app.tts :as tts]
             [app.voice-input :as voice-input]
             [cljs.test :refer [deftest is]]
             [clojure.string :as str]
+            [learning.diagnostics :as diagnostics]
             [learning.reading :as reading]
             [learning.session :as session]
             [re-frame.db :as rf-db]
@@ -636,3 +638,88 @@
   (is (= :idle (:timer-status @core/practice-state)))
   (is (zero? (:score @core/practice-state)))
   (is (str/includes? (render-state @core/practice-state) "data-lesson-start")))
+
+(deftest every-lesson-is-directly-selectable
+  (let [lessons (mapv (fn [index]
+                        (-> (first (:lessons sample-pack))
+                            (assoc :lesson/id (str "lesson-" index))
+                            (assoc :title/i18n
+                                   {"fr-FR" {:text (str "Leçon " index)}})))
+                      (range 4))
+        pack (assoc sample-pack :lessons lessons)
+        state (assoc (ready-state) :pack pack)
+        html (render-state state)]
+    (doseq [index (range 4)]
+      (is (str/includes? html (str "data-lesson-id=\"lesson-" index "\"")))
+      (is (str/includes? html (str "Leçon " index))))
+    (reset! core/practice-state state)
+    (core/select-lesson! 3)
+    (is (= 3 (:lesson-index @core/practice-state)))
+    (is (= "lesson-3" (get-in @core/practice-state
+                              [:pack :lessons 3 :lesson/id])))
+    (is (empty? (:attempts @core/practice-state)))
+    (is (nil? (:run-id @core/practice-state)))))
+
+(deftest custom-timer-gates-the-first-lesson-and-renders-score-controls
+  (let [rules (assoc session/default-learner-rules
+                     :scoring? true :timer? true :time-limit-ms 5000)
+        state (assoc (ready-state) :rules rules :draft-rules rules)
+        started (session/start-lesson sample-pack state 1000)
+        html (render-state started)]
+    (is (core/requires-start? state))
+    (is (str/includes? (render-state state) "data-lesson-start"))
+    (is (str/includes? (render-state state) "5 secondes"))
+    (is (str/includes? html "Score : 0 points"))
+    (is (str/includes? html "Temps : 5 s"))
+    (is (str/includes? html "data-rules-form"))))
+
+(deftest applying-rules-restarts-and-persists-the-selected-lesson
+  (reset! core/practice-state (ready-state))
+  (let [rules (assoc session/default-learner-rules
+                     :scoring? true
+                     :timer? false
+                     :correct-points 7
+                     :mistake-points -2
+                     :completion-bonus 20)
+        saved (atom nil)]
+    (swap! core/practice-state assoc :draft-rules rules)
+    (with-redefs [storage/persist-settings!
+                  (fn [lesson-id value _]
+                    (reset! saved [lesson-id value])
+                    (js/Promise.resolve :ready))]
+      (core/apply-rules! #js {:preventDefault (fn [] nil)}))
+    (is (= rules (:rules @core/practice-state)))
+    (is (= rules (:draft-rules @core/practice-state)))
+    (is (= ["lesson-fr" rules] @saved))
+    (is (= rules (get-in @core/practice-state [:rules-by-lesson "lesson-fr"])))
+    (is (zero? (:score @core/practice-state)))
+    (is (nil? (:run-id @core/practice-state)))))
+
+(deftest answers-are-recorded-in-datascript-and-sent-to-storage
+  (reset! core/practice-state (ready-state))
+  (let [persisted (atom nil)]
+    (with-redefs [core/new-run-id (constantly "run-test")
+                  core/now-ms (constantly 2000)
+                  storage/persist-entities!
+                  (fn [entities]
+                    (reset! persisted entities)
+                    (js/Promise.resolve :ready))]
+      (core/answer! "o" :choice))
+    (is (= "run-test" (:run-id @core/practice-state)))
+    (is (= 1 (count (:attempts @persisted))))
+    (is (= 1 (count (:runs @persisted))))
+    (is (false? (get-in @persisted [:attempts 0 :attempt/correct?])))
+    (is (= 1 (:attempts (diagnostics/overall
+                         (:diagnostics-conn @core/practice-state)))))
+    (is (str/includes? (render-state @core/practice-state) "Dernières réponses"))
+    (is (str/includes? (render-state @core/practice-state) "Erreur"))))
+
+(deftest sqlite-fallback-is-visible-and-diagnostics-remain-usable
+  (let [state (assoc (ready-state)
+                     :storage-status :memory
+                     :storage-error "WASM blocked")
+        html (render-state state)]
+    (is (str/includes? html "data-storage-status=\"memory\""))
+    (is (str/includes? html "ne survivront pas au rechargement"))
+    (is (str/includes? html "WASM blocked"))
+    (is (str/includes? html "Tes progrès"))))

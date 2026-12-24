@@ -3,11 +3,12 @@
   "version": "0.1.0",
   "description": "Mobile-first learning with shared CLJC schemas, CLIs, and property-based tests",
   "scripts": {
-    "build": "npm run build:component-styles && clojure -M:cljs:cljs-test:shadow-cljs compile app node-cli node-test",
-    "build:app": "npm run build:component-styles && clojure -M:cljs:shadow-cljs compile app",
+    "build": "npm run build:component-styles && clojure -M:cljs:cljs-test:shadow-cljs compile app node-cli node-test && npm run build:sqlite-wasm",
+    "build:app": "npm run build:component-styles && clojure -M:cljs:shadow-cljs compile app && npm run build:sqlite-wasm",
     "build:cli": "clojure -M:cljs:shadow-cljs compile node-cli",
     "build:component-styles": "clojure -M:cljs:scripts -m copy-cljs-components-styles",
-    "build:pages": "rm -rf docs/assets/js docs/assets/cljs-components && npm run build:component-styles && clojure -M:cljs:shadow-cljs release app",
+    "build:sqlite-wasm": "clojure -M:scripts -m copy-sqlite-wasm",
+    "build:pages": "rm -rf docs/assets/js docs/assets/cljs-components && npm run build:component-styles && clojure -M:cljs:shadow-cljs release app && npm run build:sqlite-wasm",
     "test": "npm run test:clj && npm run test:cljs",
     "test:clj": "clojure -X:test",
     "test:cljs": "clojure -M:cljs:cljs-test:shadow-cljs compile node-test && node target/node/tests.js",
@@ -15,6 +16,7 @@
     "cli:clj": "clojure -M:cli"
   },
   "dependencies": {
+    "@sqlite.org/sqlite-wasm": "3.55.0-build1",
     "create-react-class": "^15.7.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

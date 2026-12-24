@@ -1,5 +1,49 @@
 (ns learning.session)
 
+(def default-learner-rules
+  {:scoring? false
+   :timer? false
+   :correct-points 10
+   :mistake-points -3
+   :completion-bonus 50
+   :time-bonus-per-second 1
+   :time-limit-ms 60000})
+
+(def learner-rule-keys
+  [:scoring? :timer? :correct-points :mistake-points :completion-bonus
+   :time-bonus-per-second :time-limit-ms])
+
+(defn normalize-rules [rules]
+  (merge default-learner-rules (select-keys rules learner-rule-keys)))
+
+(defn valid-learner-rules? [rules]
+  (and (boolean? (:scoring? rules))
+       (boolean? (:timer? rules))
+       (int? (:correct-points rules))
+       (<= 0 (:correct-points rules) 10000)
+       (int? (:mistake-points rules))
+       (<= -10000 (:mistake-points rules) 0)
+       (int? (:completion-bonus rules))
+       (<= 0 (:completion-bonus rules) 100000)
+       (int? (:time-bonus-per-second rules))
+       (<= 0 (:time-bonus-per-second rules) 1000)
+       (int? (:time-limit-ms rules))
+       (<= 1000 (:time-limit-ms rules) 3600000)))
+
+(defn effective-rules [pack session]
+  (normalize-rules
+   (or (:rules session)
+       (when-let [rule (:scoring (get-in pack [:lessons (:lesson-index session)]))]
+         (assoc rule
+                :scoring? true
+                :timer? (some? (:time-limit-ms rule)))))))
+
+(defn scoring-enabled? [pack session]
+  (:scoring? (effective-rules pack session)))
+
+(defn timer-enabled? [pack session]
+  (:timer? (effective-rules pack session)))
+
 (defn start []
   {:lesson-index 0
    :exercise-index 0
@@ -17,7 +61,10 @@
    :remaining-ms nil
    :deadline-ms nil
    :started-at-ms nil
-   :completed-at-ms nil})
+   :completed-at-ms nil
+   :rules nil
+   :run-id nil
+   :run-started-at-ms nil})
 
 (defn current-lesson [pack session]
   (get-in pack [:lessons (:lesson-index session)]))
@@ -64,7 +111,12 @@
     (>= (correct-count pack session) required)))
 
 (defn- scoring [pack session]
-  (:scoring (current-lesson pack session)))
+  (let [rule (effective-rules pack session)]
+    (when (:scoring? rule) rule)))
+
+(defn- timer-rule [pack session]
+  (let [rule (effective-rules pack session)]
+    (when (:timer? rule) rule)))
 
 (defn timer-running? [session]
   (= :running (:timer-status session)))
@@ -95,6 +147,7 @@
   (if (:lesson-complete? session)
     session
     (let [rule (scoring pack session)
+          timer (timer-rule pack session)
           remaining (remaining-at session now-ms)
           expired? (and (timer-running? session)
                         (some? (:deadline-ms session))
@@ -103,17 +156,19 @@
       (if expired?
         (expire-lesson session now-ms)
         (let [completion (get rule :completion-bonus 0)
-              time-bonus (if rule
+              time-bonus (if (and rule timer)
                            (* (remaining-seconds {:remaining-ms remaining})
                               (:time-bonus-per-second rule))
                            0)]
-          (cond-> (assoc session :lesson-complete? true)
-            rule (assoc :timer-status :completed
-                        :remaining-ms remaining
+          (cond-> (assoc session
+                         :lesson-complete? true
+                         :completed-at-ms now-ms)
+            timer (assoc :timer-status :completed
+                         :remaining-ms remaining)
+            rule (assoc :timer-status (if timer :completed :untimed)
                         :completion-bonus completion
                         :time-bonus time-bonus
-                        :score (+ (:score session) completion time-bonus)
-                        :completed-at-ms now-ms)))))))
+                        :score (+ (:score session) completion time-bonus))))))))
 
 (defn start-lesson
   ([pack session]
@@ -121,15 +176,18 @@
   ([pack session now-ms]
    (if (:lesson-started? session)
      session
-     (let [rule (scoring pack session)
-           time-limit (:time-limit-ms rule)
+     (let [timer (timer-rule pack session)
+           time-limit (:time-limit-ms timer)
            started-at (or now-ms 0)]
-       (cond-> (assoc session :lesson-started? true)
-         rule (assoc :timer-status :running
-                     :remaining-ms time-limit
-                     :deadline-ms (when time-limit (+ started-at time-limit))
-                     :started-at-ms started-at)
-         (not rule) (assoc :timer-status :untimed))))))
+       (cond-> (assoc session
+                      :lesson-started? true
+                      :started-at-ms started-at)
+         timer (assoc :timer-status :running
+                      :remaining-ms time-limit
+                      :deadline-ms (+ started-at time-limit))
+         (not timer) (assoc :timer-status :untimed
+                            :remaining-ms nil
+                            :deadline-ms nil))))))
 
 (defn tick [pack session now-ms]
   (if-not (and (timer-running? session)
@@ -176,12 +234,21 @@
                        (:mistake-points rule))
                      0)
              key (answer-key exercise)
+             retry? (boolean
+                     (some (fn [previous]
+                             (and (= (:exercise/id exercise) (:exercise/id previous))
+                                  (= (:exercise/version exercise)
+                                     (:exercise/version previous))))
+                           (:attempts session)))
              attempt (cond-> {:attempt/number (inc (count (:attempts session)))
+                              :attempt/lesson-id (:lesson/id lesson)
+                              :attempt/retry? retry?
                               :exercise/id (:exercise/id exercise)
                               :exercise/version (:exercise/version exercise)
                               :choice/id choice-id
                               :correct? correct?}
                        input-method (assoc :input/method input-method)
+                       (some? now-ms) (assoc :attempt/at-ms now-ms)
                        rule (assoc :points/delta delta))
              answer-value (cond-> {:choice/id choice-id :correct? correct?}
                             input-method (assoc :input/method input-method)
@@ -224,7 +291,9 @@
                       :answered? false))))))))
 
 (defn restart-lesson [session]
-  (assoc (start) :lesson-index (:lesson-index session)))
+  (assoc (start)
+         :lesson-index (:lesson-index session)
+         :rules (:rules session)))
 
 (defn next-lesson-available? [pack session]
   (< (inc (:lesson-index session)) (count (:lessons pack))))

@@ -164,6 +164,16 @@
    [:time-bonus-per-second [:int {:min 0}]]
    [:time-limit-ms {:optional true} [:int {:min 1000}]]])
 
+(def learner-rules
+  [:map
+   [:scoring? :boolean]
+   [:timer? :boolean]
+   [:correct-points [:int {:min 0 :max 10000}]]
+   [:mistake-points [:int {:min -10000 :max 0}]]
+   [:completion-bonus [:int {:min 0 :max 100000}]]
+   [:time-bonus-per-second [:int {:min 0 :max 1000}]]
+   [:time-limit-ms [:int {:min 1000 :max 3600000}]]])
+
 (def lesson
   [:map
    [:schema/version schema-version]
@@ -342,6 +352,9 @@
 
 (defn valid-content-pack-view? [value]
   (valid? content-pack-view value))
+
+(defn valid-learner-rules? [value]
+  (valid? learner-rules value))
 
 (defn valid-attempt? [value]
   (valid? attempt value))

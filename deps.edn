@@ -1,6 +1,7 @@
 {:paths ["src"]
 
  :deps    {http-kit/http-kit    {:mvn/version "2.9.0-beta4"}
+           datascript/datascript {:mvn/version "1.8.1"}
            org.babashka/json    {:mvn/version "0.1.7"}
            metosin/malli        {:mvn/version "0.20.3"}
            djblue/portal        {:mvn/version "0.69.1"}

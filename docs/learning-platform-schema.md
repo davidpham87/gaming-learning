@@ -185,6 +185,16 @@ These are the initial contracts to implement and property-test. They intentional
    [:time-bonus-per-second [:int {:min 0}]]
    [:time-limit-ms {:optional true} [:int {:min 1000}]]])
 
+(def learner-rules
+  [:map
+   [:scoring? :boolean]
+   [:timer? :boolean]
+   [:correct-points [:int {:min 0 :max 10000}]]
+   [:mistake-points [:int {:min -10000 :max 0}]]
+   [:completion-bonus [:int {:min 0 :max 100000}]]
+   [:time-bonus-per-second [:int {:min 0 :max 1000}]]
+   [:time-limit-ms [:int {:min 1000 :max 3600000}]]])
+
 (def lesson
   [:map
    [:schema/version schema-version]
@@ -242,7 +252,9 @@ These are the initial contracts to implement and property-test. They intentional
 
 Optional lesson `:playback` metadata keeps presentation behavior topic-independent. `:immersive?` enables a fullscreen-capable view, `:layout` selects standard or minimal presentation, `:auto-prompt?` and `:auto-reference?` control local audio, and `:requires-start?` gates prompts and answers behind an explicit **Commencer** gesture. `:auto-advance-ms` is the optional delayed feedback path for incorrect answers after reference audio ends or fails; the current player advances correct answers immediately. Browsers still require an initial learner gesture before fullscreen or audio can start. Reading exercises may also provide `:presentation :sound-choices` and a redacted `:answer-key :sound-choice-ids` for deterministic sound-to-grapheme mode.
 
-Optional `:retry-on-error?` requires another attempt after an incorrect answer without clearing attempt history or score penalties. Optional `:scoring` defines positive correct points, negative mistake points, a non-negative completion bonus, a non-negative time-bonus multiplier, and an optional fixed deadline. The shared session engine records every attempt, permits negative practice scores, applies completion/time bonuses once, rounds remaining seconds up, and awards neither bonus on expiry. Lessons without scoring retain their untimed behavior.
+Optional `:retry-on-error?` requires another attempt after an incorrect answer without clearing attempt history or score penalties. Optional `:scoring` defines positive correct points, negative mistake points, a non-negative completion bonus, a non-negative time-bonus multiplier, and an optional fixed deadline. The shared session engine records every attempt, permits negative practice scores, applies completion/time bonuses once, rounds remaining seconds up, and awards neither bonus on expiry. Lessons without scoring retain their untimed behavior by default.
+
+`learner-rules` is a per-session override, not new pack-authoring metadata. Its independent `:scoring?` and `:timer?` switches allow scored-untimed and timed-unscored lessons. Learner inputs permit zero correct/mistake points and use the documented integer bounds; pack defaults remain unchanged until the learner applies an override. Local diagnostic run/attempt entities record these provisional browser sessions, retries, points, timestamps, and outcomes. They do not replace the versioned production `attempt`, provenance, outbox, or synchronization contracts below.
 
 When a prompt or reference answer has `:audio-asset/id`, the current player uses that authored asset first and local browser TTS only as a fallback for missing or failed playback. Authored audio therefore does not require a device voice. Correctness always comes from the deterministic answer key, never from audio playback or a generated transcript.
 
