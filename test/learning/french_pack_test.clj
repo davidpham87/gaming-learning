@@ -103,7 +103,7 @@
         (is (= (:example prompt) (reading/reference-speech-text exercise)))
         (is (= (:example prompt) (:speech-text prompt)))
         (is (not (str/includes? (:speech-text prompt) "Écoute")))
-        (is (= 0.75 (:audio-rate prompt)))
+        (is (= 1 (:audio-rate prompt)))
         (let [{:keys [start-ratio end-ratio gain]} (:audio-emphasis prompt)]
           (is (<= 0.0 start-ratio))
           (is (< start-ratio end-ratio))
@@ -222,8 +222,8 @@
         references (filter #(= :audio-asset/id (:key %))
                            (content/collect-asset-references (dissoc pack :assets)))]
     (is (= 129 (count assets)))
-    (is (= 1488384 (reduce + (map :media/bytes assets))))
-    (is (= {0.75 77 0.65 52} (frequencies (map :media/rate assets))))
+    (is (= 1084032 (reduce + (map :media/bytes assets))))
+    (is (= {1 129} (frequencies (map :media/rate assets))))
     (is (= 66 (count (filter :media/emphasis assets))))
     (is (= (set (keys assets-by-id)) (set (map :asset/id references))))
     (is (not (str/includes? (pr-str assets) "eSpeak")))
@@ -241,7 +241,7 @@
       (is (= "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
              (:media/engine asset)))
       (is (= "ff_siwis" (:media/voice asset)))
-      (is (contains? #{0.65 0.75} (:media/rate asset)))
+      (is (= 1 (:media/rate asset)))
       (when-let [{:keys [start-ratio end-ratio gain]} (:media/emphasis asset)]
         (is (<= 0.0 start-ratio))
         (is (< start-ratio end-ratio))
@@ -363,7 +363,7 @@
         (is (= :sound->grapheme (:mode prompt)))
         (is (= (str/upper-case lower) (:grapheme-upper prompt)))
         (is (= (nth letter-names index) (reading/reference-speech-text exercise)))
-        (is (= 0.65 (:audio-rate prompt)))
+        (is (= 1 (:audio-rate prompt)))
         (is (= {:start-ratio 0 :end-ratio 1 :gain 1.1}
                (:audio-emphasis prompt)))
         (is (not= (get-in prompt [:audio-asset/id])
