@@ -130,7 +130,7 @@ Timers are opt-in per difficulty profile. Timer start occurs after the prompt an
 
 ### Hints
 
-A hint links an animation asset, an audio asset, a locale, and optional timed cue tracks. Web Audio's playback clock is the synchronization master; the Three.js animation mixer seeks or scales to that clock rather than maintaining an unrelated timer. Captions/transcripts, a static image, and reduced-motion behavior are mandatory. Hints are recorded as structured events, but using a hint does not change correctness unless the lesson explicitly declares a scoring policy.
+A hint links an animation asset, an audio asset, a locale, and optional timed cue tracks. The active audio playback clock is the synchronization master; the Three.js renderer seeks or scales to that clock rather than maintaining an unrelated timer. The current static player normalizes authored HTMLAudio `currentTime` by clip duration, while a future Web Audio adapter can expose the same position contract. Captions/transcripts, a static image, and reduced-motion behavior are mandatory. Hints are recorded as structured events, but using a hint does not change correctness unless the lesson explicitly declares a scoring policy.
 
 Accessibility targets WCAG 2.2 AA: keyboard and switch access, screen-reader labels, visible focus, sufficient contrast, captions, reduced motion, adjustable timing, and touch targets of at least 44 by 44 CSS pixels. Color and sound never carry meaning alone.
 

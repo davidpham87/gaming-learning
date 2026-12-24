@@ -3,7 +3,8 @@
             [clojure.edn :as edn]
             [clojure.java.io :as io]
             [clojure.java.shell :as shell]
-            [clojure.string :as str])
+            [clojure.string :as str]
+            [pack-edit :as pack])
   (:import (java.security MessageDigest)
            (java.text Normalizer Normalizer$Form)
            (java.nio.file Files StandardCopyOption)
@@ -150,15 +151,23 @@
     (io/delete-file file)))
 
 (defn- replace-assets [text assets]
-  (let [start (.indexOf text " :assets [")
-        end (.indexOf text " :difficulty-profiles" start)]
-    (when (or (neg? start) (neg? end))
-      (throw (ex-info "Pack asset section not found" {})))
-    (str (subs text 0 start)
-         " :assets [\n"
-         (str/join "\n" assets)
-         "\n]\n"
-         (subs text end))))
+  (pack/replace-assets text
+                       #(not= :audio (:asset/kind %))
+                       assets))
+
+(defn- refresh-word-hint-audio [text]
+  (let [current (edn/read-string text)
+        hints (mapv (fn [exercise]
+                      (mapv (fn [hint]
+                              (if (= (:hint/id hint)
+                                     (str "hint-" (:exercise/id exercise) "-word"))
+                                (assoc hint :audio-asset/id
+                                       (get-in exercise
+                                               [:answer-key :reference-answer :audio-asset/id]))
+                                hint))
+                            (:hints exercise)))
+                    (:exercises current))]
+    (pack/replace-key-values text :hints hints)))
 
 (defn- write-provenance! [output-dir text-count]
   (spit (io/file output-dir "LICENSE.md")
@@ -217,7 +226,7 @@
     (try
       (synthesize-all! texts wav-dir)
       (let [assets (mapv #(generate-audio! % wav-dir mp3-dir) texts)
-            updated (replace-assets text assets)
+            updated (refresh-word-hint-audio (replace-assets text assets))
             bytes (reduce + 0
                            (map (fn [text]
                                   (.length (io/file mp3-dir

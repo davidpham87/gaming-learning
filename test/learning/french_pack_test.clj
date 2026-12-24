@@ -3,9 +3,12 @@
             [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer [deftest is]]
+            [clojure.walk :as walk]
+            [learning.animation :as animation]
             [learning.cli :as cli]
             [learning.content :as content]
-            [learning.reading :as reading])
+            [learning.reading :as reading]
+            [learning.schema :as schema])
   (:import (java.security MessageDigest)
            (java.text Normalizer Normalizer$Form)))
 
@@ -128,6 +131,7 @@
                          (map (fn [exercise]
                                 [(get-in exercise [:answer-key :expected :phoneme]) exercise]))
                          exercises)]
+    (is (= "diamant" (get-in by-phoneme ["/d/" :prompt :example])))
     (is (= "week-end" (get-in by-phoneme ["/w/" :prompt :example])))
     (is (nil? (get-in by-phoneme ["/w/" :answer-key :expected :sequence])))
     (is (= "/ɥi/" (get-in by-phoneme ["/ɥ/" :answer-key :expected :sequence])))
@@ -177,7 +181,7 @@
         references (filter #(= :audio-asset/id (:key %))
                            (content/collect-asset-references (dissoc pack :assets)))]
     (is (= 73 (count assets)))
-    (is (= 983232 (reduce + (map :media/bytes assets))))
+    (is (= 986112 (reduce + (map :media/bytes assets))))
     (is (= (set (keys assets-by-id)) (set (map :asset/id references))))
     (is (not (str/includes? (pr-str assets) "eSpeak")))
     (doseq [asset assets]
@@ -213,6 +217,67 @@
       (is (= (text-digest text)
              (:media/text-sha-256 (get assets-by-id asset-id)))
           (str "Audio text mismatch for " (:exercise/id exercise))))))
+
+(deftest every-word-has-a-verified-animation-and-static-fallback
+  (let [assets-by-id (into {} (map (juxt :asset/id identity) (:assets pack)))
+        animations (filter #(= :animation (:asset/kind %)) (:assets pack))
+        fallbacks (filter #(= :word-hint-fallback (:asset/role %)) (:assets pack))
+        words (map reading/prompt-word (:exercises pack))]
+    (is (= 42 (count words)))
+    (is (= 37 (count (distinct words))))
+    (is (= 37 (count animations)))
+    (is (= 37 (count fallbacks)))
+    (is (not (str/includes? (pr-str pack) "dune")))
+    (doseq [exercise (:exercises pack)]
+      (let [word (reading/prompt-word exercise)
+            hint (first (:hints exercise))
+            animation-asset (get assets-by-id (:animation-asset/id hint))
+            fallback (get assets-by-id (:static-fallback-asset/id hint))
+            scene (:animation/scene animation-asset)]
+        (is (= 1 (count (:hints exercise))))
+        (is (seq word))
+        (is (= word (reading/localized-text (:caption/i18n hint) (:locale exercise))))
+        (is (= (get-in exercise [:answer-key :reference-answer :audio-asset/id])
+               (:audio-asset/id hint)))
+        (is (= :audio (get-in hint [:sync :master-clock])))
+        (is (= (:duration-ms animation-asset)
+               (get-in hint [:sync :tracks 0 :end-ms])))
+        (is (= :word-hint (:asset/role animation-asset)))
+        (is (schema/valid? schema/animation-scene scene))
+        (is (empty? (animation/scene-errors scene [])))
+        (let [bytes (.getBytes (pr-str scene) "UTF-8")]
+          (is (= (count bytes) (:media/bytes animation-asset)))
+          (is (= (sha-256 bytes) (:media/sha-256 animation-asset))))
+        (is (= :image (:asset/kind fallback)))
+        (is (= "image/svg+xml" (:media/mime fallback)))
+        (let [file (io/file "docs" (:media/uri fallback))]
+          (is (.isFile file) (str "Missing " file))
+          (when (.isFile file)
+            (let [bytes (java.nio.file.Files/readAllBytes (.toPath file))]
+              (is (= (count bytes) (:media/bytes fallback)))
+              (is (= (sha-256 bytes) (:media/sha-256 fallback))))))))))
+
+(deftest scene-numbers-are-portable-across-jvm-and-cljs
+  (doseq [asset (filter #(= :animation (:asset/kind %)) (:assets pack))]
+    (let [integral-doubles (atom [])]
+      (walk/postwalk (fn [value]
+                       (when (and (double? value)
+                                  (Double/isFinite (double value))
+                                  (== value (Math/rint (double value))))
+                         (swap! integral-doubles conj value))
+                       value)
+                     (:animation/scene asset))
+      (is (empty? @integral-doubles) (str "Integral doubles in " (:asset/id asset))))))
+
+(deftest composed-animation-tracks-preserve-rotation-and-scale
+  (let [asset (first (filter #(str/starts-with? (:asset/id %) "animation-fr-diamant")
+                             (:assets pack)))
+        frames (get-in asset [:animation/scene :objects 0 :keyframes])
+        midpoint (second frames)]
+    (is (= 3 (count frames)))
+    (is (== Math/PI (nth (:rotation midpoint) 1)))
+    (is (> (nth (:scale midpoint) 0) (nth (:scale (first frames)) 0)))
+    (is (> (nth (:scale midpoint) 1) (nth (:scale (first frames)) 1)))))
 
 (deftest learner-view-still-redacts-answer-keys
   (let [result (cli/execute {:command :pack/view :pack pack})

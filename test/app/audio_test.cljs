@@ -69,6 +69,19 @@
     (is (zero? @endings))
     (is (nil? @audio/active-audio))))
 
+(deftest playback-position-uses-media-time-and-metadata-fallback
+  (let [instances (atom [])]
+    (install-audio! instances (fn [_] nil))
+    (with-redefs [audio/supported? (constantly true)]
+      (audio/play! "test.mp3" {:duration-ms 2000}))
+    (let [instance (first @instances)]
+      (set! (.-currentTime instance) 0.25)
+      (is (= {:current-ms 250 :duration-ms 2000} (audio/playback-position)))
+      (set! (.-duration instance) 4)
+      (is (= {:current-ms 250 :duration-ms 4000} (audio/playback-position)))
+      ((.-onended instance) nil)
+      (is (nil? (audio/playback-position))))))
+
 (deftest synchronous-play-failure-is-reported
   (let [instances (atom [])
         errors (atom [])]

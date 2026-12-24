@@ -303,6 +303,67 @@ h2 {
   margin: 0;
 }
 
+.prompt-visual,
+.minimal-prompt-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  width: 100%;
+  min-width: 0;
+}
+
+.word-animation {
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  width: min(100%, 13rem);
+  min-width: 0;
+  margin: 0;
+}
+
+.word-animation-canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 1rem;
+}
+
+.word-animation-canvas canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+}
+
+.word-animation-fallback {
+  display: none;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 1rem;
+  object-fit: cover;
+}
+
+.word-animation figcaption {
+  max-width: 100%;
+  font-size: 1.05rem;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.word-animation-unavailable .word-animation-canvas {
+  display: none;
+}
+
+.word-animation-unavailable .word-animation-fallback {
+  display: block;
+}
+
+.minimal-prompt-visual .word-animation {
+  width: min(100%, 9rem);
+}
+
 .grapheme-display,
 .word-display {
   max-width: 100%;
@@ -533,6 +594,23 @@ h2 {
 }
 
 @media (min-width: 48rem) {
+  .prompt-visual,
+  .minimal-prompt-visual {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .prompt-visual .grapheme-display,
+  .minimal-prompt-visual .minimal-grapheme,
+  .minimal-prompt-visual .minimal-sound-prompt {
+    flex: 1 1 16rem;
+    width: auto;
+  }
+
+  .minimal-prompt-visual .word-animation {
+    flex: 0 1 11rem;
+  }
+
   .immersive-controls {
     grid-template-columns: auto minmax(0, 1fr);
     align-items: center;
@@ -575,6 +653,16 @@ h2 {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word-animation-canvas {
+    display: none;
+  }
+
+  .word-animation-fallback {
+    display: block;
   }
 }
 

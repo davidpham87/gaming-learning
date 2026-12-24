@@ -1,5 +1,6 @@
 (ns learning.content-test
-  (:require [clojure.test.check.clojure-test :refer [defspec]]
+  (:require [clojure.test :refer [deftest is]]
+            [clojure.test.check.clojure-test :refer [defspec]]
             [clojure.test.check.generators :as gen]
             [clojure.test.check.properties :as prop]
             [learning.content :as content]
@@ -88,6 +89,16 @@
           view (content/learner-view pack)]
       (and (not (contains? view :authoring/metadata))
            (every? #(not (contains? % :authoring/metadata)) (:exercises view))))))
+
+(deftest animation-assets-require-an-embedded-scene
+  (let [pack (assoc-in (generators/make-pack []) [:assets]
+                       [{:schema/version 1
+                         :asset/id "animation-missing-scene"
+                         :asset/kind :animation
+                         :asset/role :word-hint
+                         :media/mime "application/vnd.gaming-learning.scene+edn"
+                         :license generators/license-value}])]
+    (is (contains? (error-codes pack) :animation/missing-scene))))
 
 (defspec learner-view-schema-rejects-unknown-top-level-fields 100
   (prop/for-all [pack generators/pack]

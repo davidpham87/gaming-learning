@@ -10,7 +10,7 @@
   :node-test {:target :node-test
               :output-to "target/node/tests.js"
               :namespaces [learning.schema-test learning.content-test learning.cli-test
-                           learning.reading-test learning.session-test
+                           learning.animation-test learning.reading-test learning.session-test
                            app.core-test app.tts-test app.audio-test
                            app.voice-input-test]
               :autorun false}}}
