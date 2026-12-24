@@ -10,7 +10,13 @@
  :aliases
  {:cljs
   {:extra-deps {reagent/reagent {:mvn/version "2.0.1"}
-                re-frame/re-frame {:mvn/version "1.4.7"}}}
+                re-frame/re-frame {:mvn/version "1.4.7"}
+                io.github.davidpham87/cljs-components
+                {:git/url "https://github.com/davidpham87/cljs-components.git"
+                 :git/sha "27b0e97769e92960bbd30bd85367330b0d030764"}}}
+
+  :component-styles
+  {:extra-paths ["scripts"]}
 
   :cljs-test
   {:extra-paths ["test"]

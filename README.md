@@ -8,11 +8,11 @@ Mobile-first, multi-language reading and mental-arithmetic learning with optiona
 - [Documentation home](https://davidpham87.github.io/gaming-learning/docs/)
 - [CLJC and CLJS CLI guide](https://davidpham87.github.io/gaming-learning/docs/cli/)
 
-The Pages root is the Reagent webapp. Documentation pages use vendored LaTeX.css 1.14.0 and are built with Jekyll.
+The Pages root is the Reagent webapp using the pinned GitHub `cljs-components` dependency. Its skin is configured in `src/app/config.cljs`, and the header provides runtime color-theme switching. Documentation pages use vendored LaTeX.css 1.14.0 and are built with Jekyll. See the [component styling guide](docs/styling.md).
 
 ## Current implementation
 
-The first vertical slice includes shared Malli schemas, semantic content-pack validation, allowlisted learner views, matching JVM/Node CLIs, and portable property-based tests. The target architecture remains in these documents:
+The first vertical slice includes shared Malli schemas, semantic content-pack validation, allowlisted learner views, matching JVM/Node CLIs, portable property-based tests, and a component-based webapp with switchable styling. The target architecture remains in these documents:
 
 - [Learning and game platform design](docs/learning-platform-design.md)
 - [Learning platform schema](docs/learning-platform-schema.md)
