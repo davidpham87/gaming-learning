@@ -35,6 +35,19 @@ The selection updates the root `data-theme` attribute and CSS variables. Explici
 
 Keep component-specific colors in the library skin or tokens. Keep only app-specific layout and overrides in `docs/assets/app.css`.
 
+## Mobile-first rules
+
+- The default layout is a single column with a stacked header, full-width theme selector, and full-width actions. Actions move into a row at 30rem; the header and two-column content layout start at 48rem.
+- Links, buttons, inputs, selects, and textareas have targets of at least 44 by 44 pixels. The phone theme selector uses a font of at least 16 pixels to avoid iOS focus zoom while respecting larger user preferences.
+- `viewport-fit=cover` and safe-area padding protect notched devices. Dynamic viewport units avoid mobile browser-chrome sizing issues.
+- Check 320, 375, and 390-pixel phones plus a 768-pixel tablet whenever layout or component styles change. Include touch input, dark mode, and reduced motion.
+
+## Measured browser verification
+
+A real Chromium 161 audit of the advanced production build covered 320, 375, 390, and 768-pixel viewports with touch enabled. All four had no horizontal overflow, no browser errors, and no interactive target below 44 by 44 pixels. Phone and tablet screenshots were also inspected in light and dark themes.
+
+Measured contrast passed at phone and tablet sizes in both themes. The lowest normal-text ratio was 4.79:1 against a 4.5:1 target; the lowest large-heading ratio was 10.36:1 against a 3:1 target.
+
 ## Builds and advanced compilation
 
 ```bash

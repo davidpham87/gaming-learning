@@ -15,7 +15,7 @@
                 {:git/url "https://github.com/davidpham87/cljs-components.git"
                  :git/sha "27b0e97769e92960bbd30bd85367330b0d030764"}}}
 
-  :component-styles
+  :scripts
   {:extra-paths ["scripts"]}
 
   :cljs-test
