@@ -81,18 +81,18 @@
                        :grapheme-upper "P"
                        :example "papa"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « p » dans « papa » ?"}}
-                       :speech-text "Écoute le premier son de papa"}
+                       :speech-text "Écoute le premier son de papa" :audio-asset/id "audio-fr-74f57be1caaf"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-01-p-choice-0" :label "/p/"}
-                                   {:choice/id "ex-fr-sound-01-p-choice-1" :label "/b/"}
-                                   {:choice/id "ex-fr-sound-01-p-choice-2" :label "/f/"}]}
+                         :choices [{:choice/id "ex-fr-sound-01-p-choice-0" :label "/p/" :voice-aliases ["p" "pé" "pée"]}
+                                   {:choice/id "ex-fr-sound-01-p-choice-1" :label "/b/" :voice-aliases ["b" "bé" "bée"]}
+                                   {:choice/id "ex-fr-sound-01-p-choice-2" :label "/f/" :voice-aliases ["f" "effe" "famille"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-01-p-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-01-p-sound-choice-1"]
                            :expected {:grapheme "p" :phoneme "/p/" :example "papa" :category :consonant}
                            :reference-answer {:text "p — /p/, comme dans « papa »"
-                                              :speech-text "papa"
+                                              :speech-text "papa" :audio-asset/id "audio-fr-58cc6181518f"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -110,18 +110,18 @@
                        :grapheme-upper "B"
                        :example "bébé"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « b » dans « bébé » ?"}}
-                       :speech-text "Écoute le premier son de bébé"}
+                       :speech-text "Écoute le premier son de bébé" :audio-asset/id "audio-fr-4a4dff4e3438"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-02-b-choice-0" :label "/p/"}
-                                   {:choice/id "ex-fr-sound-02-b-choice-1" :label "/b/"}
-                                   {:choice/id "ex-fr-sound-02-b-choice-2" :label "/v/"}]}
+                         :choices [{:choice/id "ex-fr-sound-02-b-choice-0" :label "/p/" :voice-aliases ["p" "pé" "pée"]}
+                                   {:choice/id "ex-fr-sound-02-b-choice-1" :label "/b/" :voice-aliases ["b" "bé" "bée"]}
+                                   {:choice/id "ex-fr-sound-02-b-choice-2" :label "/v/" :voice-aliases ["v" "vé" "vallée"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-02-b-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-02-b-sound-choice-2"]
                            :expected {:grapheme "b" :phoneme "/b/" :example "bébé" :category :consonant}
                            :reference-answer {:text "b — /b/, comme dans « bébé »"
-                                              :speech-text "bébé"
+                                              :speech-text "bébé" :audio-asset/id "audio-fr-1ecd4d48e02c"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -139,18 +139,18 @@
                        :grapheme-upper "T"
                        :example "tulipe"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « t » dans « tulipe » ?"}}
-                       :speech-text "Écoute le premier son de tulipe"}
+                       :speech-text "Écoute le premier son de tulipe" :audio-asset/id "audio-fr-4e7623bd4c04"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-03-t-choice-0" :label "/d/"}
-                                   {:choice/id "ex-fr-sound-03-t-choice-1" :label "/s/"}
-                                   {:choice/id "ex-fr-sound-03-t-choice-2" :label "/t/"}]}
+                         :choices [{:choice/id "ex-fr-sound-03-t-choice-0" :label "/d/" :voice-aliases ["d" "dé" "dée"]}
+                                   {:choice/id "ex-fr-sound-03-t-choice-1" :label "/s/" :voice-aliases ["s" "esse" "salut"]}
+                                   {:choice/id "ex-fr-sound-03-t-choice-2" :label "/t/" :voice-aliases ["t" "té" "tée"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-03-t-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-03-t-sound-choice-0"]
                            :expected {:grapheme "t" :phoneme "/t/" :example "tulipe" :category :consonant}
                            :reference-answer {:text "t — /t/, comme dans « tulipe »"
-                                              :speech-text "tulipe"
+                                              :speech-text "tulipe" :audio-asset/id "audio-fr-d90255fdc294"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -168,18 +168,18 @@
                        :grapheme-upper "D"
                        :example "dune"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « d » dans « dune » ?"}}
-                       :speech-text "Écoute le premier son de dune"}
+                       :speech-text "Écoute le premier son de dune" :audio-asset/id "audio-fr-ccb1fe0497b2"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-04-d-choice-0" :label "/d/"}
-                                   {:choice/id "ex-fr-sound-04-d-choice-1" :label "/t/"}
-                                   {:choice/id "ex-fr-sound-04-d-choice-2" :label "/z/"}]}
+                         :choices [{:choice/id "ex-fr-sound-04-d-choice-0" :label "/d/" :voice-aliases ["d" "dé" "dée"]}
+                                   {:choice/id "ex-fr-sound-04-d-choice-1" :label "/t/" :voice-aliases ["t" "té" "tée"]}
+                                   {:choice/id "ex-fr-sound-04-d-choice-2" :label "/z/" :voice-aliases ["z" "zède" "zèbre"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-04-d-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-04-d-sound-choice-1"]
                            :expected {:grapheme "d" :phoneme "/d/" :example "dune" :category :consonant}
                            :reference-answer {:text "d — /d/, comme dans « dune »"
-                                              :speech-text "dune"
+                                              :speech-text "dune" :audio-asset/id "audio-fr-ab906be12ca6"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -197,18 +197,18 @@
                        :grapheme-upper "C"
                        :example "cas"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « c » dans « cas » ?"}}
-                       :speech-text "Écoute le premier son de cas"}
+                       :speech-text "Écoute le premier son de cas" :audio-asset/id "audio-fr-7c02af5df382"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-05-k-choice-0" :label "/ɡ/"}
-                                   {:choice/id "ex-fr-sound-05-k-choice-1" :label "/k/"}
-                                   {:choice/id "ex-fr-sound-05-k-choice-2" :label "/ʃ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-05-k-choice-0" :label "/ɡ/" :voice-aliases ["g" "gé" "gare"]}
+                                   {:choice/id "ex-fr-sound-05-k-choice-1" :label "/k/" :voice-aliases ["k" "ka" "cas" "c" "cé"]}
+                                   {:choice/id "ex-fr-sound-05-k-choice-2" :label "/ʃ/" :voice-aliases ["ch" "chat" "èche"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-05-k-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-05-k-sound-choice-2"]
                            :expected {:grapheme "c" :phoneme "/k/" :example "cas" :category :consonant}
                            :reference-answer {:text "c — /k/, comme dans « cas »"
-                                              :speech-text "cas"
+                                              :speech-text "cas" :audio-asset/id "audio-fr-0ab2b186c3d0"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -226,18 +226,18 @@
                        :grapheme-upper "G"
                        :example "gare"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « g » dans « gare » ?"}}
-                       :speech-text "Écoute le premier son de gare"}
+                       :speech-text "Écoute le premier son de gare" :audio-asset/id "audio-fr-e40f15538179"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-06-g-choice-0" :label "/k/"}
-                                   {:choice/id "ex-fr-sound-06-g-choice-1" :label "/ʒ/"}
-                                   {:choice/id "ex-fr-sound-06-g-choice-2" :label "/ɡ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-06-g-choice-0" :label "/k/" :voice-aliases ["k" "ka" "cas" "c" "cé"]}
+                                   {:choice/id "ex-fr-sound-06-g-choice-1" :label "/ʒ/" :voice-aliases ["j" "ji" "jour"]}
+                                   {:choice/id "ex-fr-sound-06-g-choice-2" :label "/ɡ/" :voice-aliases ["g" "gé" "gare"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-06-g-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-06-g-sound-choice-0"]
                            :expected {:grapheme "g" :phoneme "/ɡ/" :example "gare" :category :consonant}
                            :reference-answer {:text "g — /ɡ/, comme dans « gare »"
-                                              :speech-text "gare"
+                                              :speech-text "gare" :audio-asset/id "audio-fr-dc8e5e575bf8"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -255,18 +255,18 @@
                        :grapheme-upper "F"
                        :example "famille"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « f » dans « famille » ?"}}
-                       :speech-text "Écoute le premier son de famille"}
+                       :speech-text "Écoute le premier son de famille" :audio-asset/id "audio-fr-5ce4f55b31d3"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-07-f-choice-0" :label "/f/"}
-                                   {:choice/id "ex-fr-sound-07-f-choice-1" :label "/v/"}
-                                   {:choice/id "ex-fr-sound-07-f-choice-2" :label "/s/"}]}
+                         :choices [{:choice/id "ex-fr-sound-07-f-choice-0" :label "/f/" :voice-aliases ["f" "effe" "famille"]}
+                                   {:choice/id "ex-fr-sound-07-f-choice-1" :label "/v/" :voice-aliases ["v" "vé" "vallée"]}
+                                   {:choice/id "ex-fr-sound-07-f-choice-2" :label "/s/" :voice-aliases ["s" "esse" "salut"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-07-f-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-07-f-sound-choice-1"]
                            :expected {:grapheme "f" :phoneme "/f/" :example "famille" :category :consonant}
                            :reference-answer {:text "f — /f/, comme dans « famille »"
-                                              :speech-text "famille"
+                                              :speech-text "famille" :audio-asset/id "audio-fr-abd6a5db86b7"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -284,18 +284,18 @@
                        :grapheme-upper "V"
                        :example "vallée"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « v » dans « vallée » ?"}}
-                       :speech-text "Écoute le premier son de vallée"}
+                       :speech-text "Écoute le premier son de vallée" :audio-asset/id "audio-fr-c17ebd24b6a9"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-08-v-choice-0" :label "/f/"}
-                                   {:choice/id "ex-fr-sound-08-v-choice-1" :label "/v/"}
-                                   {:choice/id "ex-fr-sound-08-v-choice-2" :label "/z/"}]}
+                         :choices [{:choice/id "ex-fr-sound-08-v-choice-0" :label "/f/" :voice-aliases ["f" "effe" "famille"]}
+                                   {:choice/id "ex-fr-sound-08-v-choice-1" :label "/v/" :voice-aliases ["v" "vé" "vallée"]}
+                                   {:choice/id "ex-fr-sound-08-v-choice-2" :label "/z/" :voice-aliases ["z" "zède" "zèbre"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-08-v-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-08-v-sound-choice-2"]
                            :expected {:grapheme "v" :phoneme "/v/" :example "vallée" :category :consonant}
                            :reference-answer {:text "v — /v/, comme dans « vallée »"
-                                              :speech-text "vallée"
+                                              :speech-text "vallée" :audio-asset/id "audio-fr-d2b045420601"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -313,18 +313,18 @@
                        :grapheme-upper "S"
                        :example "salut"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « s » dans « salut » ?"}}
-                       :speech-text "Écoute le premier son de salut"}
+                       :speech-text "Écoute le premier son de salut" :audio-asset/id "audio-fr-3367f61a2c7b"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-09-s-choice-0" :label "/z/"}
-                                   {:choice/id "ex-fr-sound-09-s-choice-1" :label "/ʃ/"}
-                                   {:choice/id "ex-fr-sound-09-s-choice-2" :label "/s/"}]}
+                         :choices [{:choice/id "ex-fr-sound-09-s-choice-0" :label "/z/" :voice-aliases ["z" "zède" "zèbre"]}
+                                   {:choice/id "ex-fr-sound-09-s-choice-1" :label "/ʃ/" :voice-aliases ["ch" "chat" "èche"]}
+                                   {:choice/id "ex-fr-sound-09-s-choice-2" :label "/s/" :voice-aliases ["s" "esse" "salut"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-09-s-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-09-s-sound-choice-0"]
                            :expected {:grapheme "s" :phoneme "/s/" :example "salut" :category :consonant}
                            :reference-answer {:text "s — /s/, comme dans « salut »"
-                                              :speech-text "salut"
+                                              :speech-text "salut" :audio-asset/id "audio-fr-ec9c3a34e791"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -342,18 +342,18 @@
                        :grapheme-upper "Z"
                        :example "zèbre"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « z » dans « zèbre » ?"}}
-                       :speech-text "Écoute le premier son de zèbre"}
+                       :speech-text "Écoute le premier son de zèbre" :audio-asset/id "audio-fr-fa21e139934d"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-10-z-choice-0" :label "/z/"}
-                                   {:choice/id "ex-fr-sound-10-z-choice-1" :label "/s/"}
-                                   {:choice/id "ex-fr-sound-10-z-choice-2" :label "/ʒ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-10-z-choice-0" :label "/z/" :voice-aliases ["z" "zède" "zèbre"]}
+                                   {:choice/id "ex-fr-sound-10-z-choice-1" :label "/s/" :voice-aliases ["s" "esse" "salut"]}
+                                   {:choice/id "ex-fr-sound-10-z-choice-2" :label "/ʒ/" :voice-aliases ["j" "ji" "jour"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-10-z-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-10-z-sound-choice-1"]
                            :expected {:grapheme "z" :phoneme "/z/" :example "zèbre" :category :consonant}
                            :reference-answer {:text "z — /z/, comme dans « zèbre »"
-                                              :speech-text "zèbre"
+                                              :speech-text "zèbre" :audio-asset/id "audio-fr-619e797fde75"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -371,18 +371,18 @@
                        :grapheme-upper "CH"
                        :example "chat"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « ch » dans « chat » ?"}}
-                       :speech-text "Écoute le premier son de chat"}
+                       :speech-text "Écoute le premier son de chat" :audio-asset/id "audio-fr-a56d783c9954"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-11-ch-choice-0" :label "/ʒ/"}
-                                   {:choice/id "ex-fr-sound-11-ch-choice-1" :label "/ʃ/"}
-                                   {:choice/id "ex-fr-sound-11-ch-choice-2" :label "/s/"}]}
+                         :choices [{:choice/id "ex-fr-sound-11-ch-choice-0" :label "/ʒ/" :voice-aliases ["j" "ji" "jour"]}
+                                   {:choice/id "ex-fr-sound-11-ch-choice-1" :label "/ʃ/" :voice-aliases ["ch" "chat" "èche"]}
+                                   {:choice/id "ex-fr-sound-11-ch-choice-2" :label "/s/" :voice-aliases ["s" "esse" "salut"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-11-ch-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-11-ch-sound-choice-2"]
                            :expected {:grapheme "ch" :phoneme "/ʃ/" :example "chat" :category :consonant}
                            :reference-answer {:text "ch — /ʃ/, comme dans « chat »"
-                                              :speech-text "chat"
+                                              :speech-text "chat" :audio-asset/id "audio-fr-31e06f7d89fe"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -400,18 +400,18 @@
                        :grapheme-upper "J"
                        :example "jour"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « j » dans « jour » ?"}}
-                       :speech-text "Écoute le premier son de jour"}
+                       :speech-text "Écoute le premier son de jour" :audio-asset/id "audio-fr-c240e5b74cdf"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-12-j-choice-0" :label "/ʃ/"}
-                                   {:choice/id "ex-fr-sound-12-j-choice-1" :label "/z/"}
-                                   {:choice/id "ex-fr-sound-12-j-choice-2" :label "/ʒ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-12-j-choice-0" :label "/ʃ/" :voice-aliases ["ch" "chat" "èche"]}
+                                   {:choice/id "ex-fr-sound-12-j-choice-1" :label "/z/" :voice-aliases ["z" "zède" "zèbre"]}
+                                   {:choice/id "ex-fr-sound-12-j-choice-2" :label "/ʒ/" :voice-aliases ["j" "ji" "jour"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-12-j-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-12-j-sound-choice-0"]
                            :expected {:grapheme "j" :phoneme "/ʒ/" :example "jour" :category :consonant}
                            :reference-answer {:text "j — /ʒ/, comme dans « jour »"
-                                              :speech-text "jour"
+                                              :speech-text "jour" :audio-asset/id "audio-fr-b5977b836b44"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -429,18 +429,18 @@
                        :grapheme-upper "M"
                        :example "maman"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « m » dans « maman » ?"}}
-                       :speech-text "Écoute le premier son de maman"}
+                       :speech-text "Écoute le premier son de maman" :audio-asset/id "audio-fr-c4872ec65dfb"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-13-m-choice-0" :label "/m/"}
-                                   {:choice/id "ex-fr-sound-13-m-choice-1" :label "/n/"}
-                                   {:choice/id "ex-fr-sound-13-m-choice-2" :label "/ɲ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-13-m-choice-0" :label "/m/" :voice-aliases ["m" "emme" "maman"]}
+                                   {:choice/id "ex-fr-sound-13-m-choice-1" :label "/n/" :voice-aliases ["n" "enne" "non"]}
+                                   {:choice/id "ex-fr-sound-13-m-choice-2" :label "/ɲ/" :voice-aliases ["gn" "gne" "gnome"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-13-m-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-13-m-sound-choice-1"]
                            :expected {:grapheme "m" :phoneme "/m/" :example "maman" :category :consonant}
                            :reference-answer {:text "m — /m/, comme dans « maman »"
-                                              :speech-text "maman"
+                                              :speech-text "maman" :audio-asset/id "audio-fr-d271a04383ca"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -458,18 +458,18 @@
                        :grapheme-upper "N"
                        :example "non"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « n » dans « non » ?"}}
-                       :speech-text "Écoute le premier son de non"}
+                       :speech-text "Écoute le premier son de non" :audio-asset/id "audio-fr-8c5d6368cc5f"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-14-n-choice-0" :label "/m/"}
-                                   {:choice/id "ex-fr-sound-14-n-choice-1" :label "/n/"}
-                                   {:choice/id "ex-fr-sound-14-n-choice-2" :label "/ɲ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-14-n-choice-0" :label "/m/" :voice-aliases ["m" "emme" "maman"]}
+                                   {:choice/id "ex-fr-sound-14-n-choice-1" :label "/n/" :voice-aliases ["n" "enne" "non"]}
+                                   {:choice/id "ex-fr-sound-14-n-choice-2" :label "/ɲ/" :voice-aliases ["gn" "gne" "gnome"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-14-n-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-14-n-sound-choice-2"]
                            :expected {:grapheme "n" :phoneme "/n/" :example "non" :category :consonant}
                            :reference-answer {:text "n — /n/, comme dans « non »"
-                                              :speech-text "non"
+                                              :speech-text "non" :audio-asset/id "audio-fr-bcee72e6df5d"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -487,18 +487,18 @@
                        :grapheme-upper "GN"
                        :example "gnome"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « gn » dans « gnome » ?"}}
-                       :speech-text "Écoute le premier son de gnome"}
+                       :speech-text "Écoute le premier son de gnome" :audio-asset/id "audio-fr-de1ac6058047"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-15-gn-choice-0" :label "/n/"}
-                                   {:choice/id "ex-fr-sound-15-gn-choice-1" :label "/m/"}
-                                   {:choice/id "ex-fr-sound-15-gn-choice-2" :label "/ɲ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-15-gn-choice-0" :label "/n/" :voice-aliases ["n" "enne" "non"]}
+                                   {:choice/id "ex-fr-sound-15-gn-choice-1" :label "/m/" :voice-aliases ["m" "emme" "maman"]}
+                                   {:choice/id "ex-fr-sound-15-gn-choice-2" :label "/ɲ/" :voice-aliases ["gn" "gne" "gnome"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-15-gn-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-15-gn-sound-choice-0"]
                            :expected {:grapheme "gn" :phoneme "/ɲ/" :example "gnome" :category :consonant}
                            :reference-answer {:text "gn — /ɲ/, comme dans « gnome »"
-                                              :speech-text "gnome"
+                                              :speech-text "gnome" :audio-asset/id "audio-fr-7efe6b06e7c7"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -516,18 +516,18 @@
                        :grapheme-upper "L"
                        :example "lune"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « l » dans « lune » ?"}}
-                       :speech-text "Écoute le premier son de lune"}
+                       :speech-text "Écoute le premier son de lune" :audio-asset/id "audio-fr-b17d447fb3ac"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-16-l-choice-0" :label "/l/"}
-                                   {:choice/id "ex-fr-sound-16-l-choice-1" :label "/ʁ/"}
-                                   {:choice/id "ex-fr-sound-16-l-choice-2" :label "/n/"}]}
+                         :choices [{:choice/id "ex-fr-sound-16-l-choice-0" :label "/l/" :voice-aliases ["l" "elle" "lune"]}
+                                   {:choice/id "ex-fr-sound-16-l-choice-1" :label "/ʁ/" :voice-aliases ["r" "erre" "rouge"]}
+                                   {:choice/id "ex-fr-sound-16-l-choice-2" :label "/n/" :voice-aliases ["n" "enne" "non"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-16-l-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-16-l-sound-choice-1"]
                            :expected {:grapheme "l" :phoneme "/l/" :example "lune" :category :consonant}
                            :reference-answer {:text "l — /l/, comme dans « lune »"
-                                              :speech-text "lune"
+                                              :speech-text "lune" :audio-asset/id "audio-fr-5c7f259c35a0"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -545,18 +545,18 @@
                        :grapheme-upper "R"
                        :example "rouge"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « r » dans « rouge » ?"}}
-                       :speech-text "Écoute le premier son de rouge"}
+                       :speech-text "Écoute le premier son de rouge" :audio-asset/id "audio-fr-d7cfe7c5bdc7"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-17-r-choice-0" :label "/l/"}
-                                   {:choice/id "ex-fr-sound-17-r-choice-1" :label "/ʁ/"}
-                                   {:choice/id "ex-fr-sound-17-r-choice-2" :label "/v/"}]}
+                         :choices [{:choice/id "ex-fr-sound-17-r-choice-0" :label "/l/" :voice-aliases ["l" "elle" "lune"]}
+                                   {:choice/id "ex-fr-sound-17-r-choice-1" :label "/ʁ/" :voice-aliases ["r" "erre" "rouge"]}
+                                   {:choice/id "ex-fr-sound-17-r-choice-2" :label "/v/" :voice-aliases ["v" "vé" "vallée"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-17-r-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-17-r-sound-choice-2"]
                            :expected {:grapheme "r" :phoneme "/ʁ/" :example "rouge" :category :consonant}
                            :reference-answer {:text "r — /ʁ/, comme dans « rouge »"
-                                              :speech-text "rouge"
+                                              :speech-text "rouge" :audio-asset/id "audio-fr-36d8324d1b77"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -574,18 +574,18 @@
                        :grapheme-upper "Y"
                        :example "yeux"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « y » dans « yeux » ?"}}
-                       :speech-text "Écoute le premier son de yeux"}
+                       :speech-text "Écoute le premier son de yeux" :audio-asset/id "audio-fr-537f78276d8d"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-18-y-choice-0" :label "/ɥ/"}
-                                   {:choice/id "ex-fr-sound-18-y-choice-1" :label "/w/"}
-                                   {:choice/id "ex-fr-sound-18-y-choice-2" :label "/j/"}]}
+                         :choices [{:choice/id "ex-fr-sound-18-y-choice-0" :label "/ɥ/" :voice-aliases ["ui" "huit" "lui"]}
+                                   {:choice/id "ex-fr-sound-18-y-choice-1" :label "/w/" :voice-aliases ["w" "double vé" "week-end" "oui"]}
+                                   {:choice/id "ex-fr-sound-18-y-choice-2" :label "/j/" :voice-aliases ["y" "yeux" "yod"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-18-y-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-18-y-sound-choice-0"]
                            :expected {:grapheme "y" :phoneme "/j/" :example "yeux" :category :consonant}
                            :reference-answer {:text "y — /j/, comme dans « yeux »"
-                                              :speech-text "yeux"
+                                              :speech-text "yeux" :audio-asset/id "audio-fr-62f6f9f5f966"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -603,18 +603,18 @@
                        :grapheme-upper "W"
                        :example "week-end"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « w » dans « week-end » ?"}}
-                       :speech-text "Écoute le premier son de week-end"}
+                       :speech-text "Écoute le premier son de week-end" :audio-asset/id "audio-fr-e486d677a123"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-19-w-choice-0" :label "/w/"}
-                                   {:choice/id "ex-fr-sound-19-w-choice-1" :label "/v/"}
-                                   {:choice/id "ex-fr-sound-19-w-choice-2" :label "/j/"}]}
+                         :choices [{:choice/id "ex-fr-sound-19-w-choice-0" :label "/w/" :voice-aliases ["w" "double vé" "week-end" "oui"]}
+                                   {:choice/id "ex-fr-sound-19-w-choice-1" :label "/v/" :voice-aliases ["v" "vé" "vallée"]}
+                                   {:choice/id "ex-fr-sound-19-w-choice-2" :label "/j/" :voice-aliases ["y" "yeux" "yod"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-19-w-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-19-w-sound-choice-1"]
                            :expected {:grapheme "w" :phoneme "/w/" :example "week-end" :category :consonant}
                            :reference-answer {:text "w — /w/, comme dans « week-end »"
-                                              :speech-text "week-end"
+                                              :speech-text "week-end" :audio-asset/id "audio-fr-18d41188eee7"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -632,18 +632,18 @@
                        :grapheme-upper "UI"
                        :example "huit"
                        :instruction/i18n {"fr-FR" {:text "Quel son entends-tu au début de « huit » ? Dans « ui », /ɥ/ est suivi de /i/."}}
-                       :speech-text "Écoute le premier son de huit"}
+                       :speech-text "Écoute le premier son de huit" :audio-asset/id "audio-fr-110670015b1d"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-20-ui-choice-0" :label "/y/"}
-                                   {:choice/id "ex-fr-sound-20-ui-choice-1" :label "/ɥ/"}
-                                   {:choice/id "ex-fr-sound-20-ui-choice-2" :label "/j/"}]}
+                         :choices [{:choice/id "ex-fr-sound-20-ui-choice-0" :label "/y/" :voice-aliases ["u" "lu" "lune"]}
+                                   {:choice/id "ex-fr-sound-20-ui-choice-1" :label "/ɥ/" :voice-aliases ["ui" "huit" "lui"]}
+                                   {:choice/id "ex-fr-sound-20-ui-choice-2" :label "/j/" :voice-aliases ["y" "yeux" "yod"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-20-ui-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-20-ui-sound-choice-2"]
                            :expected {:grapheme "ui" :phoneme "/ɥ/" :example "huit" :category :consonant :sequence "/ɥi/"}
                            :reference-answer {:text "ui — /ɥ/ puis /i/ dans « huit »"
-                                              :speech-text "huit"
+                                              :speech-text "huit" :audio-asset/id "audio-fr-42761d9a2ec4"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -661,18 +661,18 @@
                        :grapheme-upper "I"
                        :example "ici"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « i » dans « ici » ?"}}
-                       :speech-text "Écoute la voyelle d’ici"}
+                       :speech-text "Écoute la voyelle d’ici" :audio-asset/id "audio-fr-cbc078a499c3"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-21-i-choice-0" :label "/y/"}
-                                   {:choice/id "ex-fr-sound-21-i-choice-1" :label "/e/"}
-                                   {:choice/id "ex-fr-sound-21-i-choice-2" :label "/i/"}]}
+                         :choices [{:choice/id "ex-fr-sound-21-i-choice-0" :label "/y/" :voice-aliases ["u" "lu" "lune"]}
+                                   {:choice/id "ex-fr-sound-21-i-choice-1" :label "/e/" :voice-aliases ["é" "été" "et"]}
+                                   {:choice/id "ex-fr-sound-21-i-choice-2" :label "/i/" :voice-aliases ["i" "ici"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-21-i-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-21-i-sound-choice-0"]
                            :expected {:grapheme "i" :phoneme "/i/" :example "ici" :category :oral-vowel}
                            :reference-answer {:text "i — /i/, comme dans « ici »"
-                                              :speech-text "ici"
+                                              :speech-text "ici" :audio-asset/id "audio-fr-af133f1c3385"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -690,18 +690,18 @@
                        :grapheme-upper "U"
                        :example "lune"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « u » dans « lune » ?"}}
-                       :speech-text "Écoute la voyelle de lune"}
+                       :speech-text "Écoute la voyelle de lune" :audio-asset/id "audio-fr-70f4fcc97ced"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-22-u-choice-0" :label "/y/"}
-                                   {:choice/id "ex-fr-sound-22-u-choice-1" :label "/i/"}
-                                   {:choice/id "ex-fr-sound-22-u-choice-2" :label "/ɥ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-22-u-choice-0" :label "/y/" :voice-aliases ["u" "lu" "lune"]}
+                                   {:choice/id "ex-fr-sound-22-u-choice-1" :label "/i/" :voice-aliases ["i" "ici"]}
+                                   {:choice/id "ex-fr-sound-22-u-choice-2" :label "/ɥ/" :voice-aliases ["ui" "huit" "lui"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-22-u-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-22-u-sound-choice-1"]
                            :expected {:grapheme "u" :phoneme "/y/" :example "lune" :category :oral-vowel}
                            :reference-answer {:text "u — /y/, comme dans « lune »"
-                                              :speech-text "lune"
+                                              :speech-text "lune" :audio-asset/id "audio-fr-5c7f259c35a0"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -719,18 +719,18 @@
                        :grapheme-upper "OU"
                        :example "jou"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « ou » dans « jou » ?"}}
-                       :speech-text "Écoute la voyelle de jou"}
+                       :speech-text "Écoute la voyelle de jou" :audio-asset/id "audio-fr-035074efb81d"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-23-ou-choice-0" :label "/y/"}
-                                   {:choice/id "ex-fr-sound-23-ou-choice-1" :label "/u/"}
-                                   {:choice/id "ex-fr-sound-23-ou-choice-2" :label "/ɔ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-23-ou-choice-0" :label "/y/" :voice-aliases ["u" "lu" "lune"]}
+                                   {:choice/id "ex-fr-sound-23-ou-choice-1" :label "/u/" :voice-aliases ["ou" "jou" "ouh"]}
+                                   {:choice/id "ex-fr-sound-23-ou-choice-2" :label "/ɔ/" :voice-aliases ["o" "porte"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-23-ou-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-23-ou-sound-choice-2"]
                            :expected {:grapheme "ou" :phoneme "/u/" :example "jou" :category :oral-vowel}
                            :reference-answer {:text "ou — /u/, comme dans « jou »"
-                                              :speech-text "jou"
+                                              :speech-text "jou" :audio-asset/id "audio-fr-4ae124a8994d"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -748,18 +748,18 @@
                        :grapheme-upper "É"
                        :example "été"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « é » dans « été » ?"}}
-                       :speech-text "Écoute la voyelle d’été"}
+                       :speech-text "Écoute la voyelle d’été" :audio-asset/id "audio-fr-23e80630f4f1"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-24-e-acute-choice-0" :label "/ɛ/"}
-                                   {:choice/id "ex-fr-sound-24-e-acute-choice-1" :label "/ə/"}
-                                   {:choice/id "ex-fr-sound-24-e-acute-choice-2" :label "/e/"}]}
+                         :choices [{:choice/id "ex-fr-sound-24-e-acute-choice-0" :label "/ɛ/" :voice-aliases ["è" "père" "ai"]}
+                                   {:choice/id "ex-fr-sound-24-e-acute-choice-1" :label "/ə/" :voice-aliases ["e" "le"]}
+                                   {:choice/id "ex-fr-sound-24-e-acute-choice-2" :label "/e/" :voice-aliases ["é" "été" "et"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-24-e-acute-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-24-e-acute-sound-choice-0"]
                            :expected {:grapheme "é" :phoneme "/e/" :example "été" :category :oral-vowel}
                            :reference-answer {:text "é — /e/, comme dans « été »"
-                                              :speech-text "été"
+                                              :speech-text "été" :audio-asset/id "audio-fr-bd010c64132b"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -777,18 +777,18 @@
                        :grapheme-upper "EU"
                        :example "peu"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « eu » dans « peu » ?"}}
-                       :speech-text "Écoute la voyelle de peu"}
+                       :speech-text "Écoute la voyelle de peu" :audio-asset/id "audio-fr-36f16359d80e"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-25-eu-close-choice-0" :label "/ø/"}
-                                   {:choice/id "ex-fr-sound-25-eu-close-choice-1" :label "/œ/"}
-                                   {:choice/id "ex-fr-sound-25-eu-close-choice-2" :label "/o/"}]}
+                         :choices [{:choice/id "ex-fr-sound-25-eu-close-choice-0" :label "/ø/" :voice-aliases ["peu" "euh"]}
+                                   {:choice/id "ex-fr-sound-25-eu-close-choice-1" :label "/œ/" :voice-aliases ["peur" "oeuf"]}
+                                   {:choice/id "ex-fr-sound-25-eu-close-choice-2" :label "/o/" :voice-aliases ["eau" "beau" "au"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-25-eu-close-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-25-eu-close-sound-choice-1"]
                            :expected {:grapheme "eu" :phoneme "/ø/" :example "peu" :category :oral-vowel}
                            :reference-answer {:text "eu — /ø/, comme dans « peu »"
-                                              :speech-text "peu"
+                                              :speech-text "peu" :audio-asset/id "audio-fr-cde09445a70d"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -806,18 +806,18 @@
                        :grapheme-upper "EAU"
                        :example "beau"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « eau » dans « beau » ?"}}
-                       :speech-text "Écoute la voyelle de beau"}
+                       :speech-text "Écoute la voyelle de beau" :audio-asset/id "audio-fr-d16e9e8800e3"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-26-eau-choice-0" :label "/ɔ/"}
-                                   {:choice/id "ex-fr-sound-26-eau-choice-1" :label "/o/"}
-                                   {:choice/id "ex-fr-sound-26-eau-choice-2" :label "/ø/"}]}
+                         :choices [{:choice/id "ex-fr-sound-26-eau-choice-0" :label "/ɔ/" :voice-aliases ["o" "porte"]}
+                                   {:choice/id "ex-fr-sound-26-eau-choice-1" :label "/o/" :voice-aliases ["eau" "beau" "au"]}
+                                   {:choice/id "ex-fr-sound-26-eau-choice-2" :label "/ø/" :voice-aliases ["peu" "euh"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-26-eau-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-26-eau-sound-choice-2"]
                            :expected {:grapheme "eau" :phoneme "/o/" :example "beau" :category :oral-vowel}
                            :reference-answer {:text "eau — /o/, comme dans « beau »"
-                                              :speech-text "beau"
+                                              :speech-text "beau" :audio-asset/id "audio-fr-a6ac558e3cc6"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -835,18 +835,18 @@
                        :grapheme-upper "E"
                        :example "le"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « e » dans « le » ?"}}
-                       :speech-text "Écoute la voyelle de le"}
+                       :speech-text "Écoute la voyelle de le" :audio-asset/id "audio-fr-736335839cb2"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-27-e-schwa-choice-0" :label "/ɛ/"}
-                                   {:choice/id "ex-fr-sound-27-e-schwa-choice-1" :label "/e/"}
-                                   {:choice/id "ex-fr-sound-27-e-schwa-choice-2" :label "/ə/"}]}
+                         :choices [{:choice/id "ex-fr-sound-27-e-schwa-choice-0" :label "/ɛ/" :voice-aliases ["è" "père" "ai"]}
+                                   {:choice/id "ex-fr-sound-27-e-schwa-choice-1" :label "/e/" :voice-aliases ["é" "été" "et"]}
+                                   {:choice/id "ex-fr-sound-27-e-schwa-choice-2" :label "/ə/" :voice-aliases ["e" "le"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-27-e-schwa-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-27-e-schwa-sound-choice-0"]
                            :expected {:grapheme "e" :phoneme "/ə/" :example "le" :category :oral-vowel :variation :elidable}
                            :reference-answer {:text "e — /ə/, comme dans « le » (souvent élidé dans la parole rapide)"
-                                              :speech-text "le"
+                                              :speech-text "le" :audio-asset/id "audio-fr-61098a4bf2a5"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -864,18 +864,18 @@
                        :grapheme-upper "È"
                        :example "père"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « è » dans « père » ?"}}
-                       :speech-text "Écoute la voyelle de père"}
+                       :speech-text "Écoute la voyelle de père" :audio-asset/id "audio-fr-88ea56f37b80"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-28-e-grave-choice-0" :label "/ɛ/"}
-                                   {:choice/id "ex-fr-sound-28-e-grave-choice-1" :label "/e/"}
-                                   {:choice/id "ex-fr-sound-28-e-grave-choice-2" :label "/ɛ̃/"}]}
+                         :choices [{:choice/id "ex-fr-sound-28-e-grave-choice-0" :label "/ɛ/" :voice-aliases ["è" "père" "ai"]}
+                                   {:choice/id "ex-fr-sound-28-e-grave-choice-1" :label "/e/" :voice-aliases ["é" "été" "et"]}
+                                   {:choice/id "ex-fr-sound-28-e-grave-choice-2" :label "/ɛ̃/" :voice-aliases ["in" "ain" "pain"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-28-e-grave-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-28-e-grave-sound-choice-1"]
                            :expected {:grapheme "è" :phoneme "/ɛ/" :example "père" :category :oral-vowel}
                            :reference-answer {:text "è — /ɛ/, comme dans « père »"
-                                              :speech-text "père"
+                                              :speech-text "père" :audio-asset/id "audio-fr-485ef000344c"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -893,18 +893,18 @@
                        :grapheme-upper "EU"
                        :example "peur"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « eu » dans « peur » ?"}}
-                       :speech-text "Écoute la voyelle de peur"}
+                       :speech-text "Écoute la voyelle de peur" :audio-asset/id "audio-fr-642f336f8598"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-29-eu-open-choice-0" :label "/ø/"}
-                                   {:choice/id "ex-fr-sound-29-eu-open-choice-1" :label "/œ/"}
-                                   {:choice/id "ex-fr-sound-29-eu-open-choice-2" :label "/ɔ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-29-eu-open-choice-0" :label "/ø/" :voice-aliases ["peu" "euh"]}
+                                   {:choice/id "ex-fr-sound-29-eu-open-choice-1" :label "/œ/" :voice-aliases ["peur" "oeuf"]}
+                                   {:choice/id "ex-fr-sound-29-eu-open-choice-2" :label "/ɔ/" :voice-aliases ["o" "porte"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-29-eu-open-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-29-eu-open-sound-choice-2"]
                            :expected {:grapheme "eu" :phoneme "/œ/" :example "peur" :category :oral-vowel}
                            :reference-answer {:text "eu — /œ/, comme dans « peur »"
-                                              :speech-text "peur"
+                                              :speech-text "peur" :audio-asset/id "audio-fr-db226a52cd4d"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -922,18 +922,18 @@
                        :grapheme-upper "O"
                        :example "porte"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « o » dans « porte » ?"}}
-                       :speech-text "Écoute la voyelle de porte"}
+                       :speech-text "Écoute la voyelle de porte" :audio-asset/id "audio-fr-cf5ab8786f39"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-30-o-open-choice-0" :label "/o/"}
-                                   {:choice/id "ex-fr-sound-30-o-open-choice-1" :label "/ɑ̃/"}
-                                   {:choice/id "ex-fr-sound-30-o-open-choice-2" :label "/ɔ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-30-o-open-choice-0" :label "/o/" :voice-aliases ["eau" "beau" "au"]}
+                                   {:choice/id "ex-fr-sound-30-o-open-choice-1" :label "/ɑ̃/" :voice-aliases ["an" "ange" "en" "enfant"]}
+                                   {:choice/id "ex-fr-sound-30-o-open-choice-2" :label "/ɔ/" :voice-aliases ["o" "porte"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-30-o-open-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-30-o-open-sound-choice-0"]
                            :expected {:grapheme "o" :phoneme "/ɔ/" :example "porte" :category :oral-vowel}
                            :reference-answer {:text "o — /ɔ/, comme dans « porte »"
-                                              :speech-text "porte"
+                                              :speech-text "porte" :audio-asset/id "audio-fr-002c16d9a884"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -951,18 +951,18 @@
                        :grapheme-upper "A"
                        :example "papa"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « a » dans « papa » ?"}}
-                       :speech-text "Écoute la voyelle de papa"}
+                       :speech-text "Écoute la voyelle de papa" :audio-asset/id "audio-fr-a5baa26e1296"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-31-a-choice-0" :label "/a/"}
-                                   {:choice/id "ex-fr-sound-31-a-choice-1" :label "/ɑ/"}
-                                   {:choice/id "ex-fr-sound-31-a-choice-2" :label "/ɛ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-31-a-choice-0" :label "/a/" :voice-aliases ["a" "papa" "ça"]}
+                                   {:choice/id "ex-fr-sound-31-a-choice-1" :label "/ɑ/" :voice-aliases ["â" "pâte" "patte"]}
+                                   {:choice/id "ex-fr-sound-31-a-choice-2" :label "/ɛ/" :voice-aliases ["è" "père" "ai"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-31-a-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-31-a-sound-choice-1"]
                            :expected {:grapheme "a" :phoneme "/a/" :example "papa" :category :oral-vowel}
                            :reference-answer {:text "a — /a/, comme dans « papa »"
-                                              :speech-text "papa"
+                                              :speech-text "papa" :audio-asset/id "audio-fr-58cc6181518f"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -980,18 +980,18 @@
                        :grapheme-upper "Â"
                        :example "pâte"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « â » dans « pâte » ?"}}
-                       :speech-text "Écoute la voyelle de pâte"}
+                       :speech-text "Écoute la voyelle de pâte" :audio-asset/id "audio-fr-2b4e5e7c1ebe"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-32-a-back-choice-0" :label "/a/"}
-                                   {:choice/id "ex-fr-sound-32-a-back-choice-1" :label "/ɑ/"}
-                                   {:choice/id "ex-fr-sound-32-a-back-choice-2" :label "/ɑ̃/"}]}
+                         :choices [{:choice/id "ex-fr-sound-32-a-back-choice-0" :label "/a/" :voice-aliases ["a" "papa" "ça"]}
+                                   {:choice/id "ex-fr-sound-32-a-back-choice-1" :label "/ɑ/" :voice-aliases ["â" "pâte" "patte"]}
+                                   {:choice/id "ex-fr-sound-32-a-back-choice-2" :label "/ɑ̃/" :voice-aliases ["an" "ange" "en" "enfant"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-32-a-back-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-32-a-back-sound-choice-2"]
                            :expected {:grapheme "â" :phoneme "/ɑ/" :example "pâte" :category :oral-vowel :variation :accent-dependent}
                            :reference-answer {:text "â — /ɑ/, comme dans « pâte » (distinction selon l’accent)"
-                                              :speech-text "pâte"
+                                              :speech-text "pâte" :audio-asset/id "audio-fr-852602988660"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -1009,18 +1009,18 @@
                        :grapheme-upper "AIN"
                        :example "pain"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « ain » dans « pain » ?"}}
-                       :speech-text "Écoute la voyelle de pain"}
+                       :speech-text "Écoute la voyelle de pain" :audio-asset/id "audio-fr-8089d57fd874"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-33-ain-choice-0" :label "/ɑ̃/"}
-                                   {:choice/id "ex-fr-sound-33-ain-choice-1" :label "/œ̃/"}
-                                   {:choice/id "ex-fr-sound-33-ain-choice-2" :label "/ɛ̃/"}]}
+                         :choices [{:choice/id "ex-fr-sound-33-ain-choice-0" :label "/ɑ̃/" :voice-aliases ["an" "ange" "en" "enfant"]}
+                                   {:choice/id "ex-fr-sound-33-ain-choice-1" :label "/œ̃/" :voice-aliases ["un" "brun"]}
+                                   {:choice/id "ex-fr-sound-33-ain-choice-2" :label "/ɛ̃/" :voice-aliases ["in" "ain" "pain"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-33-ain-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-33-ain-sound-choice-0"]
                            :expected {:grapheme "ain" :phoneme "/ɛ̃/" :example "pain" :category :nasal-vowel}
                            :reference-answer {:text "ain — /ɛ̃/, comme dans « pain »"
-                                              :speech-text "pain"
+                                              :speech-text "pain" :audio-asset/id "audio-fr-5c78c8e7160e"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -1038,18 +1038,18 @@
                        :grapheme-upper "AN"
                        :example "ange"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « an » dans « ange » ?"}}
-                       :speech-text "Écoute la voyelle d’ange"}
+                       :speech-text "Écoute la voyelle d’ange" :audio-asset/id "audio-fr-48a39661a528"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-34-an-choice-0" :label "/ɑ̃/"}
-                                   {:choice/id "ex-fr-sound-34-an-choice-1" :label "/ɔ̃/"}
-                                   {:choice/id "ex-fr-sound-34-an-choice-2" :label "/ɛ̃/"}]}
+                         :choices [{:choice/id "ex-fr-sound-34-an-choice-0" :label "/ɑ̃/" :voice-aliases ["an" "ange" "en" "enfant"]}
+                                   {:choice/id "ex-fr-sound-34-an-choice-1" :label "/ɔ̃/" :voice-aliases ["on" "nom" "bon"]}
+                                   {:choice/id "ex-fr-sound-34-an-choice-2" :label "/ɛ̃/" :voice-aliases ["in" "ain" "pain"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-34-an-choice-0"]
                            :sound-choice-ids ["ex-fr-sound-34-an-sound-choice-1"]
                            :expected {:grapheme "an" :phoneme "/ɑ̃/" :example "ange" :category :nasal-vowel}
                            :reference-answer {:text "an — /ɑ̃/, comme dans « ange »"
-                                              :speech-text "ange"
+                                              :speech-text "ange" :audio-asset/id "audio-fr-e6de05506b00"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -1067,18 +1067,18 @@
                        :grapheme-upper "ON"
                        :example "nom"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « on » dans « nom » ?"}}
-                       :speech-text "Écoute la voyelle de nom"}
+                       :speech-text "Écoute la voyelle de nom" :audio-asset/id "audio-fr-7936b1d95a9e"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-35-on-choice-0" :label "/ɑ̃/"}
-                                   {:choice/id "ex-fr-sound-35-on-choice-1" :label "/ɔ̃/"}
-                                   {:choice/id "ex-fr-sound-35-on-choice-2" :label "/ɔ/"}]}
+                         :choices [{:choice/id "ex-fr-sound-35-on-choice-0" :label "/ɑ̃/" :voice-aliases ["an" "ange" "en" "enfant"]}
+                                   {:choice/id "ex-fr-sound-35-on-choice-1" :label "/ɔ̃/" :voice-aliases ["on" "nom" "bon"]}
+                                   {:choice/id "ex-fr-sound-35-on-choice-2" :label "/ɔ/" :voice-aliases ["o" "porte"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-35-on-choice-1"]
                            :sound-choice-ids ["ex-fr-sound-35-on-sound-choice-2"]
                            :expected {:grapheme "on" :phoneme "/ɔ̃/" :example "nom" :category :nasal-vowel}
                            :reference-answer {:text "on — /ɔ̃/, comme dans « nom »"
-                                              :speech-text "nom"
+                                              :speech-text "nom" :audio-asset/id "audio-fr-2f588afe14a6"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -1096,18 +1096,18 @@
                        :grapheme-upper "UN"
                        :example "brun"
                        :instruction/i18n {"fr-FR" {:text "Quel son fait « un » dans « brun » ?"}}
-                       :speech-text "Écoute la voyelle de brun"}
+                       :speech-text "Écoute la voyelle de brun" :audio-asset/id "audio-fr-a7a67760a5ab"}
               :response {:modes [:choice]
-                         :choices [{:choice/id "ex-fr-sound-36-un-choice-0" :label "/ɛ̃/"}
-                                   {:choice/id "ex-fr-sound-36-un-choice-1" :label "/œ/"}
-                                   {:choice/id "ex-fr-sound-36-un-choice-2" :label "/œ̃/"}]}
+                         :choices [{:choice/id "ex-fr-sound-36-un-choice-0" :label "/ɛ̃/" :voice-aliases ["in" "ain" "pain"]}
+                                   {:choice/id "ex-fr-sound-36-un-choice-1" :label "/œ/" :voice-aliases ["peur" "oeuf"]}
+                                   {:choice/id "ex-fr-sound-36-un-choice-2" :label "/œ̃/" :voice-aliases ["un" "brun"]}]}
               :answer-key {:choice-ids ["ex-fr-sound-36-un-choice-2"]
                            :sound-choice-ids ["ex-fr-sound-36-un-sound-choice-0"]
                            :expected {:grapheme "un" :phoneme "/œ̃/" :example "brun" :category :nasal-vowel :variation :accent-dependent}
                            :reference-answer {:text "un — /œ̃/, comme dans « brun » (souvent confondu avec /ɛ̃/)"
-                                              :speech-text "brun"
+                                              :speech-text "brun" :audio-asset/id "audio-fr-3fa8a7bba5a6"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :mixed :font-family "system-ui"
@@ -1124,7 +1124,7 @@
                        :word "moi"
                        :grapheme "oi"
                        :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « moi » ?"}}
-                       :speech-text "moi"}
+                       :speech-text "moi" :audio-asset/id "audio-fr-a4f0e1d1b5eb"}
               :response {:modes [:choice]
                          :choices [{:choice/id "ex-fr-moi-choice-wa" :label "/wa/"}
                                    {:choice/id "ex-fr-moi-choice-u" :label "/u/"}
@@ -1132,9 +1132,9 @@
               :answer-key {:choice-ids ["ex-fr-moi-choice-wa"]
                            :expected {:word "moi" :grapheme "oi" :phoneme "/wa/"}
                            :reference-answer {:text "moi — /mwa/"
-                                              :speech-text "moi"
+                                              :speech-text "moi" :audio-asset/id "audio-fr-a4f0e1d1b5eb"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
@@ -1148,7 +1148,7 @@
                        :word "toi"
                        :grapheme "oi"
                        :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « toi » ?"}}
-                       :speech-text "toi"}
+                       :speech-text "toi" :audio-asset/id "audio-fr-d19cc6e906a1"}
               :response {:modes [:choice]
                          :choices [{:choice/id "ex-fr-toi-choice-wa" :label "/wa/"}
                                    {:choice/id "ex-fr-toi-choice-u" :label "/u/"}
@@ -1156,9 +1156,9 @@
               :answer-key {:choice-ids ["ex-fr-toi-choice-wa"]
                            :expected {:word "toi" :grapheme "oi" :phoneme "/wa/"}
                            :reference-answer {:text "toi — /twa/"
-                                              :speech-text "toi"
+                                              :speech-text "toi" :audio-asset/id "audio-fr-d19cc6e906a1"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
@@ -1172,7 +1172,7 @@
                        :word "roi"
                        :grapheme "oi"
                        :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « roi » ?"}}
-                       :speech-text "roi"}
+                       :speech-text "roi" :audio-asset/id "audio-fr-23c8f1bdd488"}
               :response {:modes [:choice]
                          :choices [{:choice/id "ex-fr-roi-choice-wa" :label "/wa/"}
                                    {:choice/id "ex-fr-roi-choice-o" :label "/o/"}
@@ -1180,9 +1180,9 @@
               :answer-key {:choice-ids ["ex-fr-roi-choice-wa"]
                            :expected {:word "roi" :grapheme "oi" :phoneme "/wa/"}
                            :reference-answer {:text "roi — /ʁwa/"
-                                              :speech-text "roi"
+                                              :speech-text "roi" :audio-asset/id "audio-fr-23c8f1bdd488"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
@@ -1196,7 +1196,7 @@
                        :word "jour"
                        :grapheme "ou"
                        :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « jour » ?"}}
-                       :speech-text "jour"}
+                       :speech-text "jour" :audio-asset/id "audio-fr-b5977b836b44"}
               :response {:modes [:choice]
                          :choices [{:choice/id "ex-fr-jour-choice-u" :label "/u/"}
                                    {:choice/id "ex-fr-jour-choice-wa" :label "/wa/"}
@@ -1204,9 +1204,9 @@
               :answer-key {:choice-ids ["ex-fr-jour-choice-u"]
                            :expected {:word "jour" :grapheme "ou" :phoneme "/u/"}
                            :reference-answer {:text "jour — /ʒuʁ/"
-                                              :speech-text "jour"
+                                              :speech-text "jour" :audio-asset/id "audio-fr-b5977b836b44"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
@@ -1220,7 +1220,7 @@
                        :word "pain"
                        :grapheme "ain"
                        :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « pain » ?"}}
-                       :speech-text "pain"}
+                       :speech-text "pain" :audio-asset/id "audio-fr-5c78c8e7160e"}
               :response {:modes [:choice]
                          :choices [{:choice/id "ex-fr-pain-choice-e" :label "/ɛ̃/"}
                                    {:choice/id "ex-fr-pain-choice-an" :label "/ɑ̃/"}
@@ -1228,9 +1228,9 @@
               :answer-key {:choice-ids ["ex-fr-pain-choice-e"]
                            :expected {:word "pain" :grapheme "ain" :phoneme "/ɛ̃/"}
                            :reference-answer {:text "pain — /pɛ̃/"
-                                              :speech-text "pain"
+                                              :speech-text "pain" :audio-asset/id "audio-fr-5c78c8e7160e"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
@@ -1244,7 +1244,7 @@
                        :word "beau"
                        :grapheme "eau"
                        :instruction/i18n {"fr-FR" {:text "Quel son entends-tu dans « beau » ?"}}
-                       :speech-text "beau"}
+                       :speech-text "beau" :audio-asset/id "audio-fr-a6ac558e3cc6"}
               :response {:modes [:choice]
                          :choices [{:choice/id "ex-fr-beau-choice-o" :label "/o/"}
                                    {:choice/id "ex-fr-beau-choice-wa" :label "/wa/"}
@@ -1252,14 +1252,1475 @@
               :answer-key {:choice-ids ["ex-fr-beau-choice-o"]
                            :expected {:word "beau" :grapheme "eau" :phoneme "/o/"}
                            :reference-answer {:text "beau — /bo/"
-                                              :speech-text "beau"
+                                              :speech-text "beau" :audio-asset/id "audio-fr-a6ac558e3cc6"
                                               :locale "fr-FR"
-                                              :audio-engine :browser-tts
+                                              :audio-engine :author-supplied
                                               :review-status :draft}}
               :grading {:method :exact-choice :grader/version "reading-fr-1"}
               :presentation {:case :lower :font-family "system-ui"}
               :hints []}]
- :assets []
+ :assets [
+{:schema/version 1
+  :asset/id "audio-fr-74f57be1caaf"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8882
+  :media/sha-256 "0f1189a64f827b8447dc3c90ff7e0b3c3af2d55cabb5d5eefc741e662fabc64e"
+  :media/uri "assets/audio/fr/audio-fr-74f57be1caaf.mp3"
+  :locale "fr-FR"
+  :duration-ms 2161
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "74f57be1caafc60ce3514e351ab18d18315a961f86372d8498844289135da928"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-58cc6181518f"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3553
+  :media/sha-256 "c0fc4f91ada60ef674844b951729cbdf714f54cc5b6e5445af2307d0820f019b"
+  :media/uri "assets/audio/fr/audio-fr-58cc6181518f.mp3"
+  :locale "fr-FR"
+  :duration-ms 812
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "58cc6181518fbfb49da9c50db08ce31aa92feebaecc6c46a3a8084e87b50f037"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-4a4dff4e3438"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8986
+  :media/sha-256 "aa990520e4186b6b213174309190c546a660158ea4f2ffa0e62339b1ffe4c678"
+  :media/uri "assets/audio/fr/audio-fr-4a4dff4e3438.mp3"
+  :locale "fr-FR"
+  :duration-ms 2186
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "4a4dff4e34387e6696defd15dce1c0bc151b3491064f92a1c3d59692e1433e4e"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-1ecd4d48e02c"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3448
+  :media/sha-256 "7a52967e73dbb86e2f1c268a79f6897403abf55b96f0264c7be2eb6de1a98c33"
+  :media/uri "assets/audio/fr/audio-fr-1ecd4d48e02c.mp3"
+  :locale "fr-FR"
+  :duration-ms 809
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "1ecd4d48e02c3a7368d1a21c8a1b1698a94c3b2f09fa62ae69012e5fd2259bda"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-4e7623bd4c04"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 9300
+  :media/sha-256 "09ba668a791570143d7374774ec3a34fcfe76ccebfc9c99360239dbdaca2e9a4"
+  :media/uri "assets/audio/fr/audio-fr-4e7623bd4c04.mp3"
+  :locale "fr-FR"
+  :duration-ms 2258
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "4e7623bd4c0475b7b3e77b6a9b984d700d708f2374e415fa31d23d8988a780d2"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-d90255fdc294"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3866
+  :media/sha-256 "1cd638f138d599f4a8d0f2ca08735c7a2ae455b4ea3b73c40296e38353d2a254"
+  :media/uri "assets/audio/fr/audio-fr-d90255fdc294.mp3"
+  :locale "fr-FR"
+  :duration-ms 908
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "d90255fdc294ce2f04b111ddd92bf51526d7e1fef243acf46697ee3f38d93d57"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-ccb1fe0497b2"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8986
+  :media/sha-256 "b74498f3721206aa60e11df47746208e53e549b2cb2a21c30cd442531f16a306"
+  :media/uri "assets/audio/fr/audio-fr-ccb1fe0497b2.mp3"
+  :locale "fr-FR"
+  :duration-ms 2185
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "ccb1fe0497b27963937419b231db1395c701e79bb501be84fe3426df83964607"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-ab906be12ca6"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3344
+  :media/sha-256 "25c6d27a4cbb03dc5bc00dbae4921efa9f799ff31435708aca6801bb216e5d41"
+  :media/uri "assets/audio/fr/audio-fr-ab906be12ca6.mp3"
+  :locale "fr-FR"
+  :duration-ms 770
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "ab906be12ca6d9f28ad5687f2b0ab8bc5e4535060485ee9c6eec3580777424ee"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-7c02af5df382"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8464
+  :media/sha-256 "5113d209b1b7aa72446662c223da8a3305bfb6811c0adc178299160165f8d68e"
+  :media/uri "assets/audio/fr/audio-fr-7c02af5df382.mp3"
+  :locale "fr-FR"
+  :duration-ms 2049
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "7c02af5df3824452ffdaef4d346c17c0e35781cdf65763a727360d3aa4913625"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-0ab2b186c3d0"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3030
+  :media/sha-256 "e691dae44c9353dcfacc7a8626edee7993b10fe2c5786567b0c9755d88b1b5aa"
+  :media/uri "assets/audio/fr/audio-fr-0ab2b186c3d0.mp3"
+  :locale "fr-FR"
+  :duration-ms 693
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "0ab2b186c3d0980f4bb4c02877aa1f57c718cb4a40dbaade51b1ed2bd283063f"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-e40f15538179"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8882
+  :media/sha-256 "92346baef43e2ccd5b91c7f2e7a3cf0cf9cf5ee1284d05059c99523ac520b90b"
+  :media/uri "assets/audio/fr/audio-fr-e40f15538179.mp3"
+  :locale "fr-FR"
+  :duration-ms 2150
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "e40f1553817931b6b793b5df1772df7f6359d4bab4a4c4f40c60c3cb92302c0a"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-dc8e5e575bf8"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3239
+  :media/sha-256 "b284762daf26398c2cac7be62990bf0fe674b1d0764157275feed66072eca8c5"
+  :media/uri "assets/audio/fr/audio-fr-dc8e5e575bf8.mp3"
+  :locale "fr-FR"
+  :duration-ms 748
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "dc8e5e575bf8c0e5e91135b937f063d32ee54ff05bbec9a1f51c91ca26bc7a40"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-5ce4f55b31d3"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 9300
+  :media/sha-256 "7c84edef69579e8f43d140a9f6478156175b9b2d257633cdd5db3a71288218a8"
+  :media/uri "assets/audio/fr/audio-fr-5ce4f55b31d3.mp3"
+  :locale "fr-FR"
+  :duration-ms 2255
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "5ce4f55b31d33b81ceb6a2a25dfa78534214d5eaf020bd17e84e905ce75393aa"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-abd6a5db86b7"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3971
+  :media/sha-256 "2d285ab7bccebd4644c57da5c07a5a4516fa6651d6e4df35273666b0b616d938"
+  :media/uri "assets/audio/fr/audio-fr-abd6a5db86b7.mp3"
+  :locale "fr-FR"
+  :duration-ms 916
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "abd6a5db86b71e7b626757043b63fcb2e2d5ad9c26bfe91265eb1f44a46f8543"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-c17ebd24b6a9"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8777
+  :media/sha-256 "897c78b1f3bf5960ae94d4a780a5322165a1ffbece7505619cdf8410ab0c68d9"
+  :media/uri "assets/audio/fr/audio-fr-c17ebd24b6a9.mp3"
+  :locale "fr-FR"
+  :duration-ms 2133
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "c17ebd24b6a927e00c38d0cdcc0ae7b77804d11eca452bfb9e75099338ce8ed5"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-d2b045420601"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3448
+  :media/sha-256 "aa8a02cd838d41efd14e4df697d352697d48686b1eb5c5c9c729cf4b717fbaaf"
+  :media/uri "assets/audio/fr/audio-fr-d2b045420601.mp3"
+  :locale "fr-FR"
+  :duration-ms 787
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "d2b0454206012e15f7bad746a67ef0103053cf26182be49e99a5cc64d67d1841"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-3367f61a2c7b"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8882
+  :media/sha-256 "7e39e3ca07bbe7f1b9e972dcb84df456bfe0a4d4ca5b1ba2bb8ba8600312ec5b"
+  :media/uri "assets/audio/fr/audio-fr-3367f61a2c7b.mp3"
+  :locale "fr-FR"
+  :duration-ms 2165
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "3367f61a2c7bd63a856066d7a83b9200d6629d9a620c8ea20ed9e89f7163d016"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-ec9c3a34e791"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3553
+  :media/sha-256 "29640065b576e357cf99958b1972e94702f943937e666f4eb154a28bc0ab441b"
+  :media/uri "assets/audio/fr/audio-fr-ec9c3a34e791.mp3"
+  :locale "fr-FR"
+  :duration-ms 815
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "ec9c3a34e791bda21bbcb69ea0eb875857497e0d48c75771b3d1adb5073ce791"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-fa21e139934d"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 9091
+  :media/sha-256 "3c09dd4c4139f005cfb602fcf67651efd849b3751dbd6bf58f2d6e8027d59c77"
+  :media/uri "assets/audio/fr/audio-fr-fa21e139934d.mp3"
+  :locale "fr-FR"
+  :duration-ms 2217
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "fa21e139934dec19f8c32cd71fc18234d7c5ca414f6f3c1f11b0797f6ac6d9e4"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-619e797fde75"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3657
+  :media/sha-256 "0380cd480e2a0166f2968fdb4bcc4f654ab2a43c4a9c07c5c27dad8fc77f7730"
+  :media/uri "assets/audio/fr/audio-fr-619e797fde75.mp3"
+  :locale "fr-FR"
+  :duration-ms 840
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "619e797fde750c6a8bbeb3b1e914f7c2379bcd08e67f9897e502b1c0566036f7"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-a56d783c9954"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8568
+  :media/sha-256 "6a6db2f0e922acf6ef0c13affaa0f26c8dc137a7c56896583479bd8157b3d143"
+  :media/uri "assets/audio/fr/audio-fr-a56d783c9954.mp3"
+  :locale "fr-FR"
+  :duration-ms 2078
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "a56d783c995490df8ee0b33eaab8dcc90c1dfe9b10d65480a88784ae5d9c66b3"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-31e06f7d89fe"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3135
+  :media/sha-256 "de9f06f17fe876b5b3b147f6f490055505fceaffc3d4cb5d96f7401e484ef55c"
+  :media/uri "assets/audio/fr/audio-fr-31e06f7d89fe.mp3"
+  :locale "fr-FR"
+  :duration-ms 721
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "31e06f7d89feb99a0e6c0affe198748c3bb5bef5e3cc92d95cb9e996197d3fc3"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-c240e5b74cdf"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8986
+  :media/sha-256 "bbc43d0eafd4edc77aa17421c9405fea367e1773323b97a42aa0602cdd7f6007"
+  :media/uri "assets/audio/fr/audio-fr-c240e5b74cdf.mp3"
+  :locale "fr-FR"
+  :duration-ms 2176
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "c240e5b74cdfa4a80dd15c973fdf286aba72c8a005fa48b5b18aee4def80a328"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-b5977b836b44"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3448
+  :media/sha-256 "f88058036637e8ea011ea49317f60ac69a2d6cfa43c98342d3bb4708f271b07f"
+  :media/uri "assets/audio/fr/audio-fr-b5977b836b44.mp3"
+  :locale "fr-FR"
+  :duration-ms 809
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "b5977b836b445eafefdfebe5d6463785186ff90d78f03af3864190d729957cf2"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-c4872ec65dfb"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8986
+  :media/sha-256 "f444a09c921bc89aea87a759efbe918a7a59c6a43a999a5dc60fefe773d27a99"
+  :media/uri "assets/audio/fr/audio-fr-c4872ec65dfb.mp3"
+  :locale "fr-FR"
+  :duration-ms 2175
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "c4872ec65dfb204557e34798c3740199cbc4ef2a2b1c1ac37ec2ac06e2a0ff1d"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-d271a04383ca"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3553
+  :media/sha-256 "78226b55332971932e06d7108bb62d4dcb2b5ecbe95f91280497e37619c7be38"
+  :media/uri "assets/audio/fr/audio-fr-d271a04383ca.mp3"
+  :locale "fr-FR"
+  :duration-ms 826
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "d271a04383cac9099854a4bff976358684182abd960f879485de7e8abc7f43de"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-8c5d6368cc5f"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8464
+  :media/sha-256 "ca558eac607d0f5e4e2bb0124fe4f56ce51f0e4e5f7423830e8dcefbc5cee5e5"
+  :media/uri "assets/audio/fr/audio-fr-8c5d6368cc5f.mp3"
+  :locale "fr-FR"
+  :duration-ms 2046
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "8c5d6368cc5f0bc9e8106de834004007f3530d5566c485c736c14ec593b87cdf"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-bcee72e6df5d"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3030
+  :media/sha-256 "4219e0494d75b17d6fa1df5d3102dd4ea35852791017bbd98f07e84f366d57b1"
+  :media/uri "assets/audio/fr/audio-fr-bcee72e6df5d.mp3"
+  :locale "fr-FR"
+  :duration-ms 699
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "bcee72e6df5d56319125920f6c69d8001e938e122cd14597e547d49cc9126e42"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-de1ac6058047"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 9195
+  :media/sha-256 "65796c613deaf165312ab5d57834d4e5c11b7ac081e9a1a254768f05e27445ea"
+  :media/uri "assets/audio/fr/audio-fr-de1ac6058047.mp3"
+  :locale "fr-FR"
+  :duration-ms 2240
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "de1ac6058047dcddd356bcc9dcd73562419ec7ed2345138e00843109ac479e11"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-7efe6b06e7c7"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3657
+  :media/sha-256 "ec5c9336d7c0f7f8373ca451bfabbd104fe7540ff6ce938df02f70a5c1c8a255"
+  :media/uri "assets/audio/fr/audio-fr-7efe6b06e7c7.mp3"
+  :locale "fr-FR"
+  :duration-ms 838
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "7efe6b06e7c7b87884712e76487b83b1db46564cca67e5639b02c95535e5ab1a"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-b17d447fb3ac"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8882
+  :media/sha-256 "1b07c5630692c032dfbd1627a94e74fda8d12eb215c63dba291274c237e97502"
+  :media/uri "assets/audio/fr/audio-fr-b17d447fb3ac.mp3"
+  :locale "fr-FR"
+  :duration-ms 2159
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "b17d447fb3acbfc5e6a5cd125837b2407020e331bdc43e91586eefa5c8123431"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-5c7f259c35a0"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3448
+  :media/sha-256 "efca9c3f2e898a363c980ad22582140388a16015eb43c44409acd0ba0afe497c"
+  :media/uri "assets/audio/fr/audio-fr-5c7f259c35a0.mp3"
+  :locale "fr-FR"
+  :duration-ms 805
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "5c7f259c35a05f39074787588eeae82c2a277ce7c8111a9d3de4f2b2b2db37d1"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-d7cfe7c5bdc7"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8882
+  :media/sha-256 "d1eba51de9c17f73ece512cf34eb264a4475772cf0adebf520fdbd994e043093"
+  :media/uri "assets/audio/fr/audio-fr-d7cfe7c5bdc7.mp3"
+  :locale "fr-FR"
+  :duration-ms 2155
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "d7cfe7c5bdc76793a6710d19fdaea730baf576b64768a299d0a9ee3f21a4c5cf"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-36d8324d1b77"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3657
+  :media/sha-256 "d1d0860f23ea2c225282a168016724ee1595c26a231984769b905045d6ff2e0c"
+  :media/uri "assets/audio/fr/audio-fr-36d8324d1b77.mp3"
+  :locale "fr-FR"
+  :duration-ms 841
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "36d8324d1b77a342d518bb5005cd8065440109d827c57bc05601d60f6b684ff0"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-537f78276d8d"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8464
+  :media/sha-256 "3ae4a347d7263829f55912ba559259ca6c9305bc0e78dc501b44b39c620ad647"
+  :media/uri "assets/audio/fr/audio-fr-537f78276d8d.mp3"
+  :locale "fr-FR"
+  :duration-ms 2045
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "537f78276d8d05f8fb84196d5fa62ac11ab6213355ef3191e5f58298ccdf0d75"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-62f6f9f5f966"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3135
+  :media/sha-256 "f410232cf5ad1515317cdfe8470f064e4c2fc40c0d3090179780d0f104ec25b4"
+  :media/uri "assets/audio/fr/audio-fr-62f6f9f5f966.mp3"
+  :locale "fr-FR"
+  :duration-ms 710
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "62f6f9f5f966ab073fa2d34f70c21d7cc6bf90e4454ce4496a38ef9a8d6bc15a"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-e486d677a123"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 9613
+  :media/sha-256 "79949c17e7bed7ed3319274bae52f94ace529bbffb7f9afce10c60245a35f43b"
+  :media/uri "assets/audio/fr/audio-fr-e486d677a123.mp3"
+  :locale "fr-FR"
+  :duration-ms 2347
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "e486d677a12380d5999dfd069bf93558428421bd1f6d7fc0313fd71ce4e926cf"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-18d41188eee7"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 4180
+  :media/sha-256 "a6cc5d2e0b4d7a048dce8aa69597986967a27cb3f07a355caecc942b1a48a42c"
+  :media/uri "assets/audio/fr/audio-fr-18d41188eee7.mp3"
+  :locale "fr-FR"
+  :duration-ms 977
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "18d41188eee7546d165c0bd5cbdf871b1d23e863a3cc435bd30af9fc4e644af2"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-110670015b1d"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 8568
+  :media/sha-256 "eaa44cc620836cbad02d53f239cf494c050042c2461b4b7fba20fccc3467cf74"
+  :media/uri "assets/audio/fr/audio-fr-110670015b1d.mp3"
+  :locale "fr-FR"
+  :duration-ms 2085
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "110670015b1d371cbcb949acacd8e8683afde888eb1a7299dc9801f6cb843be8"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-42761d9a2ec4"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3135
+  :media/sha-256 "34151bf0fa0d4b0572456816646e2b2da39381b13cb40c8f3e53f9637aba84b3"
+  :media/uri "assets/audio/fr/audio-fr-42761d9a2ec4.mp3"
+  :locale "fr-FR"
+  :duration-ms 728
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "42761d9a2ec4d85c38aef15699bc18679216a48548d5c854ca300ec0892821dc"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-cbc078a499c3"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7419
+  :media/sha-256 "6cc042a1b28d72f342f4c016101c2426313846e3d90c601adbb85b9362408f50"
+  :media/uri "assets/audio/fr/audio-fr-cbc078a499c3.mp3"
+  :locale "fr-FR"
+  :duration-ms 1783
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "cbc078a499c3f060bd00ad1cf89f5907c8acfcf849672606b8603072850ddeed"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-af133f1c3385"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3239
+  :media/sha-256 "5bc59827bd667c2ca7243ab4df36065d5e228df0f55d72bb3ece48d01e2b071d"
+  :media/uri "assets/audio/fr/audio-fr-af133f1c3385.mp3"
+  :locale "fr-FR"
+  :duration-ms 754
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "af133f1c3385f7f7739dc25349f5b212a7fa046c032bdf52999e91ab15e55ad1"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-70f4fcc97ced"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7941
+  :media/sha-256 "e68121565ae164b3e9835627311155db84bd244020d7bcd6f95bd79d5823147e"
+  :media/uri "assets/audio/fr/audio-fr-70f4fcc97ced.mp3"
+  :locale "fr-FR"
+  :duration-ms 1913
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "70f4fcc97ced42790c9f34f10ac263510041b72f23d0cc47c690bb2f20cafd27"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-035074efb81d"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7628
+  :media/sha-256 "5c743937615d8ec2f47ea04e40d54b3f2f5acf53be72a1ce706b3507231ccefe"
+  :media/uri "assets/audio/fr/audio-fr-035074efb81d.mp3"
+  :locale "fr-FR"
+  :duration-ms 1841
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "035074efb81d8d56b297b50d89f4ab920c69d4d6982cb08c5cc6423a841e1ef1"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-4ae124a8994d"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3135
+  :media/sha-256 "a1a8fbc61632586f15eab9bd2e068e157c5d4ea4f5a66c28839c42acc581366a"
+  :media/uri "assets/audio/fr/audio-fr-4ae124a8994d.mp3"
+  :locale "fr-FR"
+  :duration-ms 720
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "4ae124a8994d26938d09dc33e59d813f231bb2b84914fe955f751267009b25a9"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-23e80630f4f1"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7419
+  :media/sha-256 "bcf3e2698449f9e7d4d1db01a1e7af4038f93351e414dac00a1c002f5e8ede0c"
+  :media/uri "assets/audio/fr/audio-fr-23e80630f4f1.mp3"
+  :locale "fr-FR"
+  :duration-ms 1791
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "23e80630f4f1f76a55dfad94b2c207167c8f280320a48d69edea20fa68ced51f"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-bd010c64132b"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3344
+  :media/sha-256 "a9921b66974d7168ce1f8989465136eb0716f92117628bd227e861e695006cdb"
+  :media/uri "assets/audio/fr/audio-fr-bd010c64132b.mp3"
+  :locale "fr-FR"
+  :duration-ms 762
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "bd010c64132bf5cae8aea89f6762515727dcf68a5dd1de813c87f50a16c4513c"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-36f16359d80e"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7419
+  :media/sha-256 "9203b1c4e75394008a784295c5bfcd0ae5f8a7fb329ec23e7122bf8d9ac1122d"
+  :media/uri "assets/audio/fr/audio-fr-36f16359d80e.mp3"
+  :locale "fr-FR"
+  :duration-ms 1790
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "36f16359d80eea39047f0d2e044a3381544140681fe9993c354c76db1a9e367e"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-cde09445a70d"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 2926
+  :media/sha-256 "bb1d375297e72d314598c5979c81e22e27c52c111fa48a00b6601b1734b2a6de"
+  :media/uri "assets/audio/fr/audio-fr-cde09445a70d.mp3"
+  :locale "fr-FR"
+  :duration-ms 679
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "cde09445a70d23a2a8e2f133f74910306d1d79b5a793521e7086bacaecb8ed15"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-d16e9e8800e3"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7419
+  :media/sha-256 "77d8bde9c486eb53c5241f2bc48d11530c41baf9a2b6559e18aa130d47478395"
+  :media/uri "assets/audio/fr/audio-fr-d16e9e8800e3.mp3"
+  :locale "fr-FR"
+  :duration-ms 1791
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "d16e9e8800e3cd356d071c1f05a80637ea1878585cf1e2db424a70b9057be9aa"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-a6ac558e3cc6"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 2821
+  :media/sha-256 "6ecfb3fd00e393d53f0fbe15675b7b4c81c15688e625bacb922f53149e239610"
+  :media/uri "assets/audio/fr/audio-fr-a6ac558e3cc6.mp3"
+  :locale "fr-FR"
+  :duration-ms 637
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "a6ac558e3cc659a5e6cbd200141d984ffd3c06f357101f411cc78624f212a976"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-736335839cb2"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7314
+  :media/sha-256 "90ac6df24ff27429bd40b33b26189928790ffc5d2cc32920e6f8e75c586210cf"
+  :media/uri "assets/audio/fr/audio-fr-736335839cb2.mp3"
+  :locale "fr-FR"
+  :duration-ms 1767
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "736335839cb2a048d2c12f2dbe0ac5ac77e4d00791b1ed95ac0838d831ca8eef"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-61098a4bf2a5"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 2821
+  :media/sha-256 "7c86bbb7b3b77e132bc9fd8d442a9de59b0f94c9eea5c9e7ec919de715d84467"
+  :media/uri "assets/audio/fr/audio-fr-61098a4bf2a5.mp3"
+  :locale "fr-FR"
+  :duration-ms 645
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "61098a4bf2a5e216533e5f2994d8f290308b310f2efa046548a96302afe412ea"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-88ea56f37b80"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7732
+  :media/sha-256 "3782cdb71c5a75741cc38267416e6323b318b16164c109009c610219d77d638b"
+  :media/uri "assets/audio/fr/audio-fr-88ea56f37b80.mp3"
+  :locale "fr-FR"
+  :duration-ms 1877
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "88ea56f37b801eb4b269fa8ce08b59b53529daccea0da2af77f9a46529142966"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-485ef000344c"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3344
+  :media/sha-256 "98a62a4a435fc7aeb6070c979c9edebd00e8a3bf093d756c6d47582abbd6ab11"
+  :media/uri "assets/audio/fr/audio-fr-485ef000344c.mp3"
+  :locale "fr-FR"
+  :duration-ms 767
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "485ef000344c201d24d44df3cf542f3b490a9fd553f03e396fe2fbd69d2324ee"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-642f336f8598"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7941
+  :media/sha-256 "03797cb8b5ccdacc0d75d732a0b1895386630372f8ed3fd654c5eeca3349e67b"
+  :media/uri "assets/audio/fr/audio-fr-642f336f8598.mp3"
+  :locale "fr-FR"
+  :duration-ms 1923
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "642f336f8598be42f38bd5a6ab8b6e4870835f1416eb89a099f0359276399c03"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-db226a52cd4d"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3553
+  :media/sha-256 "bb3d67d75d12743632c5f79edfe25cae7040a21feabacdfc1e7942c36c43435b"
+  :media/uri "assets/audio/fr/audio-fr-db226a52cd4d.mp3"
+  :locale "fr-FR"
+  :duration-ms 812
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "db226a52cd4d99fad49c3bd367aeccf04a496b075c69927f539796742b97f5df"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-cf5ab8786f39"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7941
+  :media/sha-256 "93385f4b2e34d56fd08a6137c78775a0e9fd5990e20541e63980e20f374ef84f"
+  :media/uri "assets/audio/fr/audio-fr-cf5ab8786f39.mp3"
+  :locale "fr-FR"
+  :duration-ms 1908
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "cf5ab8786f39cb23ebe6111fb653c8c6b2babb285281ed035137084ba60e2b90"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-002c16d9a884"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3448
+  :media/sha-256 "1b0f5918dc643048556ef89ce8ab909ca99fbf89c4985885fc0617b31fbc036a"
+  :media/uri "assets/audio/fr/audio-fr-002c16d9a884.mp3"
+  :locale "fr-FR"
+  :duration-ms 796
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "002c16d9a88473bd07de07d4a27c0388150c5f16d213640678bec5bdd9542480"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-a5baa26e1296"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7941
+  :media/sha-256 "5f4de86ec2ae132303d3e9d95ec60efb67bde3ecc025b89ffe8782ce34eae7bb"
+  :media/uri "assets/audio/fr/audio-fr-a5baa26e1296.mp3"
+  :locale "fr-FR"
+  :duration-ms 1913
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "a5baa26e12963cb9876efd9c304db3dc1accf55861ad4d74e8fb97b6a3db4191"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-2b4e5e7c1ebe"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7837
+  :media/sha-256 "0fc21a5c0a5c487dcafbe0f59e5ba565e221ce1fda88ac0ff60fbe902f638551"
+  :media/uri "assets/audio/fr/audio-fr-2b4e5e7c1ebe.mp3"
+  :locale "fr-FR"
+  :duration-ms 1897
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "2b4e5e7c1ebe1a611a29825354aa423b5df3f20e9e6fefca74b959295e6a374e"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-852602988660"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3448
+  :media/sha-256 "b3b10dc3afc14b59445f4e4393af90d54a0cdbe31098886ab083f30ff4727517"
+  :media/uri "assets/audio/fr/audio-fr-852602988660.mp3"
+  :locale "fr-FR"
+  :duration-ms 786
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "852602988660705a54e1d460253621c5f7ca5e7e3e166524ffa8b97b0188a03a"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-8089d57fd874"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7419
+  :media/sha-256 "5b2211c685afa7c26bce33b9148e71c5f2c65d3115ac4d86c9935cd724e39fff"
+  :media/uri "assets/audio/fr/audio-fr-8089d57fd874.mp3"
+  :locale "fr-FR"
+  :duration-ms 1800
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "8089d57fd87459681b17a67ca75f90c06de0a792bff7092ace3eb30949a87f3e"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-5c78c8e7160e"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3030
+  :media/sha-256 "dc571b5b76e85e4f6a5975370c972716d1341fce64fb95de680dfa66cceb8f76"
+  :media/uri "assets/audio/fr/audio-fr-5c78c8e7160e.mp3"
+  :locale "fr-FR"
+  :duration-ms 689
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "5c78c8e7160e76ba9b6c41f74247bb7ba4887f5c06faecd6b9a009785b248c72"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-48a39661a528"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7314
+  :media/sha-256 "c82d03f71b106ed8961fb23c72418e4ab68782db80459166d31b94341a2899f9"
+  :media/uri "assets/audio/fr/audio-fr-48a39661a528.mp3"
+  :locale "fr-FR"
+  :duration-ms 1760
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "48a39661a5280dd77a6ab79bd7a45d453a6361c5e622b8240813634fb132ec9e"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-e6de05506b00"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3239
+  :media/sha-256 "165e55588064073d851db5692ad5da88f1f65b27e1c6502ef1ddec7aec08419d"
+  :media/uri "assets/audio/fr/audio-fr-e6de05506b00.mp3"
+  :locale "fr-FR"
+  :duration-ms 737
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "e6de05506b006a14f087acc722dba3be77444e8965dfa28ff954dca558831f18"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-7936b1d95a9e"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7419
+  :media/sha-256 "62052763fed614947b3b804863bba8a576c2d964b9155da4d35e23e704943d6b"
+  :media/uri "assets/audio/fr/audio-fr-7936b1d95a9e.mp3"
+  :locale "fr-FR"
+  :duration-ms 1800
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "7936b1d95a9e09ed1a85bac472eacf85cac6e7ddf82427cb5ebb88fd061d7562"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-2f588afe14a6"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3030
+  :media/sha-256 "4219e0494d75b17d6fa1df5d3102dd4ea35852791017bbd98f07e84f366d57b1"
+  :media/uri "assets/audio/fr/audio-fr-2f588afe14a6.mp3"
+  :locale "fr-FR"
+  :duration-ms 699
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "2f588afe14a613cb44993b87574220e5af06f5e035cadaa682ec08a20b47c66f"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-a7a67760a5ab"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 7837
+  :media/sha-256 "d89556c5cc3b562555032c7431ae98baee338e6c0c8ed0d9505bd10ab6cfdbbf"
+  :media/uri "assets/audio/fr/audio-fr-a7a67760a5ab.mp3"
+  :locale "fr-FR"
+  :duration-ms 1882
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "a7a67760a5ababd12cda598e8fea5dc506426dd5c49d3d123d53087ca0bba89d"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-3fa8a7bba5a6"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3239
+  :media/sha-256 "0dc3f6792627b19e9b4ef0d261a19ba73c9306f191b6a073514a70007d560729"
+  :media/uri "assets/audio/fr/audio-fr-3fa8a7bba5a6.mp3"
+  :locale "fr-FR"
+  :duration-ms 734
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "3fa8a7bba5a6b789fbc3c7652b97d89ad6e42693ffff0a84adaf3bca78f42536"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-a4f0e1d1b5eb"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3239
+  :media/sha-256 "23066dfae967e9785488c55a4cb5076809b4ad01a78306fbbaf3bae891727b3b"
+  :media/uri "assets/audio/fr/audio-fr-a4f0e1d1b5eb.mp3"
+  :locale "fr-FR"
+  :duration-ms 748
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "a4f0e1d1b5eb23e3482a14b4a9d4e8106e83f7887471e4a73c2557ade280bfe5"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-d19cc6e906a1"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3344
+  :media/sha-256 "4e67bfd7ec3f6c9d9d09e588625ef9216c7fed2bb1d45beaa11249c4572f9855"
+  :media/uri "assets/audio/fr/audio-fr-d19cc6e906a1.mp3"
+  :locale "fr-FR"
+  :duration-ms 759
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "d19cc6e906a11f97b6de5240c0f6e595ec88269072ed6dd889d7fee4600c614d"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+{:schema/version 1
+  :asset/id "audio-fr-23c8f1bdd488"
+  :asset/kind :audio
+  :asset/role :speech
+  :media/mime "audio/mpeg"
+  :media/bytes 3135
+  :media/sha-256 "f86447d25f6075d5fc45251a537be7190af769abf34f397adb51677cba3374ce"
+  :media/uri "assets/audio/fr/audio-fr-23c8f1bdd488.mp3"
+  :locale "fr-FR"
+  :duration-ms 715
+  :media/engine "eSpeak NG text-to-speech: 1.52.0  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data"
+  :media/voice "fr-fr"
+  :media/rate 145
+  :media/text-sha-256 "23c8f1bdd488e9bc079b81e4f2f6f6e5651359fdb8ed43c4287d1eb1ef24697d"
+  :license {:license/id "license-generated-french-draft"
+            :license/name "Generated draft audio — review required"
+            :license/url "https://github.com/espeak-ng/espeak-ng"
+            :attribution "eSpeak NG and LAME contributors"
+            :usage/rights {:private-use true :review-required true :generated-audio true}}
+  :upload/status :draft}
+]
  :difficulty-profiles [{:difficulty/id "foundation"
                         :difficulty/name {"fr-FR" {:text "Fondation"}}
                         :case-mode :mixed

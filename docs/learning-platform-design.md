@@ -87,13 +87,14 @@ Microphone -> audio worklet -> MediaPipe/LiteRT adapter -> structured recognitio
 | `learning.credits` | CLJC | Reward-rule evaluation and ledger invariants; the server remains authoritative. |
 | `game.rules` | CLJC | Deterministic game state transitions, seeded randomness, scoring, and replay events. |
 | `app.ui` | CLJS | Reagent views and re-frame effects/subscriptions. |
-| `app.audio` | CLJS | Microphone permission, PCM capture, playback, and audio-clock integration. |
+| `app.audio` | CLJS | Authored HTMLAudio playback; target boundary for microphone permission, PCM capture, and audio-clock integration. |
+| `app.voice-input` | CLJS | Provisional browser SpeechRecognition adapter with exact transcript/alias matching; no raw-audio storage. |
 | `app.ml` | CLJS | MediaPipe Tasks, LiteRT/LiteRT-LM, model download/cache, and device fallback adapters. |
 | `app.render3d` | CLJS | Three.js scenes for hints and games; no learning or reward rules. |
 | `app.storage` | CLJS | IndexedDB, Cache Storage, media blobs, and local outbox adapters. |
 | `server.*` | CLJ | Authentication, authorization, uploads, authoritative attempts, ledger, sync, and rankings. |
 
-Keep I/O at adapters. Session, grading, reward, and game-rule functions accept values and return values so they run in JVM Clojure, ClojureScript, and property-based tests without a browser or database.
+Keep I/O at adapters. Session, grading, reward, and game-rule functions accept values and return values so they run in JVM Clojure, ClojureScript, and property-based tests without a browser or database. The current draft implements authored playback and provisional browser recognition only; PCM capture and the production MediaPipe/LiteRT recognizer remain target work, not claims about the current adapter.
 
 ## 3. Topic-independent learning model
 

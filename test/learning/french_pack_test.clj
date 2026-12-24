@@ -1,13 +1,23 @@
 (ns learning.french-pack-test
   (:require [clojure.edn :as edn]
+            [clojure.java.io :as io]
             [clojure.string :as str]
             [clojure.test :refer [deftest is]]
             [learning.cli :as cli]
             [learning.content :as content]
-            [learning.reading :as reading]))
+            [learning.reading :as reading])
+  (:import (java.security MessageDigest)
+           (java.text Normalizer Normalizer$Form)))
 
 (def pack
   (edn/read-string (slurp "docs/packs/french-foundations.edn")))
+
+(defn- sha-256 [bytes]
+  (apply str (map #(format "%02x" (bit-and % 0xff))
+                  (.digest (MessageDigest/getInstance "SHA-256") bytes))))
+
+(defn- text-digest [text]
+  (sha-256 (.getBytes (Normalizer/normalize text Normalizer$Form/NFC) "UTF-8")))
 
 (defn- exercise-for [reference]
   (some (fn [exercise]
@@ -130,12 +140,15 @@
                           phoneme))
                       by-phoneme))))))
 
-(deftest every-answer-has-local-browser-tts-metadata
+(deftest every-answer-has-authored-audio-metadata
   (is (every? #(= "fr-FR" (:locale %)) (:exercises pack)))
-  (is (every? #(= :browser-tts
+  (is (every? #(= :author-supplied
                   (get-in % [:answer-key :reference-answer :audio-engine]))
               (:exercises pack)))
-  (is (every? #(seq (reading/reference-speech-text %)) (:exercises pack))))
+  (is (every? #(seq (reading/reference-speech-text %)) (:exercises pack)))
+  (is (every? #(seq (get-in % [:prompt :audio-asset/id])) (:exercises pack)))
+  (is (every? #(seq (get-in % [:answer-key :reference-answer :audio-asset/id]))
+              (:exercises pack))))
 
 (deftest only-the-first-lesson-uses-immersive-automatic-playback
   (let [[foundation & remaining] (:lessons pack)]
@@ -147,11 +160,52 @@
            (:playback foundation)))
     (is (every? (comp nil? :playback) remaining))))
 
+(deftest every-foundation-choice-has-voice-aliases
+  (let [exercises (lesson-exercises (first (:lessons pack)))]
+    (is (= 36 (count exercises)))
+    (doseq [exercise exercises]
+      (let [choices (get-in exercise [:response :choices])
+            correct-id (first (get-in exercise [:answer-key :choice-ids]))]
+        (is (= 3 (count choices)))
+        (is (every? #(seq (:voice-aliases %)) choices))
+        (is (seq (:voice-aliases (first (filter #(= correct-id (:choice/id %))
+                                                choices)))))))))
+
+(deftest authored-audio-files-match-their-metadata
+  (let [assets (filter #(= :audio (:asset/kind %)) (:assets pack))
+        assets-by-id (into {} (map (juxt :asset/id identity) assets))
+        references (filter #(= :audio-asset/id (:key %))
+                           (content/collect-asset-references (dissoc pack :assets)))]
+    (is (= 73 (count assets)))
+    (is (= 423920 (reduce + (map :media/bytes assets))))
+    (is (= (set (keys assets-by-id)) (set (map :asset/id references))))
+    (doseq [asset assets]
+      (let [file (io/file "docs" (:media/uri asset))]
+        (is (.isFile file) (str "Missing " file))
+        (when (.isFile file)
+          (let [bytes (java.nio.file.Files/readAllBytes (.toPath file))]
+            (is (= (:media/bytes asset) (count bytes)))
+            (is (= (:media/sha-256 asset) (sha-256 bytes)))
+            (is (= (:asset/id asset)
+                   (str "audio-fr-" (subs (:media/text-sha-256 asset) 0 12)))))))
+      (is (= "audio/mpeg" (:media/mime asset)))
+      (is (pos? (:duration-ms asset)))
+      (is (= :draft (:upload/status asset))))
+    (doseq [exercise (:exercises pack)
+            [asset-id text] [[(get-in exercise [:prompt :audio-asset/id])
+                              (:speech-text (:prompt exercise))]
+                             [(get-in exercise [:answer-key :reference-answer :audio-asset/id])
+                              (reading/reference-speech-text exercise)]]]
+      (is (= (text-digest text)
+             (:media/text-sha-256 (get assets-by-id asset-id)))
+          (str "Audio text mismatch for " (:exercise/id exercise))))))
+
 (deftest learner-view-still-redacts-answer-keys
   (let [result (cli/execute {:command :pack/view :pack pack})
         exercises (get-in result [:value :exercises])]
     (is (:ok result))
     (is (every? #(not (contains? % :answer-key)) exercises))
+    (is (not (str/includes? (pr-str result) ":choice-ids")))
     (is (not (str/includes? (pr-str result) ":sound-choice-ids")))
     (is (every? #(seq (get-in % [:presentation :sound-choices]))
                 (take 36 exercises)))))

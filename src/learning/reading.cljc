@@ -41,6 +41,25 @@
   ([exercise choice-id mode]
    (contains? (set (correct-choice-ids exercise mode)) choice-id)))
 
+(defn normalize-voice-text [value]
+  (-> (if (string? value) value "")
+      str/lower-case
+      str/trim
+      (str/replace #"[.,!?;:«»\"'’()\[\]{}/\\|_+-]+" " ")
+      (str/replace #"\s+" " ")
+      str/trim))
+
+(defn matching-voice-choice [choices transcripts]
+  (let [normalized-transcripts (set (remove str/blank?
+                                            (map normalize-voice-text transcripts)))
+        matches (filter (fn [choice]
+                          (let [aliases (set (map normalize-voice-text
+                                                  (:voice-aliases choice)))]
+                            (some normalized-transcripts aliases)))
+                        choices)]
+    (when (= 1 (count matches))
+      (first matches))))
+
 (defn prompt-speech-text [exercise]
   (let [prompt (:prompt exercise)
         locale (:locale exercise)]
@@ -118,6 +137,39 @@
       (conj (issue :reading/sound-answer-mismatch path
                    "Sound answer grapheme must match the expected grapheme")))))
 
+(defn- voice-alias-errors [exercise index]
+  (let [choices (get-in exercise [:response :choices])
+        with-aliases (filter #(contains? % :voice-aliases) choices)
+        path [:exercises index :response :choices]
+        alias-owners (reduce (fn [acc [alias owner]]
+                               (update acc alias (fnil conj []) owner))
+                             {}
+                             (for [choice choices
+                                   alias (:voice-aliases choice)
+                                   :let [normalized (normalize-voice-text alias)]
+                                   :when (seq normalized)]
+                               [normalized (:choice/id choice)]))
+        ambiguous? (some (fn [[_ owners]] (> (count (set owners)) 1))
+                         alias-owners)]
+    (cond-> []
+      (and (seq with-aliases) (not= (count with-aliases) (count choices)))
+      (conj (issue :reading/incomplete-voice-aliases path
+                   "Voice input needs aliases for every choice or none"))
+
+      (some (fn [choice]
+              (when (contains? choice :voice-aliases)
+                (let [aliases (:voice-aliases choice)]
+                  (or (not (sequential? aliases))
+                      (empty? aliases)
+                      (some #(str/blank? (normalize-voice-text %)) aliases)))))
+            choices)
+      (conj (issue :reading/invalid-voice-alias path
+                   "Voice aliases must be a non-empty sequence of non-blank strings"))
+
+      ambiguous?
+      (conj (issue :reading/ambiguous-voice-alias path
+                   "A normalized voice alias maps to multiple choices")))))
+
 (defn pack-errors
   ([pack]
    (pack-errors pack false))
@@ -129,7 +181,8 @@
                 (let [answer (get-in exercise [:answer-key :reference-answer])
                       prompt-path [:exercises index :prompt :speech-text]
                       answer-path [:exercises index :answer-key :reference-answer]
-                      sound-errors (sound-choice-errors exercise index)]
+                      sound-errors (sound-choice-errors exercise index)
+                      voice-errors (voice-alias-errors exercise index)]
                   (cond-> []
                     (and required? (nil? answer))
                     (conj (issue :reading/missing-reference-answer
@@ -145,5 +198,8 @@
                     (into (reference-answer-errors exercise index))
 
                     (seq sound-errors)
-                    (into sound-errors)))))
+                    (into sound-errors)
+
+                    (seq voice-errors)
+                    (into voice-errors)))))
             (map-indexed vector (:exercises pack))))))

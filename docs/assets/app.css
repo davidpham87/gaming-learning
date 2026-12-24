@@ -428,6 +428,16 @@ h2 {
   width: 100%;
 }
 
+.minimal-toolbar.has-voice-input {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(44px, auto) 44px;
+}
+
+.minimal-toolbar .voice-input-button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.45rem;
+}
+
 .minimal-mode-button,
 .minimal-icon-button,
 .minimal-next {
