@@ -106,3 +106,33 @@
       (and (schema/valid-content-pack-view? view)
            (not (schema/valid-content-pack-view?
                  (assoc view :authoring/metadata {})))))))
+
+
+;; ---------------------------------------------------------------------------
+;; Genuine cross-cutting invariants.
+;; ---------------------------------------------------------------------------
+
+(defspec validation-is-deterministic 100
+  (prop/for-all [pack generators/pack]
+    (= (content/validate-pack pack generators/registered-types)
+       (content/validate-pack pack generators/registered-types))))
+
+(defspec schema-invalid-packs-report-schema-error 100
+  (prop/for-all [pack generators/pack
+                 key (gen/elements [:schema/version
+                                    :content-pack/id
+                                    :content-pack/version
+                                    :exercises
+                                    :lessons
+                                    :assets])]
+    (let [broken (dissoc pack key)]
+      (if (schema/valid-content-pack? broken)
+        true
+        (contains? (error-codes broken) :schema/invalid)))))
+
+(defspec learner-view-never-leaks-answer-keys-even-for-invalid-packs 100
+  (prop/for-all [pack generators/pack
+                 key (gen/elements [:schema/version :content-pack/id :exercises])]
+    (let [broken (dissoc pack key)
+          view (content/learner-view broken)]
+      (every? #(not (contains? % :answer-key)) (:exercises view)))))

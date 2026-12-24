@@ -107,3 +107,62 @@
                                :rule/version "reward-1")
        (= kind :reversal) (assoc :reverses/entry-id "ledger-original"
                                  :rule/version "reward-1")))))
+
+(def scoring-rule
+  (gen/let [correct-points (gen/choose 1 100)
+            mistake-points (gen/choose -100 -1)
+            completion-bonus (gen/choose 0 100)
+            time-bonus-per-second (gen/choose 0 10)
+            timed? gen/boolean
+            time-limit-ms (gen/choose 1000 120000)]
+    (gen/return
+     (cond-> {:correct-points correct-points
+              :mistake-points mistake-points
+              :completion-bonus completion-bonus
+              :time-bonus-per-second time-bonus-per-second}
+       timed? (assoc :time-limit-ms time-limit-ms)))))
+
+(defn- scored-exercise [index]
+  {:exercise/id (str "ex-" index)
+   :exercise/version 1
+   :answer-key {:choice-ids [(str "correct-" index)]}})
+
+(def scored-pack
+  (gen/let [rule scoring-rule
+            retry? gen/boolean
+            requires-start? gen/boolean
+            num-exercises (gen/choose 1 4)]
+    (gen/return
+     (let [exercises (mapv scored-exercise (range num-exercises))
+           refs (mapv (fn [i]
+                        {:exercise/id (str "ex-" i)
+                         :exercise/version 1
+                         :position i})
+                      (range num-exercises))
+           lesson (cond-> {:lesson/id "lesson-scored"
+                           :scoring rule
+                           :exercise-refs refs
+                           :completion-rule {:required-correct num-exercises}}
+                    retry? (assoc :retry-on-error? true)
+                    requires-start? (assoc :playback {:requires-start? true}))]
+       {:lessons [lesson]
+        :exercises exercises}))))
+
+(def session-command
+  (gen/one-of
+   [(gen/tuple (gen/return :start-lesson) (gen/choose 0 200000))
+    (gen/tuple (gen/return :answer) gen/boolean (gen/choose 0 200000))
+    (gen/tuple (gen/return :advance) (gen/choose 0 200000))
+    (gen/return [:retry])
+    (gen/tuple (gen/return :tick) (gen/choose 0 200000))]))
+
+(def arbitrary-string
+  (gen/one-of
+   [gen/string
+    gen/string-alphanumeric
+    (gen/fmap (fn [parts] (apply str parts))
+              (gen/vector (gen/elements [" " "  " "\t" "\n" "..." "!!!" "«»"
+                                          "É" "è" "À" "ç" "'" "\"" "(" ")"
+                                          "[" "]" "{" "}" "/" "\\" "|" "_"
+                                          "+" "-" "a" "B" "c" "D" "1" "2"])
+                          0 30))]))
