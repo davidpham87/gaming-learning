@@ -83,13 +83,15 @@
 (defn- issue [code path message]
   {:code code :path path :message message})
 
-(defn- exercise-errors [exercise index]
-  (let [numeric (get-in exercise [:answer-key :numeric])
-        canonical (normalize-numeric-string numeric)
+(defn- exercise-errors [exercise index required?]
+  (let [answer-key (:answer-key exercise)
+        numeric (:numeric answer-key)
+        present? (contains? answer-key :numeric)
+        canonical (when present? (normalize-numeric-string numeric))
         keypad (get-in exercise [:response :keypad])
         base [:exercises index]]
     (cond-> []
-      (nil? canonical)
+      (and (or required? present?) (nil? canonical))
       (conj (issue :math/invalid-numeric-answer
                    (conj base :answer-key :numeric)
                    "Math answer key needs a canonical numeric string"))
@@ -99,10 +101,13 @@
                    (conj base :answer-key :numeric)
                    "Math answer key is outside keypad format or bounds")))))
 
-(defn pack-errors [pack]
-  (vec
-   (mapcat (fn [[index exercise]]
-             (if (= exercise-type (:exercise/type exercise))
-               (exercise-errors exercise index)
-               []))
-           (map-indexed vector (:exercises pack)))))
+(defn pack-errors
+  ([pack]
+   (pack-errors pack false))
+  ([pack required?]
+   (vec
+    (mapcat (fn [[index exercise]]
+              (if (= exercise-type (:exercise/type exercise))
+                (exercise-errors exercise index required?)
+                []))
+            (map-indexed vector (:exercises pack))))))

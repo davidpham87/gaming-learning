@@ -126,7 +126,7 @@
     (.lookAt camera (three/Vector3. (nth look 0) (nth look 1) (nth look 2)))
     camera))
 
-(defn- render-pos! [renderer scene camera nodes duration-ms last-pos pos]
+(defn- render-pos! [^js renderer scene camera nodes duration-ms last-pos pos]
   (when (not= pos @last-pos)
     (reset! last-pos pos)
     (let [time-ms (* (model/playback-phase pos) duration-ms)]

@@ -13,8 +13,8 @@
   (reading/pack-errors pack (boolean strict?)))
 
 (defmethod validate-exercise-type math/exercise-type
-  [_ pack _]
-  (math/pack-errors pack))
+  [_ pack {:keys [strict?]}]
+  (math/pack-errors pack (boolean strict?)))
 
 (defn validate-pack
   ([pack]
