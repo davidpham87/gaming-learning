@@ -1,4 +1,4 @@
-const CACHE_NAME = "gaming-learning-v1";
+const CACHE_NAME = "gaming-learning-v2";
 const SHELL_ASSETS = [
   "./",
   "./manifest.webmanifest",
@@ -7,12 +7,22 @@ const SHELL_ASSETS = [
   "./assets/cljs-components/semantic.css"
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
-      .then(() => self.skipWaiting())
+async function precacheShell() {
+  const cache = await caches.open(CACHE_NAME);
+  await Promise.allSettled(
+    SHELL_ASSETS.map(async (url) => {
+      try {
+        const res = await fetch(url);
+        if (res.ok) await cache.put(url, res);
+      } catch (_err) {
+        // Skip optional/missing assets so install never aborts completely.
+      }
+    })
   );
+}
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(precacheShell().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -27,22 +37,27 @@ self.addEventListener("activate", (event) => {
   );
 });
 
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE_NAME);
+  try {
+    const response = await fetch(request);
+    if (response.ok && response.type === "basic") {
+      cache.put(request, response.clone());
+    }
+    return response;
+  } catch (_err) {
+    const cached = await cache.match(request);
+    if (cached) return cached;
+    const shell = await cache.match("./");
+    if (request.mode === "navigate" && shell) return shell;
+    return new Response("Offline", { status: 503, statusText: "Offline" });
+  }
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
-
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) return cached;
-      return fetch(request).then((response) => {
-        if (response.ok && response.type === "basic") {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
-  );
+  event.respondWith(networkFirst(request));
 });

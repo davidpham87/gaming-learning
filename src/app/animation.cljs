@@ -187,6 +187,7 @@
                            (when observer (.disconnect observer)))
          ctx-lost (fn [event]
                     (.preventDefault event)
+                    (reset! disposed? true)
                     (stop!)
                     (cleanup-events!)
                     (when (identical? container (.-parentNode canvas))

@@ -282,6 +282,7 @@
   (cond
     (map? value) (into {} (map (fn [[k v]] [(stringify-key k) (preserve-ns-keys v)])) value)
     (vector? value) (mapv preserve-ns-keys value)
+    (set? value) (mapv preserve-ns-keys value)
     (sequential? value) (mapv preserve-ns-keys value)
     (keyword? value) (stringify-key value)
     :else value))

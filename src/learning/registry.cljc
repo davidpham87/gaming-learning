@@ -23,4 +23,5 @@
    (let [types (or exercise-types
                    (set (map :exercise/type (:exercises pack))))]
      (vec
-      (mapcat #(validate-exercise-type % pack opts) (sort types))))))
+      (mapcat #(validate-exercise-type % pack opts)
+              (sort-by pr-str types))))))

@@ -28,9 +28,10 @@
   (is (nil? (math/normalize-numeric-string "abc"))))
 
 (deftest grade-answer-checks-exact-values-and-bounds
-  (testing "Exact integer grading"
-    (is (= :correct
-           (:grade/outcome (math/grade-answer sample-math-exercise "15"))))
+  (testing "Exact integer grading includes schema version"
+    (let [res (math/grade-answer sample-math-exercise "15")]
+      (is (= 1 (:schema/version res)))
+      (is (= :correct (:grade/outcome res))))
     (is (= :correct
            (:grade/outcome (math/grade-answer sample-math-exercise "015"))))
     (is (= :incorrect
@@ -41,7 +42,24 @@
     (is (= :uncertain
            (:grade/outcome (math/grade-answer sample-math-exercise "15.5"))))
     (is (= :uncertain
-           (:grade/outcome (math/grade-answer sample-math-exercise "nope"))))))
+           (:grade/outcome (math/grade-answer sample-math-exercise "nope")))))
+  (testing "Decimal bounds and big-integer precision work without floats"
+    (let [dec-ex (-> sample-math-exercise
+                       (assoc-in [:response :keypad]
+                                 {:number-format :decimal
+                                  :minimum -10 :maximum 10})
+                       (assoc-in [:answer-key :numeric] "5.5"))
+          big-ex (-> sample-math-exercise
+                       (assoc-in [:response :keypad]
+                                 {:number-format :integer})
+                       (assoc-in [:answer-key :numeric]
+                                 "9007199254740993"))]
+      (is (= :correct (:grade/outcome (math/grade-answer dec-ex "5.50"))))
+      (is (= :uncertain (:grade/outcome (math/grade-answer dec-ex "999.5"))))
+      (is (= :correct
+             (:grade/outcome (math/grade-answer big-ex "9007199254740993"))))
+      (is (= :incorrect
+             (:grade/outcome (math/grade-answer big-ex "9007199254740992")))))))
 
 (defspec integer-addition-grades-consistently 100
   (prop/for-all [a (gen/choose -40 40)

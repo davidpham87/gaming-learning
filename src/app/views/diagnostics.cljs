@@ -154,7 +154,10 @@
    [button/button {:skin config/component-skin :variant :tonal
                    :size :lg :type "button"
                    :class "app-button secondary"
-                   :on-click st/clear-local-data!}
+                   :on-click #(do (playback/cancel-auto-advance!)
+                                  (playback/cancel-countdown!)
+                                  (playback/stop-speech!)
+                                  (st/clear-local-data!))}
     "Effacer l’historique"]])
 
 (defn- summary-list [overall]

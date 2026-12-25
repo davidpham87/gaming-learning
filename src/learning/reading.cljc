@@ -4,22 +4,32 @@
 (def exercise-type :reading/grapheme-recognition)
 (def audio-engines #{:browser-tts :small-model :author-supplied})
 
+(defn- locale-str [loc]
+  (cond
+    (string? loc) loc
+    (keyword? loc) (name loc)
+    :else nil))
+
 (defn- base-language [locale]
-  (when (string? locale)
-    (first (str/split locale #"-"))))
+  (when-let [s (locale-str locale)]
+    (str/lower-case (first (str/split s #"-")))))
 
 (defn- lookup-locale [m loc]
-  (when (some? loc)
-    (or (get m loc)
-        (when (string? loc) (get m (keyword loc))))))
+  (when-let [s (locale-str loc)]
+    (or (get m s)
+        (get m (keyword s))
+        (let [target (str/lower-case s)]
+          (some (fn [[k v]]
+                  (when (some-> (locale-str k) str/lower-case (= target))
+                    v))
+                (sort-by (comp str key) m))))))
 
 (defn- lookup-base-language [m loc]
   (when-let [lang (base-language loc)]
     (or (lookup-locale m lang)
         (some (fn [[k v]]
-                (let [ks (if (keyword? k) (name k) k)]
-                  (when (= lang (base-language ks)) v)))
-              m))))
+                (when (= lang (base-language k)) v))
+              (sort-by (comp str key) m)))))
 
 (defn localized-text
   ([value locale]
@@ -38,7 +48,7 @@
                      (when (nil? default-locale)
                        (lookup-locale value "fr-FR")))]
        (or (:text entry)
-           (some (fn [[_ v]] (:text v)) value)))
+           (some (fn [[_ v]] (:text v)) (sort-by (comp str key) value))))
      :else nil)))
 
 (defn choice-label [choice locale]

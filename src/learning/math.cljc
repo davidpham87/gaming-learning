@@ -2,6 +2,7 @@
   (:require [clojure.string :as str]))
 
 (def exercise-type :math/mental-arithmetic)
+(def schema-version 1)
 
 (defn normalize-numeric-string [value]
   (when (string? value)
@@ -14,52 +15,70 @@
               norm-frac (when frac-part
                           (let [stripped (str/replace frac-part #"0+$" "")]
                             (when (seq stripped) stripped)))
-              zero? (and (= "0" norm-int) (nil? norm-frac))
-              norm-sign (if zero? "" sign)]
-          (str norm-sign norm-int (when norm-frac (str "." norm-frac))))))))
+              zero? (and (= "0" norm-int) (nil? norm-frac))]
+          (str (if zero? "" sign)
+               norm-int
+               (when norm-frac (str "." norm-frac))))))))
+
+(defn- split-decimal [canonical]
+  (let [neg? (str/starts-with? canonical "-")
+        unsigned (if neg? (subs canonical 1) canonical)
+        [int-part frac-part] (str/split unsigned #"\.")]
+    [neg? int-part (or frac-part "")]))
+
+(defn- compare-unsigned [int-a frac-a int-b frac-b]
+  (let [len-cmp (compare (count int-a) (count int-b))]
+    (if (not (zero? len-cmp))
+      len-cmp
+      (let [int-cmp (compare int-a int-b)]
+        (if (not (zero? int-cmp))
+          int-cmp
+          (let [max-len (max (count frac-a) (count frac-b))
+                pad #(str % (apply str (repeat (- max-len (count %)) "0")))]
+            (compare (pad frac-a) (pad frac-b))))))))
+
+(defn compare-decimal-strings [a b]
+  (let [[neg-a? int-a frac-a] (split-decimal a)
+        [neg-b? int-b frac-b] (split-decimal b)]
+    (cond
+      (and neg-a? (not neg-b?)) -1
+      (and (not neg-a?) neg-b?) 1
+      neg-a? (- (compare-unsigned int-a frac-a int-b frac-b))
+      :else (compare-unsigned int-a frac-a int-b frac-b))))
+
+(defn- bound-ok? [canonical bound cmp-fn]
+  (if (nil? bound)
+    true
+    (when-let [norm-bound (normalize-numeric-string (str bound))]
+      (cmp-fn (compare-decimal-strings canonical norm-bound) 0))))
 
 (defn- within-bounds? [canonical {:keys [minimum maximum number-format]}]
   (let [integer? (not (str/includes? canonical "."))
         format-ok? (if (= :integer number-format) integer? true)]
-    (if-not (and format-ok? integer? (or (some? minimum) (some? maximum)))
-      format-ok?
-      (let [parsed (try
-                     #?(:clj (Long/parseLong canonical)
-                        :cljs (js/Number canonical))
-                     (catch #?(:clj Exception :cljs :default) _ nil))]
-        (and (some? parsed)
-             (or (nil? minimum) (>= parsed minimum))
-             (or (nil? maximum) (<= parsed maximum)))))))
+    (and format-ok?
+         (boolean (bound-ok? canonical minimum >=))
+         (boolean (bound-ok? canonical maximum <=)))))
+
+(defn- grade-result [exercise outcome]
+  {:schema/version schema-version
+   :grade/outcome outcome
+   :grade/method "exact-numeric"
+   :grade/grader-version (or (get-in exercise [:grading :grader/version])
+                             "math-1")})
 
 (defn grade-answer [exercise input]
   (let [expected (normalize-numeric-string
                   (get-in exercise [:answer-key :numeric]))
         actual (normalize-numeric-string input)
-        keypad (get-in exercise [:response :keypad])]
-    (cond
-      (nil? expected)
-      {:grade/outcome :unsupported
-       :grade/method "exact-numeric"
-       :grade/grader-version (or (get-in exercise [:grading :grader/version])
-                                 "math-1")}
-
-      (or (nil? actual) (and keypad (not (within-bounds? actual keypad))))
-      {:grade/outcome :uncertain
-       :grade/method "exact-numeric"
-       :grade/grader-version (or (get-in exercise [:grading :grader/version])
-                                 "math-1")}
-
-      (= expected actual)
-      {:grade/outcome :correct
-       :grade/method "exact-numeric"
-       :grade/grader-version (or (get-in exercise [:grading :grader/version])
-                                 "math-1")}
-
-      :else
-      {:grade/outcome :incorrect
-       :grade/method "exact-numeric"
-       :grade/grader-version (or (get-in exercise [:grading :grader/version])
-                                 "math-1")})))
+        keypad (get-in exercise [:response :keypad])
+        outcome (cond
+                  (nil? expected) :unsupported
+                  (or (nil? actual)
+                      (and keypad (not (within-bounds? actual keypad))))
+                  :uncertain
+                  (= expected actual) :correct
+                  :else :incorrect)]
+    (grade-result exercise outcome)))
 
 (defn- issue [code path message]
   {:code code :path path :message message})
