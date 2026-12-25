@@ -68,6 +68,31 @@
                  :entry/delta -1
                  :reverses/entry-id nil)))))
 
+(defspec ledger-manual-adjustment-requires-audit-actor 100
+  (prop/for-all [value generators/ledger-entry
+                 bad (gen/elements [nil "" "   "])]
+    (and (not (schema/valid-credit-ledger-entry?
+               (assoc (dissoc value :audit/actor-id)
+                      :entry/kind :manual-adjustment
+                      :entry/delta 5)))
+         (not (schema/valid-credit-ledger-entry?
+               (assoc value
+                      :entry/kind :manual-adjustment
+                      :entry/delta 5
+                      :audit/actor-id bad))))))
+
+(deftest grade-confidence-accepts-integer-and-float-bounds
+  (let [base {:schema/version 1
+              :grade/outcome :correct
+              :grade/method "exact"
+              :grade/grader-version "v1"}]
+    (doseq [confidence [0 1 0.0 0.5 1.0]]
+      (is (schema/valid? schema/grade
+                         (assoc base :grade/confidence confidence))))
+    (doseq [bad [-0.1 1.1 "0.5" nil]]
+      (is (not (schema/valid? schema/grade
+                              (assoc base :grade/confidence bad)))))))
+
 (deftest learner-rules-schema-supports-independent-options-and-bounds
   (let [rules {:scoring? false
                :timer? true

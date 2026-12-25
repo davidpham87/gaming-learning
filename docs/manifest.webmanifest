@@ -1,0 +1,11 @@
+{
+  "name": "Gaming Learning",
+  "short_name": "GamingLearn",
+  "description": "Mobile-first reading and mental-arithmetic learning with local progress storage.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1e3a8a",
+  "icons": []
+}

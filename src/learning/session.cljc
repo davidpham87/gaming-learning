@@ -64,7 +64,8 @@
    :completed-at-ms nil
    :rules nil
    :run-id nil
-   :run-started-at-ms nil})
+   :run-started-at-ms nil
+   :attempted-keys #{}})
 
 (defn current-lesson [pack session]
   (get-in pack [:lessons (:lesson-index session)]))
@@ -82,6 +83,15 @@
                        (= version (:exercise/version exercise)))
               exercise))
           (:exercises pack))))
+
+(defn effective-difficulty [pack session]
+  (let [reference (current-reference pack session)
+        exercise (current-exercise pack session)
+        diff-id (:difficulty/id reference)
+        profile (when diff-id
+                  (some #(when (= diff-id (:difficulty/id %)) %)
+                        (:difficulty-profiles pack)))]
+    (merge profile (:difficulty exercise))))
 
 (defn- answer-key [exercise]
   [(:exercise/id exercise) (:exercise/version exercise)])
@@ -198,6 +208,38 @@
         (expire-lesson session now-ms)
         (assoc session :remaining-ms remaining)))))
 
+(defn- record-attempt [session exercise lesson choice-id correct?
+                       input-method now-ms rule delta]
+  (let [key (answer-key exercise)
+        seen-keys (:attempted-keys session)
+        retry? (if (some? seen-keys)
+                 (contains? seen-keys key)
+                 (boolean
+                  (some (fn [prev]
+                          (= key (answer-key prev)))
+                        (:attempts session))))
+        attempt (cond-> {:attempt/number (inc (count (:attempts session)))
+                         :attempt/lesson-id (:lesson/id lesson)
+                         :attempt/retry? retry?
+                         :exercise/id (:exercise/id exercise)
+                         :exercise/version (:exercise/version exercise)
+                         :choice/id choice-id
+                         :correct? correct?}
+                  input-method (assoc :input/method input-method)
+                  (some? now-ms) (assoc :attempt/at-ms now-ms)
+                  rule (assoc :points/delta delta))
+        answer-value (cond-> {:choice/id choice-id :correct? correct?}
+                       input-method (assoc :input/method input-method)
+                       rule (assoc :points/delta delta))]
+    (cond-> (-> session
+                (assoc :selected-choice choice-id
+                       :answered? true
+                       :attempts (conj (:attempts session) attempt)
+                       :attempted-keys (conj (or seen-keys #{}) key))
+                (assoc-in [:answers key] answer-value))
+      rule (assoc :score (+ (:score session) delta)
+                  :attempt-points (+ (:attempt-points session) delta)))))
+
 (defn answer
   ([pack session choice-id]
    (answer pack session choice-id nil nil nil))
@@ -232,34 +274,9 @@
                      (if correct?
                        (:correct-points rule)
                        (:mistake-points rule))
-                     0)
-             key (answer-key exercise)
-             retry? (boolean
-                     (some (fn [previous]
-                             (and (= (:exercise/id exercise) (:exercise/id previous))
-                                  (= (:exercise/version exercise)
-                                     (:exercise/version previous))))
-                           (:attempts session)))
-             attempt (cond-> {:attempt/number (inc (count (:attempts session)))
-                              :attempt/lesson-id (:lesson/id lesson)
-                              :attempt/retry? retry?
-                              :exercise/id (:exercise/id exercise)
-                              :exercise/version (:exercise/version exercise)
-                              :choice/id choice-id
-                              :correct? correct?}
-                       input-method (assoc :input/method input-method)
-                       (some? now-ms) (assoc :attempt/at-ms now-ms)
-                       rule (assoc :points/delta delta))
-             answer-value (cond-> {:choice/id choice-id :correct? correct?}
-                            input-method (assoc :input/method input-method)
-                            rule (assoc :points/delta delta))]
-         (cond-> (-> session
-                     (assoc :selected-choice choice-id
-                            :answered? true
-                            :attempts (conj (:attempts session) attempt))
-                     (assoc-in [:answers key] answer-value))
-           rule (assoc :score (+ (:score session) delta)
-                       :attempt-points (+ (:attempt-points session) delta))))))))
+                     0)]
+         (record-attempt session exercise lesson choice-id correct?
+                         input-method now-ms rule delta))))))
 
 (defn retry [pack session]
   (let [lesson (current-lesson pack session)]
@@ -301,5 +318,7 @@
 (defn next-lesson [pack session]
   (if (and (:lesson-complete? session)
            (next-lesson-available? pack session))
-    (assoc (start) :lesson-index (inc (:lesson-index session)))
+    (assoc (start)
+           :lesson-index (inc (:lesson-index session))
+           :rules (:rules session))
     session))

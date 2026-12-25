@@ -120,3 +120,42 @@
     (diagnostics/restore! conn (:runs entities) (:attempts entities))
     (is (= 1 (:runs (diagnostics/overall conn))))
     (is (= 1 (:attempts (diagnostics/overall conn))))))
+
+(deftest negative-best-score-and-last-run-past-100-runs-are-preserved
+  (let [conn (diagnostics/create-conn)
+        neg-run {:run/id "run-neg"
+                 :run/lesson-id "lesson-target"
+                 :run/status :completed
+                 :run/outcome :completed
+                 :run/started-at-ms 1000
+                 :run/updated-at-ms 2000
+                 :run/ended-at-ms 2000
+                 :run/score -12
+                 :run/attempt-points -12
+                 :run/correct-count 0
+                 :run/exercise-count 1
+                 :run/completion-bonus 0
+                 :run/time-bonus 0
+                 :run/rules (assoc session/default-learner-rules
+                                   :scoring? true)}
+        nil-score-run (dissoc (assoc neg-run
+                                     :run/id "run-nil-score"
+                                     :run/lesson-id "lesson-other")
+                              :run/score)
+        noise-runs (mapv (fn [i]
+                           (assoc neg-run
+                                  :run/id (str "noise-" i)
+                                  :run/lesson-id "lesson-other"
+                                  :run/started-at-ms (+ 3000 i)
+                                  :run/updated-at-ms (+ 3000 i)
+                                  :run/ended-at-ms (+ 3000 i)
+                                  :run/score 10))
+                         (range 105))]
+    (diagnostics/restore! conn (conj noise-runs neg-run nil-score-run) [])
+    (let [summary (diagnostics/lesson-summary conn "lesson-target")
+          overall (diagnostics/overall conn)]
+      (is (= -12 (:best-score summary)))
+      (is (= -12 (:last-score summary)))
+      (is (= "run-neg" (get-in summary [:last-run :run/id])))
+      (is (= 107 (:scored-completed-runs overall)))
+      (is (= 1 (count (:scores-by-rules overall)))))))

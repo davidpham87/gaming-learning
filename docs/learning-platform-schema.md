@@ -382,9 +382,9 @@ The manifest may reference lessons and exercises inline or in versioned EDN/JSON
    [:grade/outcome [:enum :correct :incorrect :uncertain :unsupported]]
    [:grade/method non-empty-string]
    [:grade/grader-version non-empty-string]
-   [:grade/confidence {:optional true} [:double {:min 0.0 :max 1.0}]]
+   [:grade/confidence {:optional true} unit-interval]
    [:grade/candidates {:optional true}
-    [:vector [:map [:value :any] [:confidence [:double {:min 0.0 :max 1.0}]]]]]
+    [:vector [:map [:value :any] [:confidence unit-interval]]]]
    [:grade/feedback {:optional true} localized-text]
    [:grade/model-versions {:optional true} [:map-of :keyword non-empty-string]]])
 
@@ -414,7 +414,7 @@ The manifest may reference lessons and exercises inline or in versioned EDN/JSON
 
 A voice response contains structured recognition output and, only with explicit consent, an `:audio-asset/id`. It does not require permanent raw-audio storage. A keypad response contains the original canonical input string. Manual reviews record reviewer, reason, and prior grade as a new attempt revision/event rather than overwriting history.
 
-The current static draft records only the selected choice, correctness, and optional `:input/method :voice` in its in-memory session; it persists no attempt or microphone audio. Browser SpeechRecognition is provisional and provider-dependent: processing may be on-device or remote. Production attempts must declare the actual processing location, recognizer/model versions, alternatives, confidence, and retention consent rather than inferring them from the presence of a microphone button.
+The current static draft records local practice runs, attempts (selected choice, correctness, input method, response mode, points delta, retry flag, and timestamp), and per-lesson rules in DataScript synchronized to browser-local SQLite WASM (`JsStorageDb`, with a disclosed in-memory fallback); it stores no microphone audio or raw transcripts. See [ADR 0001]({{ '/docs/adr/0001-local-storage-and-core-architecture/' | relative_url }}) for the 5 MB / single-tab limits and migration path to IndexedDB/OPFS. Browser SpeechRecognition is provisional and provider-dependent: processing may be on-device or remote. Production attempts must declare the actual processing location, recognizer/model versions, alternatives, confidence, and retention consent rather than inferring them from the presence of a microphone button.
 
 ## 6. Game, credit, and ranking contracts
 
@@ -449,7 +449,8 @@ The current static draft records only the selected choice, correctness, and opti
              (case kind
                :reward (and (pos? delta) (present-string? (:game-session/id entry)))
                :reversal (and (neg? delta) (present-string? (:reverses/entry-id entry)))
-               :manual-adjustment true
+               :manual-adjustment
+               (present-string? (:audit/actor-id entry))
                false))))))
 
 (def credit-ledger-entry
@@ -465,6 +466,7 @@ The current static draft records only the selected choice, correctness, and opti
     [:game-session/id {:optional true} non-empty-string]
     [:idempotency/key non-empty-string]
     [:reverses/entry-id {:optional true} non-empty-string]
+    [:audit/actor-id {:optional true} non-empty-string]
     [:created-at non-empty-string]]
    [:fn ledger-entry-valid?]])
 

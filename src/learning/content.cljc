@@ -224,12 +224,48 @@
 (defn valid-pack? [pack exercise-types]
   (empty? (validate-pack pack exercise-types)))
 
+(def forbidden-nested-keys
+  #{:answer-key :grading :solution :choice-ids :sound-choice-ids
+    :reference-answer :reference-audio-asset/ids})
+
+(defn- forbidden-key? [k]
+  (or (contains? forbidden-nested-keys k)
+      (and (keyword? k) (= "authoring" (namespace k)))))
+
+(defn- redact-nested [value]
+  (cond
+    (map? value)
+    (reduce-kv (fn [acc k v]
+                 (if (forbidden-key? k)
+                   acc
+                   (assoc acc k (redact-nested v))))
+               {}
+               value)
+
+    (vector? value)
+    (mapv redact-nested value)
+
+    (set? value)
+    (into #{} (map redact-nested) value)
+
+    (sequential? value)
+    (map redact-nested value)
+
+    :else value))
+
 (defn learner-view [pack]
   (-> (select-keys pack pack-view-keys)
       (assoc :exercises
              (mapv (fn [exercise]
-                     (select-keys exercise exercise-view-keys))
-                   (:exercises pack)))))
+                     (-> (select-keys exercise exercise-view-keys)
+                         redact-nested))
+                   (:exercises pack)))
+      (update :lessons redact-nested)
+      (update :assets redact-nested)
+      (update :title/i18n redact-nested)
+      (update :license redact-nested)
+      (cond-> (contains? pack :difficulty-profiles)
+        (update :difficulty-profiles redact-nested))))
 
 (defn validate-view [view]
   (if-let [explanation (schema/explain schema/content-pack-view view)]

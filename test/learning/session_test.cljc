@@ -251,3 +251,32 @@
       (and (= expected (:score answered))
            (= expected (:attempt-points answered))
            (= expected (get-in answered [:attempts 0 :points/delta]))))))
+
+(deftest next-lesson-preserves-rules-and-retry-falls-back-without-seen-set
+  (let [rules (assoc session/default-learner-rules :scoring? true)
+        initial (assoc (session/start) :rules rules)
+        a1 (session/answer pack initial "new")
+        a2 (session/advance pack a1)
+        a3 (session/answer pack a2 "right")
+        done (session/advance pack a3)
+        nxt (session/next-lesson pack done)
+        legacy-session (dissoc a1 :attempted-keys)
+        legacy-retry (session/answer pack (assoc legacy-session :answered? false) "old")]
+    (is (= rules (:rules nxt)))
+    (is (= 1 (:lesson-index nxt)))
+    (is (true? (get-in legacy-retry [:attempts 1 :attempt/retry?])))))
+
+(deftest effective-difficulty-merges-profile-and-exercise-overrides
+  (let [p {:difficulty-profiles [{:difficulty/id "hard"
+                                  :case-mode :upper
+                                  :distractor-count 4
+                                  :hint-policy :delayed}]
+           :lessons [{:lesson/id "l"
+                      :exercise-refs [{:exercise/id "e" :exercise/version 1
+                                       :position 0 :difficulty/id "hard"}]}]
+           :exercises [{:exercise/id "e" :exercise/version 1
+                        :difficulty {:distractor-count 5}}]}
+        eff (session/effective-difficulty p (session/start))]
+    (is (= :upper (:case-mode eff)))
+    (is (= :delayed (:hint-policy eff)))
+    (is (= 5 (:distractor-count eff)))))

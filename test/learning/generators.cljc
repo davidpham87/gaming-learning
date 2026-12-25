@@ -106,4 +106,5 @@
        (= kind :reward) (assoc :game-session/id "session-generated"
                                :rule/version "reward-1")
        (= kind :reversal) (assoc :reverses/entry-id "ledger-original"
-                                 :rule/version "reward-1")))))
+                                 :rule/version "reward-1")
+       (= kind :manual-adjustment) (assoc :audit/actor-id "admin-generated")))))

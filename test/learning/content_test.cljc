@@ -106,3 +106,23 @@
       (and (schema/valid-content-pack-view? view)
            (not (schema/valid-content-pack-view?
                  (assoc view :authoring/metadata {})))))))
+
+(defspec learner-view-redacts-nested-authoring-and-answer-keys 100
+  (prop/for-all [pack generators/non-empty-pack]
+    (let [dirty (-> pack
+                    (assoc-in [:exercises 0 :prompt :authoring/note] "secret")
+                    (assoc-in [:exercises 0 :prompt :choice-ids] ["leak"])
+                    (assoc-in [:exercises 0 :response :reference-answer]
+                              {:text "leak"})
+                    (assoc-in [:lessons 0 :authoring/internal] true))
+          view (content/learner-view dirty)
+          rendered (pr-str view)]
+      (and (not (contains? (get-in view [:exercises 0 :prompt])
+                           :authoring/note))
+           (not (contains? (get-in view [:exercises 0 :prompt])
+                           :choice-ids))
+           (not (contains? (get-in view [:exercises 0 :response])
+                           :reference-answer))
+           (not (contains? (get-in view [:lessons 0])
+                           :authoring/internal))
+           (not (re-find #"leak|secret" rendered))))))

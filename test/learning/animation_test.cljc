@@ -96,3 +96,12 @@
                          :scale [1 1 1]})]
     (is (schema/valid? schema/animation-scene scene))
     (is (empty? (animation/scene-errors scene [])))))
+
+(deftest active-cue-resolves-timed-sync-tracks
+  (let [tracks [{:cue/id "intro" :start-ms 0 :end-ms 500 :animation/clip "a"}
+                {:cue/id "focus" :start-ms 500 :end-ms 1200 :animation/clip "b"}]]
+    (is (= "intro" (:cue/id (animation/active-cue tracks 0))))
+    (is (= "focus" (:cue/id (animation/active-cue tracks 500))))
+    (is (= "focus" (:cue/id (animation/active-cue tracks 1199))))
+    (is (nil? (animation/active-cue tracks 1200)))
+    (is (nil? (animation/active-cue tracks -1)))))

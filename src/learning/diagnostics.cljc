@@ -78,28 +78,39 @@
            :run/ended-at-ms now-ms)
     run))
 
-(defn- attempt-entity [state run-id attempt now-ms]
-  (let [number (:attempt/number attempt)
-        earlier (filter #(< (:attempt/number %) number) (:attempts state))
-        retry? (boolean
-                (some (fn [previous]
-                        (and (= (:exercise/id attempt) (:exercise/id previous))
-                             (= (:exercise/version attempt)
-                                (:exercise/version previous))))
-                      earlier))]
-    {:attempt/id (str run-id ":" number)
-     :attempt/run-id run-id
-     :attempt/lesson-id (:attempt/lesson-id attempt)
-     :attempt/number number
-     :attempt/exercise-id (:exercise/id attempt)
-     :attempt/exercise-version (:exercise/version attempt)
-     :attempt/choice-id (:choice/id attempt)
-     :attempt/correct? (:correct? attempt)
-     :attempt/input-method (or (:input/method attempt) :choice)
-     :attempt/response-mode (or (:response-mode state) :grapheme->sound)
-     :attempt/points-delta (or (:points/delta attempt) 0)
-     :attempt/retry? (or (:attempt/retry? attempt) retry?)
-     :attempt/at-ms (or (:attempt/at-ms attempt) now-ms)}))
+(defn- attempt-key [attempt]
+  [(:exercise/id attempt) (:exercise/version attempt)])
+
+(defn- attempt-entity [run-id attempt seen? state now-ms]
+  {:attempt/id (str run-id ":" (:attempt/number attempt))
+   :attempt/run-id run-id
+   :attempt/lesson-id (:attempt/lesson-id attempt)
+   :attempt/number (:attempt/number attempt)
+   :attempt/exercise-id (:exercise/id attempt)
+   :attempt/exercise-version (:exercise/version attempt)
+   :attempt/choice-id (:choice/id attempt)
+   :attempt/correct? (:correct? attempt)
+   :attempt/input-method (or (:input/method attempt) :choice)
+   :attempt/response-mode (or (:response-mode state) :grapheme->sound)
+   :attempt/points-delta (or (:points/delta attempt) 0)
+   :attempt/retry? (boolean (or (:attempt/retry? attempt) seen?))
+   :attempt/at-ms (or (:attempt/at-ms attempt) now-ms)})
+
+(defn- build-attempts [previous next run-id same-run? now-ms]
+  (let [prev-count (if same-run? (count (:attempts previous)) 0)
+        initial-seen (into #{}
+                           (map attempt-key)
+                           (take prev-count (:attempts next)))
+        new-attempts (drop prev-count (:attempts next))]
+    (first
+     (reduce
+      (fn [[entities seen] attempt]
+        (let [key (attempt-key attempt)
+              entity (attempt-entity run-id attempt
+                                     (contains? seen key) next now-ms)]
+          [(conj entities entity) (conj seen key)]))
+      [[] initial-seen]
+      new-attempts))))
 
 (defn transition-entities [pack previous next now-ms]
   (let [previous-run-id (:run-id previous)
@@ -111,46 +122,65 @@
         previous-run (when abandon-previous?
                        (abandon-interrupted
                         (run-entity pack previous now-ms) now-ms))
-        next-run (when next-run-id (run-entity pack next now-ms))
-        new-attempts (drop (if same-run? (count (:attempts previous)) 0)
-                           (:attempts next))]
+        next-run (when next-run-id (run-entity pack next now-ms))]
     {:runs (vec (cond-> []
                   previous-run (conj previous-run)
                   next-run (conj next-run)))
-     :attempts (mapv #(attempt-entity next next-run-id % now-ms) new-attempts)}))
+     :attempts (if next-run-id
+                 (build-attempts previous next next-run-id same-run? now-ms)
+                 [])}))
 
 (defn- ratio [numerator denominator]
   (if (pos? denominator) (/ numerator denominator) 0))
 
-(defn overall [conn]
-  (let [db (d/db conn)
-        runs (count (d/q '[:find ?r :where [?r :run/id]] db))
-        completed (count (d/q '[:find ?r :where [?r :run/status :completed]] db))
-        expired (count (d/q '[:find ?r :where [?r :run/status :expired]] db))
-        abandoned (count (d/q '[:find ?r :where [?r :run/status :abandoned]] db))
-        attempts (count (d/q '[:find ?a :where [?a :attempt/id]] db))
-        correct (count (d/q '[:find ?a :where [?a :attempt/correct? true]] db))
-        retries (count (d/q '[:find ?a :where [?a :attempt/retry? true]] db))
-        scores (d/q '[:find ?score
-                      :where [?r :run/status :completed]
-                             [?r :run/score ?score]] db)
-        score (reduce + 0 (map first scores))]
-    {:runs runs
-     :completed-runs completed
-     :expired-runs expired
-     :abandoned-runs abandoned
-     :attempts attempts
-     :correct correct
-     :mistakes (- attempts correct)
-     :retries retries
-     :accuracy (ratio correct attempts)
-     :score (or score 0)}))
+(defn- count-q [db query & args]
+  (count (apply d/q query db args)))
 
 (defn- pull-runs [db run-ids]
   (map #(d/pull db run-attributes (first %)) run-ids))
 
 (defn- pull-attempts [db attempt-ids]
   (map #(d/pull db attempt-attributes (first %)) attempt-ids))
+
+(defn- rule-fingerprint [rules]
+  (select-keys rules [:scoring? :timer? :correct-points :mistake-points
+                      :completion-bonus :time-bonus-per-second :time-limit-ms]))
+
+(defn- score-aggregates [db]
+  (let [run-ids (d/q '[:find ?r
+                       :where [?r :run/status :completed]
+                              [?r :run/id]] db)
+        runs (pull-runs db run-ids)
+        scored (filter #(get-in % [:run/rules :scoring?]) runs)
+        by-rules (->> scored
+                      (group-by #(rule-fingerprint (:run/rules %)))
+                      (reduce-kv
+                       (fn [acc k v]
+                         (assoc acc k (reduce + 0 (keep :run/score v))))
+                       {}))]
+    {:score (reduce + 0 (keep :run/score runs))
+     :scored-completed-runs (count scored)
+     :scores-by-rules by-rules}))
+
+(defn overall [conn]
+  (let [db (d/db conn)
+        runs (count-q db '[:find ?r :where [?r :run/id]])
+        completed (count-q db '[:find ?r :where [?r :run/status :completed]])
+        expired (count-q db '[:find ?r :where [?r :run/status :expired]])
+        abandoned (count-q db '[:find ?r :where [?r :run/status :abandoned]])
+        attempts (count-q db '[:find ?a :where [?a :attempt/id]])
+        correct (count-q db '[:find ?a :where [?a :attempt/correct? true]])
+        retries (count-q db '[:find ?a :where [?a :attempt/retry? true]])]
+    (merge {:runs runs
+            :completed-runs completed
+            :expired-runs expired
+            :abandoned-runs abandoned
+            :attempts attempts
+            :correct correct
+            :mistakes (- attempts correct)
+            :retries retries
+            :accuracy (ratio correct attempts)}
+           (score-aggregates db))))
 
 (defn recent-runs
   ([conn] (recent-runs conn 20))
@@ -181,43 +211,36 @@
          (sort-by :run/started-at-ms)
          vec)))
 
+(defn- lesson-runs [db lesson-id]
+  (let [run-ids (d/q '[:find ?r
+                       :in $ ?lesson-id
+                       :where [?r :run/lesson-id ?lesson-id]]
+                     db lesson-id)]
+    (->> (pull-runs db run-ids)
+         (sort-by :run/started-at-ms #(compare %2 %1))
+         vec)))
+
+(defn- lesson-attempt-counts [db lesson-id]
+  {:attempts (count-q db '[:find ?a :in $ ?l
+                           :where [?a :attempt/lesson-id ?l]] lesson-id)
+   :correct (count-q db '[:find ?a :in $ ?l
+                          :where [?a :attempt/lesson-id ?l]
+                                 [?a :attempt/correct? true]] lesson-id)
+   :retries (count-q db '[:find ?a :in $ ?l
+                          :where [?a :attempt/lesson-id ?l]
+                                 [?a :attempt/retry? true]] lesson-id)})
+
 (defn lesson-summary [conn lesson-id]
   (let [db (d/db conn)
-        runs (count (d/q '[:find ?r
-                           :in $ ?lesson-id
-                           :where [?r :run/lesson-id ?lesson-id]]
-                         db lesson-id))
-        completed (count (d/q '[:find ?r
-                                :in $ ?lesson-id
-                                :where [?r :run/lesson-id ?lesson-id]
-                                       [?r :run/status :completed]]
-                              db lesson-id))
-        attempts (count (d/q '[:find ?a
-                               :in $ ?lesson-id
-                               :where [?a :attempt/lesson-id ?lesson-id]]
-                             db lesson-id))
-        correct (count (d/q '[:find ?a
-                              :in $ ?lesson-id
-                              :where [?a :attempt/lesson-id ?lesson-id]
-                                     [?a :attempt/correct? true]]
-                            db lesson-id))
-        retries (count (d/q '[:find ?a
-                              :in $ ?lesson-id
-                              :where [?a :attempt/lesson-id ?lesson-id]
-                                     [?a :attempt/retry? true]]
-                            db lesson-id))
-        scores (d/q '[:find ?score
-                      :in $ ?lesson-id
-                      :where [?r :run/lesson-id ?lesson-id]
-                             [?r :run/status :completed]
-                             [?r :run/score ?score]]
-                    db lesson-id)
-        best-score (reduce max 0 (map first scores))
-        last-run (first (filter #(= lesson-id (:run/lesson-id %))
-                                (recent-runs conn 100)))]
+        runs (lesson-runs db lesson-id)
+        completed (filter #(= :completed (:run/status %)) runs)
+        scores (keep :run/score completed)
+        best-score (if (seq scores) (reduce max scores) 0)
+        last-run (first runs)
+        {:keys [attempts correct retries]} (lesson-attempt-counts db lesson-id)]
     {:lesson-id lesson-id
-     :runs runs
-     :completed-runs completed
+     :runs (count runs)
+     :completed-runs (count completed)
      :attempts attempts
      :correct correct
      :mistakes (- attempts correct)
