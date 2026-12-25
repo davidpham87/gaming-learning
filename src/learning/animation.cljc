@@ -6,6 +6,14 @@
     (min 0.999999 (double (/ current-ms duration-ms)))
     0.0))
 
+(defn active-cue [tracks current-ms]
+  (when (and (number? current-ms) (<= 0 current-ms))
+    (some (fn [{:keys [start-ms end-ms] :as track}]
+            (when (and (number? start-ms) (number? end-ms)
+                       (<= start-ms current-ms) (< current-ms end-ms))
+              track))
+          tracks)))
+
 (defn- interpolate [from to amount]
   (if (and (number? from) (number? to))
     (+ (double from) (* (double (- to from)) (double amount)))

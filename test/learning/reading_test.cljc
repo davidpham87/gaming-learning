@@ -150,3 +150,12 @@
     (is (contains? (error-codes scalar-aliases true) :reading/invalid-voice-alias))
     (is (contains? (error-codes ambiguous true)
                    :reading/ambiguous-voice-alias))))
+
+(deftest bcp47-locale-fallback-follows-exact-base-default-app-order
+  (let [i18n {"en-GB" {:text "British"}
+              "fr" {:text "Français"}
+              "es-ES" {:text "Español"}}]
+    (is (= "British" (reading/localized-text i18n "en-GB" "es-ES" "fr")))
+    (is (= "Français" (reading/localized-text i18n "fr-CA" "es-ES" "en-GB")))
+    (is (= "Español" (reading/localized-text i18n "de-DE" "es-ES" "en-GB")))
+    (is (= "British" (reading/localized-text i18n "de-DE" "pt-BR" "en-GB")))))

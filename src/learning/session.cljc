@@ -84,6 +84,15 @@
               exercise))
           (:exercises pack))))
 
+(defn effective-difficulty [pack session]
+  (let [reference (current-reference pack session)
+        exercise (current-exercise pack session)
+        diff-id (:difficulty/id reference)
+        profile (when diff-id
+                  (some #(when (= diff-id (:difficulty/id %)) %)
+                        (:difficulty-profiles pack)))]
+    (merge profile (:difficulty exercise))))
+
 (defn- answer-key [exercise]
   [(:exercise/id exercise) (:exercise/version exercise)])
 

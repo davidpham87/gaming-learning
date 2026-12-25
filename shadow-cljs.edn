@@ -12,7 +12,7 @@
               :compiler-options {:externs ["datascript/externs.js"]}
               :output-to "target/node/tests.js"
               :namespaces [learning.schema-test learning.content-test learning.cli-test
-                           learning.animation-test learning.reading-test learning.session-test
-                           learning.diagnostics-test app.core-test app.tts-test app.audio-test
-                           app.voice-input-test app.storage-test]
+                           learning.animation-test learning.reading-test learning.math-test
+                           learning.session-test learning.diagnostics-test app.core-test
+                           app.tts-test app.audio-test app.voice-input-test app.storage-test]
               :autorun false}}}

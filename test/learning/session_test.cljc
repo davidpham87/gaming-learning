@@ -265,3 +265,18 @@
     (is (= rules (:rules nxt)))
     (is (= 1 (:lesson-index nxt)))
     (is (true? (get-in legacy-retry [:attempts 1 :attempt/retry?])))))
+
+(deftest effective-difficulty-merges-profile-and-exercise-overrides
+  (let [p {:difficulty-profiles [{:difficulty/id "hard"
+                                  :case-mode :upper
+                                  :distractor-count 4
+                                  :hint-policy :delayed}]
+           :lessons [{:lesson/id "l"
+                      :exercise-refs [{:exercise/id "e" :exercise/version 1
+                                       :position 0 :difficulty/id "hard"}]}]
+           :exercises [{:exercise/id "e" :exercise/version 1
+                        :difficulty {:distractor-count 5}}]}
+        eff (session/effective-difficulty p (session/start))]
+    (is (= :upper (:case-mode eff)))
+    (is (= :delayed (:hint-policy eff)))
+    (is (= 5 (:distractor-count eff)))))

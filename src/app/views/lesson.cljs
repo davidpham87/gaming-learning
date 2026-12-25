@@ -66,6 +66,7 @@
           [animation/view {:asset asset
                            :fallback-uri (:media/uri fb)
                            :word word
+                           :tracks (get-in hint [:sync :tracks])
                            :clock audio/playback-position
                            :subscribe audio/add-listener!
                            :transparent? true}])))))

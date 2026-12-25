@@ -137,7 +137,8 @@
 (defn create-runtime!
   ([container descriptor clock on-error]
    (create-runtime! container descriptor clock on-error {}))
-  ([container descriptor clock on-error {:keys [subscribe transparent?]}]
+  ([container descriptor clock on-error
+    {:keys [subscribe transparent?] :as opts}]
    (let [renderer (three/WebGLRenderer. #js {:antialias true
                                              :alpha (boolean transparent?)
                                              :powerPreference "low-power"})
@@ -165,9 +166,18 @@
                    (js/cancelAnimationFrame @frame)
                    (reset! frame nil)))
          animate (atom nil)
+         cue-id (atom nil)
          schedule! (fn []
                      (when (and (not @disposed?) (not @paused?) (nil? @frame))
                        (reset! frame (js/requestAnimationFrame @animate))))
+         update-cue! (fn [pos]
+                       (when-let [on-cue (:on-cue opts)]
+                         (let [next-cue (:cue/id
+                                         (model/active-cue
+                                          (:tracks opts) (:current-ms pos)))]
+                           (when (not= next-cue @cue-id)
+                             (reset! cue-id next-cue)
+                             (on-cue next-cue)))))
          observer (when (exists? js/ResizeObserver)
                     (doto (js/ResizeObserver. (fn [_] (resize!)))
                       (.observe container)))
@@ -188,6 +198,7 @@
                             (if (= :start event)
                               (schedule!)
                               (do (stop!)
+                                  (update-cue! nil)
                                   (render! (clock))))))))
      (doseq [node nodes] (.add scene (:object node)))
      (.setPixelRatio renderer (min 2 (or (.-devicePixelRatio js/window) 1)))
@@ -199,8 +210,10 @@
                (when (and (not @disposed?) (not @paused?))
                  (if-let [pos (clock)]
                    (do (render! pos)
+                       (update-cue! pos)
                        (schedule!))
-                   (render! nil)))))
+                   (do (update-cue! nil)
+                       (render! nil))))))
      (resize!)
      (when (or (some? (clock)) (nil? subscribe))
        (schedule!))
@@ -212,7 +225,8 @@
                     (schedule!))))
       :stop! (fn []
                (reset! paused? true)
-               (stop!))
+               (stop!)
+               (update-cue! nil))
       :dispose! (fn []
                   (when-not @disposed?
                     (reset! disposed? true)
@@ -234,6 +248,7 @@
                media-listener (atom nil)
                mount-fn (atom nil)
                failed? (r/atom false)
+               active-cue (r/atom nil)
                stop! #(when-let [v @runtime] ((:stop! v)))
                cleanup! (fn []
                           (when-let [[q l] @media-listener]
@@ -267,7 +282,9 @@
                             ((:start! v))
                             (try
                               (let [opts {:subscribe (:subscribe props)
-                                          :transparent? (:transparent? props)}
+                                          :transparent? (:transparent? props)
+                                          :tracks (:tracks props)
+                                          :on-cue #(reset! active-cue %)}
                                     v (create-runtime!
                                        @container
                                        (:animation/scene (:asset props))
@@ -283,7 +300,8 @@
     (reset! mount-fn mount!)
     [:figure.word-animation
      {:class (when @failed? "word-animation-unavailable")
-      :data-animation-id (get-in props [:asset :asset/id])}
+      :data-animation-id (get-in props [:asset :asset/id])
+      :data-active-cue @active-cue}
      [:div.word-animation-canvas {:ref ref! :aria-hidden "true"}]
      (if-let [uri (:fallback-uri props)]
        [:img.word-animation-fallback {:src uri :alt "" :draggable "false"}]

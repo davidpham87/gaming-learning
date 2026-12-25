@@ -1,6 +1,6 @@
 (ns learning.cli
   (:require [learning.content :as content]
-            [learning.reading :as reading]
+            [learning.registry :as registry]
             [learning.schema :as schema]))
 
 (def default-exercise-types
@@ -49,7 +49,8 @@
           :or {exercise-types default-exercise-types strict? false}}]
    (vec
     (concat (content/validate-pack pack exercise-types)
-            (reading/pack-errors pack (boolean strict?))))))
+            (registry/validate-pack pack {:exercise-types exercise-types
+                                          :strict? (boolean strict?)})))))
 
 (defn- command-errors [command]
   (validation-errors (:pack command)

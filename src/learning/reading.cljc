@@ -4,24 +4,42 @@
 (def exercise-type :reading/grapheme-recognition)
 (def audio-engines #{:browser-tts :small-model :author-supplied})
 
-(defn localized-text [value locale]
-  (cond
-    (string? value)
-    value
+(defn- base-language [locale]
+  (when (string? locale)
+    (first (str/split locale #"-"))))
 
-    (and (map? value) (string? (:text value)))
-    (:text value)
+(defn- lookup-locale [m loc]
+  (when (some? loc)
+    (or (get m loc)
+        (when (string? loc) (get m (keyword loc))))))
 
-    (map? value)
-    (let [localized (or (get value locale)
-                        (when (string? locale) (get value (keyword locale)))
-                        (get value "fr-FR")
-                        (get value :fr-FR))]
-      (or (:text localized)
-          (some (fn [[_ entry]] (:text entry)) value)))
+(defn- lookup-base-language [m loc]
+  (when-let [lang (base-language loc)]
+    (or (lookup-locale m lang)
+        (some (fn [[k v]]
+                (let [ks (if (keyword? k) (name k) k)]
+                  (when (= lang (base-language ks)) v)))
+              m))))
 
-    :else
-    nil))
+(defn localized-text
+  ([value locale]
+   (localized-text value locale nil nil))
+  ([value locale default-locale]
+   (localized-text value locale default-locale nil))
+  ([value locale default-locale app-locale]
+   (cond
+     (string? value) value
+     (and (map? value) (string? (:text value))) (:text value)
+     (map? value)
+     (let [entry (or (lookup-locale value locale)
+                     (lookup-base-language value locale)
+                     (lookup-locale value default-locale)
+                     (lookup-locale value app-locale)
+                     (when (nil? default-locale)
+                       (lookup-locale value "fr-FR")))]
+       (or (:text entry)
+           (some (fn [[_ v]] (:text v)) value)))
+     :else nil)))
 
 (defn choice-label [choice locale]
   (or (localized-text (:label/i18n choice) locale)
