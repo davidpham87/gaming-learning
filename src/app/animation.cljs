@@ -147,39 +147,48 @@
          nodes (mapv build-node (:objects descriptor))
          frame (atom nil)
          disposed? (atom false)
+         paused? (atom false)
          last-pos (atom ::unset)
          canvas (.-domElement renderer)
+         render! #(render-pos! renderer scene camera nodes duration-ms
+                               last-pos %)
          resize! (fn []
                    (let [w (max 1 (or (.-clientWidth container) 160))
                          h (max 1 (or (.-clientHeight container) 160))]
                      (set! (.-aspect camera) (/ w h))
                      (.updateProjectionMatrix camera)
-                     (.setSize renderer w h false)))
-         render! #(render-pos! renderer scene camera nodes duration-ms
-                               last-pos %)
+                     (.setSize renderer w h false)
+                     (reset! last-pos ::unset)
+                     (render! (clock))))
          stop! (fn []
                  (when (some? @frame)
                    (js/cancelAnimationFrame @frame)
                    (reset! frame nil)))
          animate (atom nil)
          schedule! (fn []
-                     (when (and (not @disposed?) (nil? @frame))
+                     (when (and (not @disposed?) (not @paused?) (nil? @frame))
                        (reset! frame (js/requestAnimationFrame @animate))))
          observer (when (exists? js/ResizeObserver)
                     (doto (js/ResizeObserver. (fn [_] (resize!)))
                       (.observe container)))
+         unsub (atom nil)
+         cleanup-events! (fn []
+                           (when-let [u @unsub] (u) (reset! unsub nil))
+                           (when observer (.disconnect observer)))
          ctx-lost (fn [event]
                     (.preventDefault event)
                     (stop!)
+                    (cleanup-events!)
                     (when (identical? container (.-parentNode canvas))
                       (.removeChild container canvas))
-                    (on-error))
-         unsubscribe (when subscribe
-                       (subscribe (fn [event]
-                                    (if (= :start event)
-                                      (schedule!)
-                                      (do (stop!)
-                                          (render! (clock)))))))]
+                    (on-error))]
+     (when subscribe
+       (reset! unsub
+               (subscribe (fn [event]
+                            (if (= :start event)
+                              (schedule!)
+                              (do (stop!)
+                                  (render! (clock))))))))
      (doseq [node nodes] (.add scene (:object node)))
      (.setPixelRatio renderer (min 2 (or (.-devicePixelRatio js/window) 1)))
      (.appendChild container canvas)
@@ -187,29 +196,28 @@
      (reset! animate
              (fn [_]
                (reset! frame nil)
-               (when-not @disposed?
+               (when (and (not @disposed?) (not @paused?))
                  (if-let [pos (clock)]
                    (do (render! pos)
                        (schedule!))
                    (render! nil)))))
      (resize!)
-     (render! (clock))
+     (when (or (some? (clock)) (nil? subscribe))
+       (schedule!))
      {:start! (fn []
                 (when-not @disposed?
-                  (reset! last-pos ::unset)
+                  (reset! paused? false)
                   (resize!)
-                  (if-let [pos (clock)]
-                    (do (render! pos)
-                        (schedule!))
-                    (do (render! nil)
-                        (when-not subscribe (schedule!))))))
-      :stop! stop!
+                  (when (or (some? (clock)) (nil? subscribe))
+                    (schedule!))))
+      :stop! (fn []
+               (reset! paused? true)
+               (stop!))
       :dispose! (fn []
                   (when-not @disposed?
                     (reset! disposed? true)
                     (stop!)
-                    (when unsubscribe (unsubscribe))
-                    (when observer (.disconnect observer))
+                    (cleanup-events!)
                     (.removeEventListener canvas "webglcontextlost" ctx-lost)
                     (doseq [node nodes] (dispose-node! node))
                     (.dispose renderer)
@@ -266,9 +274,7 @@
                                        (:clock props)
                                        #(reset! failed? true)
                                        opts)]
-                                (reset! runtime v)
-                                (when-not (:subscribe props)
-                                  ((:start! v))))
+                                (reset! runtime v))
                               (catch :default _
                                 (reset! failed? true))))))
                ref! (fn [el]

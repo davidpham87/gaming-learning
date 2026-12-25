@@ -293,13 +293,15 @@
            (fn [state]
              (let [defaults (session/effective-rules
                              (:pack state) (assoc state :rules nil))]
-               (assoc state
-                      :diagnostics-conn new-conn
-                      :diagnostics-version (inc (:diagnostics-version state))
-                      :rules-by-lesson {}
-                      :rules nil
-                      :draft-rules defaults
-                      :external-storage-change? false))))
+               (merge state
+                      (session/start)
+                      {:diagnostics-conn new-conn
+                       :diagnostics-version (inc (:diagnostics-version state))
+                       :rules-by-lesson {}
+                       :rules nil
+                       :draft-rules defaults
+                       :timer-paused? false
+                       :external-storage-change? false}))))
     (watch-storage! (storage/clear-all!))))
 
 (defn export-diagnostics-json []

@@ -271,15 +271,31 @@
   (.exec db schema-sql)
   (.exec db (str "PRAGMA user_version = " schema-version ";")))
 
+(defn- stringify-key [k]
+  (if (keyword? k)
+    (if-let [ns-part (namespace k)]
+      (str ns-part "/" (name k))
+      (name k))
+    (str k)))
+
+(defn- preserve-ns-keys [value]
+  (cond
+    (map? value) (into {} (map (fn [[k v]] [(stringify-key k) (preserve-ns-keys v)])) value)
+    (vector? value) (mapv preserve-ns-keys value)
+    (sequential? value) (mapv preserve-ns-keys value)
+    (keyword? value) (stringify-key value)
+    :else value))
+
 (defn export-snapshot [conn rules-by-lesson]
   (let [runs (diagnostics/recent-runs conn max-loaded-runs)
         attempts (diagnostics/attempt-history conn max-loaded-attempts)]
     (js/JSON.stringify
-     (clj->js {:schema/version schema-version
-               :exported-at-ms (js/Date.now)
-               :runs runs
-               :attempts attempts
-               :settings rules-by-lesson})
+     (clj->js (preserve-ns-keys
+               {:schema/version schema-version
+                :exported-at-ms (js/Date.now)
+                :runs runs
+                :attempts attempts
+                :settings rules-by-lesson}))
      nil 2)))
 
 (defn clear-db! [db]
@@ -298,9 +314,9 @@
     (fn [] nil)
     (let [handler (fn [event]
                     (let [key (.-key event)]
-                      (when (and (string? key)
-                                 (or (.includes key "sqlite")
-                                     (.includes key "local")))
+                      (when (or (nil? key)
+                                (= key "local")
+                                (.includes key "sqlite"))
                         (on-external-change))))]
       (.addEventListener js/window "storage" handler)
       (fn [] (.removeEventListener js/window "storage" handler)))))
@@ -374,27 +390,29 @@
 
     (js/Promise.resolve :memory)))
 
+(defn- abandon-active-runs! [db now-ms]
+  (let [runs (load-runs db)
+        restored (mapv #(diagnostics/abandon-interrupted % now-ms) runs)
+        changed (vec (keep (fn [[a b]] (when-not (= a b) b))
+                           (map vector runs restored)))]
+    (when (seq changed)
+      (write-entities! db {:runs changed :attempts []}))))
+
 (defn- handle-db-ready! [db]
   (migrate! db)
-  (let [now-ms (js/Date.now)
-        runs (load-runs db)
-        restored-runs (mapv #(diagnostics/abandon-interrupted % now-ms) runs)
-        changed-runs (vec (keep (fn [[before after]]
-                                  (when-not (= before after) after))
-                                (map vector runs restored-runs)))]
-    (write-entities! db {:runs changed-runs :attempts []})
-    (swap! runtime assoc :status :ready :db db :error nil)
-    (let [snapshot {:status :ready
-                    :runs restored-runs
-                    :attempts (load-attempts db)
-                    :settings (load-settings db)
-                    :error nil}]
-      (try
-        (flush-pending!)
-        snapshot
-        (catch :default error
-          (degrade! error)
-          (assoc snapshot :status :memory :error (error-message error)))))))
+  (abandon-active-runs! db (js/Date.now))
+  (swap! runtime assoc :status :ready :db db :error nil)
+  (try
+    (flush-pending!)
+    {:status :ready
+     :runs (load-runs db)
+     :attempts (load-attempts db)
+     :settings (load-settings db)
+     :error nil}
+    (catch :default error
+      (degrade! error)
+      {:status :memory :runs [] :attempts [] :settings {}
+       :error (error-message error)})))
 
 (defn- fallback-snapshot [error]
   (degrade! error)

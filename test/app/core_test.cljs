@@ -754,9 +754,15 @@
                 playback/start-countdown! (fn [] nil)]
     (playback/pause-timer!)
     (is (true? (:timer-paused? @st/practice-state)))
+    (is (nil? (:deadline-ms @st/practice-state)))
     (is (= 50000 (:remaining-ms @st/practice-state)))
     (playback/extend-timer! 15000)
     (is (= 65000 (:remaining-ms @st/practice-state)))
+    (is (nil? (:deadline-ms @st/practice-state)))
+    (let [past-old-deadline (session/answer alphabet-pack
+                                            @st/practice-state
+                                            "ex-a-choice-0" nil nil 999999)]
+      (is (not= :expired (:timer-status past-old-deadline))))
     (playback/resume-timer!)
     (is (false? (:timer-paused? @st/practice-state)))
     (is (= 76000 (:deadline-ms @st/practice-state)))))

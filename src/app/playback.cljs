@@ -13,7 +13,7 @@
 (defonce countdown-timer (atom nil))
 (defonce playback-generation (atom 0))
 
-(declare advance! stop-speech! start-countdown! cancel-countdown!)
+(declare advance!)
 
 (defn cancel-auto-advance! []
   (swap! playback-generation inc)
@@ -42,8 +42,11 @@
       (try
         (when-let [req (.requestFullscreen el)]
           (-> req
-              (.then #(swap! st/practice-state assoc
-                             :fullscreen? true :fullscreen-error? false))
+              (.then #(swap! st/practice-state
+                             (fn [s]
+                               (if (:immersive? s)
+                                 (assoc s :fullscreen? true :fullscreen-error? false)
+                                 s))))
               (.catch #(swap! st/practice-state assoc
                               :fullscreen? false :fullscreen-error? true))))
         (catch :default _
@@ -170,7 +173,10 @@
              (if (and (session/timer-running? state)
                       (not (:timer-paused? state)))
                (let [left (max 0 (- (or (:deadline-ms state) now) now))]
-                 (assoc state :timer-paused? true :remaining-ms left))
+                 (assoc state
+                        :timer-paused? true
+                        :remaining-ms left
+                        :deadline-ms nil))
                state)))))
 
 (defn resume-timer! []
@@ -189,7 +195,7 @@
          (fn [state]
            (if (session/timer-running? state)
              (cond-> (update state :remaining-ms (fnil + 0) extra-ms)
-               (some? (:deadline-ms state))
+               (and (not (:timer-paused? state)) (some? (:deadline-ms state)))
                (update :deadline-ms + extra-ms))
              state))))
 
@@ -385,7 +391,9 @@
   (let [cur @st/practice-state
         cur-ex (session/current-exercise (:pack cur) cur)
         cur-key (when cur-ex [(:exercise/id cur-ex) (:exercise/version cur-ex)])]
-    (when (= expected-key cur-key)
+    (when (and (= expected-key cur-key)
+               (not (:answered? cur))
+               (not (:lesson-complete? cur)))
       (if-let [choice (reading/matching-voice-choice
                        (st/response-choices cur-ex cur) transcripts)]
         (answer! (:choice/id choice) :voice expected-key)

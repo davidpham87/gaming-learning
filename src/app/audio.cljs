@@ -10,7 +10,9 @@
 
 (defn- notify! [event]
   (doseq [listener @listeners]
-    (listener event)))
+    (try
+      (listener event)
+      (catch :default _ nil))))
 
 (defn supported? []
   (and (exists? js/window)

@@ -62,8 +62,8 @@
       (let [fb (st/asset-by-id state (:static-fallback-asset/id hint))
             word (reading/prompt-word exercise)]
         (when word
-          [animation/view {:key (:asset/id asset)
-                           :asset asset
+          ^{:key (:asset/id asset)}
+          [animation/view {:asset asset
                            :fallback-uri (:media/uri fb)
                            :word word
                            :clock audio/playback-position

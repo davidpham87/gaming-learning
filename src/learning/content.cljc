@@ -245,6 +245,9 @@
     (vector? value)
     (mapv redact-nested value)
 
+    (set? value)
+    (into #{} (map redact-nested) value)
+
     (sequential? value)
     (map redact-nested value)
 
@@ -258,7 +261,11 @@
                          redact-nested))
                    (:exercises pack)))
       (update :lessons redact-nested)
-      (update :assets redact-nested)))
+      (update :assets redact-nested)
+      (update :title/i18n redact-nested)
+      (update :license redact-nested)
+      (cond-> (contains? pack :difficulty-profiles)
+        (update :difficulty-profiles redact-nested))))
 
 (defn validate-view [view]
   (if-let [explanation (schema/explain schema/content-pack-view view)]
