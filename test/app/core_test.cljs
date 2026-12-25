@@ -508,6 +508,14 @@
       (core/exit-immersive!))
     (is (= [:audio :voice :tts] @stops))))
 
+(deftest immersive-exit-preserves-running-timer
+  (reset! core/practice-state
+          (assoc (immersive-state) :timer-status :running :deadline-ms 99999))
+  (let [canceled (atom 0)]
+    (with-redefs [core/cancel-countdown! #(swap! canceled inc)]
+      (core/exit-immersive!))
+    (is (zero? @canceled))))
+
 (deftest navigation-aborts-audio-and-recognition
   (reset! core/practice-state (session/answer sample-pack (ready-state) "wa"))
   (let [stops (atom [])]

@@ -1,5 +1,6 @@
 (ns learning.schema
-  (:require [malli.core :as m]
+  (:require [clojure.string :as str]
+            [malli.core :as m]
             [malli.error :as me]))
 
 (def version 1)
@@ -234,9 +235,9 @@
    [:grade/outcome [:enum :correct :incorrect :uncertain :unsupported]]
    [:grade/method non-empty-string]
    [:grade/grader-version non-empty-string]
-   [:grade/confidence {:optional true} [:double {:min 0.0 :max 1.0}]]
+   [:grade/confidence {:optional true} unit-interval]
    [:grade/candidates {:optional true}
-    [:vector [:map [:value :any] [:confidence [:double {:min 0.0 :max 1.0}]]]]]
+    [:vector [:map [:value :any] [:confidence unit-interval]]]]
    [:grade/feedback {:optional true} localized-text]
    [:grade/model-versions {:optional true} [:map-of :keyword non-empty-string]]])
 
@@ -280,7 +281,7 @@
    [:validation/status [:enum :pending :verified :rejected]]])
 
 (defn- present-string? [value]
-  (and (string? value) (seq value)))
+  (and (string? value) (not (str/blank? value))))
 
 (defn ledger-entry-valid? [entry]
   (if-not (map? entry)
@@ -291,9 +292,15 @@
         false
         (and (nonzero? delta)
              (case kind
-               :reward (and (pos? delta) (present-string? (:game-session/id entry)))
-               :reversal (and (neg? delta) (present-string? (:reverses/entry-id entry)))
-               :manual-adjustment true
+               :reward
+               (and (pos? delta) (present-string? (:game-session/id entry)))
+
+               :reversal
+               (and (neg? delta) (present-string? (:reverses/entry-id entry)))
+
+               :manual-adjustment
+               (present-string? (:audit/actor-id entry))
+
                false))))))
 
 (def credit-ledger-entry
@@ -309,6 +316,7 @@
     [:game-session/id {:optional true} non-empty-string]
     [:idempotency/key non-empty-string]
     [:reverses/entry-id {:optional true} non-empty-string]
+    [:audit/actor-id {:optional true} non-empty-string]
     [:created-at non-empty-string]]
    [:fn ledger-entry-valid?]])
 

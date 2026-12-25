@@ -307,10 +307,10 @@ Phase 1 CI now executes shared CLJC tests on both JVM Clojure and ClojureScript,
 | Letters and diphthongs | Design §5.1; schema §3.1 | Phase 3; language-approved grapheme clusters and constrained matching tests |
 | Upper/lower case and different fonts | Design §4–§5; schema §2–§3 | Phase 3; visual input tests, glyph coverage, and license checks |
 | Difficulty levels | Design §5.1; schema §2 | Phase 3; independent dimension and progression tests |
-| Optional timers | Design §4; schema §2 and §5 | Fixed 60-second alphabet countdown implemented with explicit start, expiry, retry, and bonus tests; start/pause/extend/disable policies for other lessons and accessibility evaluation remain |
-| Three.js hints linked to sound | Design §4; schema §2–§3 | Playable French draft: 37 original scenes referenced by the 42 word-based exercises, authored-audio clock normalization, captions, checksums, SVG/reduced-motion/WebGL fallbacks, and cleanup tests; alphabet exercises intentionally have no pictured hint; device battery and French metaphor review remain |
-| Topic-independent design | Design §3; schema §1–§2 | Phases 1 and 3; fake third-subject adapter without core changes |
-| CLJC and REPL inside app | Design §2 and §11 | Phase 1; dual-platform tests, nREPL/browser REPL, production evaluator exclusion |
+| Optional timers | Design §4; schema §2 and §5 | Configurable countdown (default 60 s for alphabet) with explicit start, expiry, retry, and bonus tests; start-after-audio and pause/extend controls remain |
+| Three.js hints linked to sound | Design §4; schema §2–§3 | Playable French draft: 37 original scenes referenced by the 42 word-based exercises, authored-audio clock normalization, captions, checksums, SVG/reduced-motion/WebGL fallbacks, and cleanup tests; `:sync :tracks` cue execution, device battery, and French metaphor review remain |
+| Topic-independent design | Design §3; schema §1–§2 | Phases 1 and 3; `learning.math` + keypad slice and fake third-subject adapter proof in Phase 3 |
+| CLJC and REPL inside app | Design §2 and §11 | Phase 1; dual-platform tests, nREPL/browser REPL; SCI developer console spike remains |
 | Upload lessons, questions, choices, answers, audio | Design §7; schema §4 | Phase 2; validation, consent, licensing, preview, moderation, and authorization tests |
 | Open-source game review | Design §12 | Phase 0; exact-commit code/dependency/asset/trademark review |
 | Smartphone Tetris-style start with Three.js | Design §8 and §12 | Phase 5; original touch-first game, deterministic replay, device performance tests |

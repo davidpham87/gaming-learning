@@ -91,7 +91,7 @@ Microphone -> audio worklet -> MediaPipe/LiteRT adapter -> structured recognitio
 | `app.voice-input` | CLJS | Provisional browser SpeechRecognition adapter with exact transcript/alias matching; no raw-audio storage. |
 | `app.ml` | CLJS | MediaPipe Tasks, LiteRT/LiteRT-LM, model download/cache, and device fallback adapters. |
 | `app.render3d` | CLJS | Three.js scenes for hints and games; no learning or reward rules. |
-| `app.storage` | CLJS | IndexedDB, Cache Storage, media blobs, and local outbox adapters. |
+| `app.storage` | CLJS | Target: IndexedDB, Cache Storage, media blobs, and local outbox adapters. Draft: SQLite WASM (`JsStorageDb`, see [ADR 0001]({{ '/docs/adr/0001-local-storage-and-core-architecture/' | relative_url }})). |
 | `server.*` | CLJ | Authentication, authorization, uploads, authoritative attempts, ledger, sync, and rankings. |
 
 Keep I/O at adapters. Session, grading, reward, and game-rule functions accept values and return values so they run in JVM Clojure, ClojureScript, and property-based tests without a browser or database. The current draft implements authored playback and provisional browser recognition only; PCM capture and the production MediaPipe/LiteRT recognizer remain target work, not claims about the current adapter.

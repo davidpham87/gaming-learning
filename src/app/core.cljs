@@ -164,8 +164,7 @@
     [theme-control current-theme]]])
 
 (defn- validation-errors [pack]
-  (concat (content/validate-pack pack cli/default-exercise-types)
-          (reading/pack-errors pack true)))
+  (cli/validation-errors pack {:strict? true}))
 
 (defn- install-pack! [edn]
   (let [pack (reader/read-string edn)
@@ -428,7 +427,8 @@
 
 (defn exit-immersive! []
   (cancel-auto-advance!)
-  (cancel-countdown!)
+  (when-not (session/timer-running? @practice-state)
+    (cancel-countdown!))
   (stop-speech!)
   (set-body-immersive! false)
   (swap! practice-state assoc
@@ -768,19 +768,24 @@
         (cancel-auto-advance!)
         (stop-speech!)
         (swap! practice-state assoc :voice-input-status :listening)
-        (let [result (voice-input/start!
+        (let [expected-key (when exercise
+                             [(:exercise/id exercise) (:exercise/version exercise)])
+              result (voice-input/start!
                       {:locale (current-locale state)
                        :on-result (fn [transcripts]
                                     (let [current @practice-state
-                                          current-exercise (session/current-exercise
-                                                            (:pack current) current)
-                                          choice (reading/matching-voice-choice
-                                                  (response-choices current-exercise current)
-                                                  transcripts)]
-                                      (if choice
-                                        (answer! (:choice/id choice) :voice)
-                                        (swap! practice-state assoc
-                                               :voice-input-status :uncertain))))
+                                          current-ex (session/current-exercise
+                                                      (:pack current) current)
+                                          current-key (when current-ex
+                                                        [(:exercise/id current-ex)
+                                                         (:exercise/version current-ex)])]
+                                      (when (= expected-key current-key)
+                                        (if-let [choice (reading/matching-voice-choice
+                                                         (response-choices current-ex current)
+                                                         transcripts)]
+                                          (answer! (:choice/id choice) :voice expected-key)
+                                          (swap! practice-state assoc
+                                                 :voice-input-status :uncertain)))))
                        :on-error (fn [error]
                                    (swap! practice-state assoc
                                           :voice-input-status (status-keyword error)))
@@ -854,6 +859,12 @@
                         (:best-score summary) " points")
                    "pas encore pratiquée"))]]))]]))
 
+(defn- parse-int-or [raw fallback]
+  (if (str/blank? raw)
+    fallback
+    (let [parsed (js/parseInt raw 10)]
+      (if (js/Number.isNaN parsed) fallback parsed))))
+
 (defn- rule-number-field [label rule-key value minimum maximum]
   [:label.rule-field
    [:span label]
@@ -865,8 +876,7 @@
      :step 1
      :on-change (fn [event]
                   (let [raw (-> event .-target .-value)]
-                    (update-draft-rule! rule-key
-                                        (if (str/blank? raw) 0 (js/parseInt raw 10)))))}]])
+                    (update-draft-rule! rule-key (parse-int-or raw 0))))}]])
 
 (defn- rule-checkbox [label rule-key checked?]
   [:label.rule-checkbox
@@ -908,8 +918,9 @@
              :step 1
              :on-change (fn [event]
                           (let [raw (-> event .-target .-value)
-                                seconds (if (str/blank? raw) 0 (js/parseInt raw 10))]
-                            (update-draft-rule! :time-limit-ms (* 1000 seconds))))}]]]
+                                seconds (parse-int-or raw 0)]
+                            (update-draft-rule! :time-limit-ms
+                                                (* 1000 seconds))))}]]]
          (when (:rules-error state)
            [:p.form-error {:role "alert"} (:rules-error state)])
          [:p.rules-help
