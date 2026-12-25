@@ -109,86 +109,112 @@
     (doseq [child (:children node)]
       (dispose-node! child))))
 
-(defn create-runtime! [container descriptor clock on-error]
-  (let [renderer (three/WebGLRenderer. #js {:antialias true
-                                            :alpha false
-                                            :powerPreference "low-power"})
-        scene (three/Scene.)
-        camera (three/PerspectiveCamera. 38 1 0.1 100)
-        duration-ms (:duration-ms descriptor)
-        nodes (mapv build-node (:objects descriptor))
-        frame (atom nil)
-        disposed? (atom false)
-        last-position (atom ::unset)
-        canvas (.-domElement renderer)
-        resize! (fn []
-                  (let [width (max 1 (or (.-clientWidth container) 160))
-                        height (max 1 (or (.-clientHeight container) 160))]
-                    (set! (.-aspect camera) (/ width height))
-                    (.updateProjectionMatrix camera)
-                    (.setSize renderer width height false)))
-        render-position! (fn [position]
-                           (when (not= position @last-position)
-                             (reset! last-position position)
-                             (let [phase (model/playback-phase position)
-                                   time-ms (* phase duration-ms)]
-                               (doseq [node nodes]
-                                 (apply-transform! node duration-ms time-ms))
-                               (.render renderer scene camera))))
-        stop! (fn []
-                (when (some? @frame)
-                  (js/cancelAnimationFrame @frame)
-                  (reset! frame nil)))
-        animate (atom nil)
-        observer (atom nil)
-        context-listener (fn [event]
-                           (.preventDefault event)
-                           (stop!)
-                           (when (identical? container (.-parentNode canvas))
-                             (.removeChild container canvas))
-                           (on-error))]
-    (set! (.-background scene) (three/Color. (:background descriptor)))
+(defn- setup-scene [descriptor transparent?]
+  (let [scene (three/Scene.)
+        light (three/DirectionalLight. "#ffffff" 2.4)]
+    (when-not transparent?
+      (set! (.-background scene) (three/Color. (:background descriptor))))
     (.add scene (three/AmbientLight. "#ffffff" 1.65))
-    (let [light (three/DirectionalLight. "#ffffff" 2.4)]
-      (.set (.-position light) 4 6 8)
-      (.add scene light))
-    (doseq [node nodes]
-      (.add scene (:object node)))
+    (.set (.-position light) 4 6 8)
+    (.add scene light)
+    scene))
+
+(defn- setup-camera [descriptor]
+  (let [camera (three/PerspectiveCamera. 38 1 0.1 100)
+        look (:camera-look-at descriptor)]
     (set-vector! (.-position camera) (:camera-position descriptor))
-    (.lookAt camera (three/Vector3. (nth (:camera-look-at descriptor) 0)
-                                    (nth (:camera-look-at descriptor) 1)
-                                    (nth (:camera-look-at descriptor) 2)))
-    (.setPixelRatio renderer (min 2 (or (.-devicePixelRatio js/window) 1)))
-    (.appendChild container canvas)
-    (.addEventListener canvas "webglcontextlost" context-listener)
-    (reset! animate
-            (fn [time]
-              (when-not @disposed?
-                (render-position! (clock))
-                (reset! frame (js/requestAnimationFrame @animate)))))
-    (when (exists? js/ResizeObserver)
-      (let [value (js/ResizeObserver. (fn [_] (resize!)))]
-        (.observe value container)
-        (reset! observer value)))
-    (resize!)
-    (render-position! (clock))
-    {:start! (fn []
-               (when (and (not @disposed?) (nil? @frame))
-                 (reset! last-position ::unset)
-                 (resize!)
-                 (render-position! (clock))
-                 (reset! frame (js/requestAnimationFrame @animate))))
-     :stop! stop!
-     :dispose! (fn []
-                 (when-not @disposed?
-                   (reset! disposed? true)
-                   (stop!)
-                   (when-let [value @observer] (.disconnect value))
-                   (.removeEventListener canvas "webglcontextlost" context-listener)
-                   (doseq [node nodes] (dispose-node! node))
-                   (.dispose renderer)
-                   (when (identical? container (.-parentNode canvas))
-                     (.removeChild container canvas))))}))
+    (.lookAt camera (three/Vector3. (nth look 0) (nth look 1) (nth look 2)))
+    camera))
+
+(defn- render-pos! [renderer scene camera nodes duration-ms last-pos pos]
+  (when (not= pos @last-pos)
+    (reset! last-pos pos)
+    (let [time-ms (* (model/playback-phase pos) duration-ms)]
+      (doseq [node nodes]
+        (apply-transform! node duration-ms time-ms))
+      (.render renderer scene camera))))
+
+(defn create-runtime!
+  ([container descriptor clock on-error]
+   (create-runtime! container descriptor clock on-error {}))
+  ([container descriptor clock on-error {:keys [subscribe transparent?]}]
+   (let [renderer (three/WebGLRenderer. #js {:antialias true
+                                             :alpha (boolean transparent?)
+                                             :powerPreference "low-power"})
+         scene (setup-scene descriptor transparent?)
+         camera (setup-camera descriptor)
+         duration-ms (:duration-ms descriptor)
+         nodes (mapv build-node (:objects descriptor))
+         frame (atom nil)
+         disposed? (atom false)
+         last-pos (atom ::unset)
+         canvas (.-domElement renderer)
+         resize! (fn []
+                   (let [w (max 1 (or (.-clientWidth container) 160))
+                         h (max 1 (or (.-clientHeight container) 160))]
+                     (set! (.-aspect camera) (/ w h))
+                     (.updateProjectionMatrix camera)
+                     (.setSize renderer w h false)))
+         render! #(render-pos! renderer scene camera nodes duration-ms
+                               last-pos %)
+         stop! (fn []
+                 (when (some? @frame)
+                   (js/cancelAnimationFrame @frame)
+                   (reset! frame nil)))
+         animate (atom nil)
+         schedule! (fn []
+                     (when (and (not @disposed?) (nil? @frame))
+                       (reset! frame (js/requestAnimationFrame @animate))))
+         observer (when (exists? js/ResizeObserver)
+                    (doto (js/ResizeObserver. (fn [_] (resize!)))
+                      (.observe container)))
+         ctx-lost (fn [event]
+                    (.preventDefault event)
+                    (stop!)
+                    (when (identical? container (.-parentNode canvas))
+                      (.removeChild container canvas))
+                    (on-error))
+         unsubscribe (when subscribe
+                       (subscribe (fn [event]
+                                    (if (= :start event)
+                                      (schedule!)
+                                      (do (stop!)
+                                          (render! (clock)))))))]
+     (doseq [node nodes] (.add scene (:object node)))
+     (.setPixelRatio renderer (min 2 (or (.-devicePixelRatio js/window) 1)))
+     (.appendChild container canvas)
+     (.addEventListener canvas "webglcontextlost" ctx-lost)
+     (reset! animate
+             (fn [_]
+               (reset! frame nil)
+               (when-not @disposed?
+                 (if-let [pos (clock)]
+                   (do (render! pos)
+                       (schedule!))
+                   (render! nil)))))
+     (resize!)
+     (render! (clock))
+     {:start! (fn []
+                (when-not @disposed?
+                  (reset! last-pos ::unset)
+                  (resize!)
+                  (if-let [pos (clock)]
+                    (do (render! pos)
+                        (schedule!))
+                    (do (render! nil)
+                        (when-not subscribe (schedule!))))))
+      :stop! stop!
+      :dispose! (fn []
+                  (when-not @disposed?
+                    (reset! disposed? true)
+                    (stop!)
+                    (when unsubscribe (unsubscribe))
+                    (when observer (.disconnect observer))
+                    (.removeEventListener canvas "webglcontextlost" ctx-lost)
+                    (doseq [node nodes] (dispose-node! node))
+                    (.dispose renderer)
+                    (when (identical? container (.-parentNode canvas))
+                      (.removeChild container canvas))))})))
 
 (defn- reduced-motion? []
   (and (exists? js/window) (fn? (.-matchMedia js/window))
@@ -200,50 +226,54 @@
                media-listener (atom nil)
                mount-fn (atom nil)
                failed? (r/atom false)
-               stop! (fn []
-                       (when-let [value @runtime]
-                         ((:stop! value))))
+               stop! #(when-let [v @runtime] ((:stop! v)))
                cleanup! (fn []
-                          (when-let [[query listener] @media-listener]
-                            (if (fn? (.-removeEventListener query))
-                              (.removeEventListener query "change" listener)
-                              (.removeListener query listener)))
+                          (when-let [[q l] @media-listener]
+                            (if (fn? (.-removeEventListener q))
+                              (.removeEventListener q "change" l)
+                              (.removeListener q l)))
                           (reset! media-listener nil)
-                          (when-let [value @runtime]
-                            ((:dispose! value)))
+                          (when-let [v @runtime] ((:dispose! v)))
                           (reset! runtime nil))
+               watch-motion! (fn []
+                               (when (and @container (nil? @media-listener)
+                                          (exists? js/window)
+                                          (fn? (.-matchMedia js/window)))
+                                 (let [q (.matchMedia
+                                          js/window
+                                          "(prefers-reduced-motion: reduce)")
+                                       l #(if (.-matches %)
+                                            (stop!)
+                                            (when-let [m @mount-fn] (m)))]
+                                   (if (fn? (.-addEventListener q))
+                                     (.addEventListener q "change" l)
+                                     (.addListener q l))
+                                   (reset! media-listener [q l]))))
                mount! (fn []
-                        (when (and @container (nil? @media-listener)
-                                   (exists? js/window) (fn? (.-matchMedia js/window)))
-                          (let [query (.matchMedia js/window "(prefers-reduced-motion: reduce)")
-                                listener (fn [event]
-                                           (if (.-matches event)
-                                             (stop!)
-                                             (when-let [mount @mount-fn]
-                                               (mount))))]
-                            (if (fn? (.-addEventListener query))
-                              (.addEventListener query "change" listener)
-                              (.addListener query listener))
-                            (reset! media-listener [query listener])))
+                        (watch-motion!)
                         (when (and @container
                                    (:animation/scene (:asset props))
                                    (not @failed?)
                                    (not (reduced-motion?)))
-                          (if-let [value @runtime]
-                            ((:start! value))
+                          (if-let [v @runtime]
+                            ((:start! v))
                             (try
-                              (let [value (create-runtime!
-                                           @container (:animation/scene (:asset props))
-                                           (:clock props) #(reset! failed? true))]
-                                (reset! runtime value)
-                                ((:start! value)))
+                              (let [opts {:subscribe (:subscribe props)
+                                          :transparent? (:transparent? props)}
+                                    v (create-runtime!
+                                       @container
+                                       (:animation/scene (:asset props))
+                                       (:clock props)
+                                       #(reset! failed? true)
+                                       opts)]
+                                (reset! runtime v)
+                                (when-not (:subscribe props)
+                                  ((:start! v))))
                               (catch :default _
                                 (reset! failed? true))))))
-               ref! (fn [element]
-                      (reset! container element)
-                      (if element
-                        (mount!)
-                        (cleanup!)))]
+               ref! (fn [el]
+                      (reset! container el)
+                      (if el (mount!) (cleanup!)))]
     (reset! mount-fn mount!)
     [:figure.word-animation
      {:class (when @failed? "word-animation-unavailable")

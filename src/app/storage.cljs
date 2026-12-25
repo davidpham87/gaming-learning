@@ -1,8 +1,11 @@
 (ns app.storage
   (:require [learning.diagnostics :as diagnostics]))
 
+(def schema-version 1)
+
 (def schema-sql
-  "CREATE TABLE IF NOT EXISTS gl_runs (
+  "PRAGMA foreign_keys = ON;
+   CREATE TABLE IF NOT EXISTS gl_runs (
      run_id TEXT PRIMARY KEY,
      lesson_id TEXT NOT NULL,
      pack_id TEXT,
@@ -35,13 +38,20 @@
      points_delta INTEGER NOT NULL DEFAULT 0,
      retry INTEGER NOT NULL DEFAULT 0,
      attempted_at_ms INTEGER NOT NULL,
-     UNIQUE(run_id, attempt_number)
+     UNIQUE(run_id, attempt_number),
+     FOREIGN KEY(run_id) REFERENCES gl_runs(run_id) ON DELETE CASCADE
    );
    CREATE TABLE IF NOT EXISTS gl_settings (
      lesson_id TEXT PRIMARY KEY,
      rules_json TEXT NOT NULL,
      updated_at_ms INTEGER NOT NULL
-   );")
+   );
+   CREATE INDEX IF NOT EXISTS idx_gl_runs_lesson_started
+     ON gl_runs(lesson_id, started_at_ms DESC);
+   CREATE INDEX IF NOT EXISTS idx_gl_attempts_run
+     ON gl_attempts(run_id);
+   CREATE INDEX IF NOT EXISTS idx_gl_attempts_lesson_at
+     ON gl_attempts(lesson_id, attempted_at_ms DESC);")
 
 (def run-upsert-sql
   "INSERT INTO gl_runs (
@@ -238,17 +248,62 @@
    :attempt/retry? (sql-boolean (:retry row))
    :attempt/at-ms (:attempted_at_ms row)})
 
+(def max-loaded-runs 200)
+(def max-loaded-attempts 1000)
+
 (defn- load-runs [db]
-  (mapv row->run (query! db "SELECT * FROM gl_runs")))
+  (mapv row->run
+        (query! db (str "SELECT * FROM gl_runs ORDER BY started_at_ms DESC"
+                        " LIMIT " max-loaded-runs))))
 
 (defn- load-attempts [db]
-  (mapv row->attempt (query! db "SELECT * FROM gl_attempts")))
+  (mapv row->attempt
+        (query! db (str "SELECT * FROM gl_attempts ORDER BY attempted_at_ms DESC"
+                        " LIMIT " max-loaded-attempts))))
 
 (defn- load-settings [db]
   (into {}
         (map (fn [row]
                [(:lesson_id row) (decode-rules (:rules_json row))]))
         (query! db "SELECT * FROM gl_settings")))
+
+(defn- migrate! [db]
+  (.exec db schema-sql)
+  (.exec db (str "PRAGMA user_version = " schema-version ";")))
+
+(defn export-snapshot [conn rules-by-lesson]
+  (let [runs (diagnostics/recent-runs conn max-loaded-runs)
+        attempts (diagnostics/attempt-history conn max-loaded-attempts)]
+    (js/JSON.stringify
+     (clj->js {:schema/version schema-version
+               :exported-at-ms (js/Date.now)
+               :runs runs
+               :attempts attempts
+               :settings rules-by-lesson})
+     nil 2)))
+
+(defn clear-db! [db]
+  (.exec db "BEGIN IMMEDIATE")
+  (try
+    (.exec db "DELETE FROM gl_attempts")
+    (.exec db "DELETE FROM gl_runs")
+    (.exec db "DELETE FROM gl_settings")
+    (.exec db "COMMIT")
+    (catch :default error
+      (.exec db "ROLLBACK")
+      (throw error))))
+
+(defn watch-external-changes! [on-external-change]
+  (if-not (and (exists? js/window) (fn? (.-addEventListener js/window)))
+    (fn [] nil)
+    (let [handler (fn [event]
+                    (let [key (.-key event)]
+                      (when (and (string? key)
+                                 (or (.includes key "sqlite")
+                                     (.includes key "local")))
+                        (on-external-change))))]
+      (.addEventListener js/window "storage" handler)
+      (fn [] (.removeEventListener js/window "storage" handler)))))
 
 (defn- degrade! [error]
   (let [db (:db @runtime)]
@@ -265,7 +320,8 @@
     (doseq [[operation & args] pending]
       (case operation
         :entities (write-entities! db (first args))
-        :settings (apply write-settings! db args)))))
+        :settings (apply write-settings! db args)
+        :clear (clear-db! db)))))
 
 (defn persist-entities! [entities]
   (case (:status @runtime)
@@ -301,46 +357,59 @@
 
     (js/Promise.resolve :memory)))
 
+(defn clear-all! []
+  (case (:status @runtime)
+    :loading
+    (do
+      (swap! runtime assoc :pending [[:clear]])
+      (js/Promise.resolve :loading))
+
+    :ready
+    (try
+      (clear-db! (:db @runtime))
+      (js/Promise.resolve :ready)
+      (catch :default error
+        (degrade! error)
+        (js/Promise.resolve :memory)))
+
+    (js/Promise.resolve :memory)))
+
+(defn- handle-db-ready! [db]
+  (migrate! db)
+  (let [now-ms (js/Date.now)
+        runs (load-runs db)
+        restored-runs (mapv #(diagnostics/abandon-interrupted % now-ms) runs)
+        changed-runs (vec (keep (fn [[before after]]
+                                  (when-not (= before after) after))
+                                (map vector runs restored-runs)))]
+    (write-entities! db {:runs changed-runs :attempts []})
+    (swap! runtime assoc :status :ready :db db :error nil)
+    (let [snapshot {:status :ready
+                    :runs restored-runs
+                    :attempts (load-attempts db)
+                    :settings (load-settings db)
+                    :error nil}]
+      (try
+        (flush-pending!)
+        snapshot
+        (catch :default error
+          (degrade! error)
+          (assoc snapshot :status :memory :error (error-message error)))))))
+
+(defn- fallback-snapshot [error]
+  (degrade! error)
+  {:status :memory
+   :runs []
+   :attempts []
+   :settings {}
+   :error (error-message error)})
+
 (defn init! []
   (swap! runtime assoc :status :loading :error nil)
   (-> (open-database!)
-      (.then
-       (fn [db]
-         (try
-           (.exec db schema-sql)
-           (let [now-ms (js/Date.now)
-                 runs (load-runs db)
-                 restored-runs (mapv #(diagnostics/abandon-interrupted % now-ms) runs)
-                 changed-runs (vec (keep (fn [[before after]]
-                                           (when-not (= before after) after))
-                                         (map vector runs restored-runs)))]
-             (write-entities! db {:runs changed-runs :attempts []})
-             (swap! runtime assoc :status :ready :db db :error nil)
-             (let [snapshot {:status :ready
-                             :runs restored-runs
-                             :attempts (load-attempts db)
-                             :settings (load-settings db)
-                             :error nil}]
+      (.then (fn [db]
                (try
-                 (flush-pending!)
-                 snapshot
+                 (handle-db-ready! db)
                  (catch :default error
-                   (degrade! error)
-                   (assoc snapshot
-                          :status :memory
-                          :error (error-message error))))))
-           (catch :default error
-             (degrade! error)
-             {:status :memory
-              :runs []
-              :attempts []
-              :settings {}
-              :error (error-message error)}))))
-      (.catch
-       (fn [error]
-         (degrade! error)
-         {:status :memory
-          :runs []
-          :attempts []
-          :settings {}
-          :error (error-message error)}))))
+                   (fallback-snapshot error)))))
+      (.catch fallback-snapshot)))

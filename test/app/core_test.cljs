@@ -2,6 +2,8 @@
   (:require [app.audio :as audio]
             [app.config :as config]
             [app.core :as core]
+            [app.playback :as playback]
+            [app.state :as st]
             [app.storage :as storage]
             [app.tts :as tts]
             [app.voice-input :as voice-input]
@@ -259,7 +261,7 @@
                                (swap! spoken conj text)
                                (on-end)
                                :speaking)
-                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+                  playback/schedule-auto-advance! (fn [] (swap! advancements inc))]
       (core/answer! "o"))
     (is (= ["moi"] @spoken))
     (is (= 1 @advancements))
@@ -271,7 +273,7 @@
   (let [spoken (atom [])
         advancements (atom 0)]
     (with-redefs [tts/speak! (fn [& args] (swap! spoken conj args))
-                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+                  playback/schedule-auto-advance! (fn [] (swap! advancements inc))]
       (core/answer! "wa"))
     (is (empty? @spoken))
     (is (zero? @advancements))
@@ -283,7 +285,7 @@
   (let [spoken (atom [])
         advancements (atom 0)]
     (with-redefs [tts/speak! (fn [& args] (swap! spoken conj args))
-                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+                  playback/schedule-auto-advance! (fn [] (swap! advancements inc))]
       (core/answer! "wa"))
     (is (empty? @spoken))
     (is (zero? @advancements))
@@ -343,7 +345,7 @@
   (reset! core/practice-state
           (assoc (immersive-state) :response-mode :sound->grapheme))
   (with-redefs [tts/speak! (fn [_ {:keys [on-end]}] (on-end) :speaking)
-                core/schedule-auto-advance! (fn [] nil)]
+                playback/schedule-auto-advance! (fn [] nil)]
     (core/answer! "oi-sound"))
   (is (true? (get-in @core/practice-state [:answers ["ex-oi" 1] :correct?])))
   (is (= "oi-sound" (:selected-choice @core/practice-state))))
@@ -377,7 +379,7 @@
     (is (core/authored-audio? state))
     (is (str/includes? html "Audio intégré à la leçon"))
     (reset! core/practice-state state)
-    (with-redefs [core/play-prompt! (fn [] nil)]
+    (with-redefs [playback/play-prompt! (fn [] nil)]
       (core/set-response-mode! :sound->grapheme))
     (is (= :sound->grapheme (:response-mode @core/practice-state)))))
 
@@ -394,7 +396,7 @@
                   tts/speak! (fn [& args]
                                (swap! spoken conj args)
                                :speaking)
-                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+                  playback/schedule-auto-advance! (fn [] (swap! advancements inc))]
       (core/answer! "o")
       ((:on-end @audio-callbacks)))
     (is (= ["assets/audio/fr/reference.mp3"] @played))
@@ -439,7 +441,7 @@
                                (swap! spoken conj text)
                                (on-end)
                                :speaking)
-                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+                  playback/schedule-auto-advance! (fn [] (swap! advancements inc))]
       (core/answer! "o"))
     (is (= ["moi"] @spoken))
     (is (= 1 @advancements))
@@ -512,7 +514,7 @@
   (reset! core/practice-state
           (assoc (immersive-state) :timer-status :running :deadline-ms 99999))
   (let [canceled (atom 0)]
-    (with-redefs [core/cancel-countdown! #(swap! canceled inc)]
+    (with-redefs [playback/cancel-countdown! #(swap! canceled inc)]
       (core/exit-immersive!))
     (is (zero? @canceled))))
 
@@ -542,9 +544,9 @@
   (reset! core/practice-state (alphabet-state))
   (let [countdowns (atom 0)
         prompts (atom 0)]
-    (with-redefs [core/now-ms (constantly 1000)
-                  core/start-countdown! (fn [] (swap! countdowns inc))
-                  core/play-prompt! (fn [] (swap! prompts inc))]
+    (with-redefs [st/now-ms (constantly 1000)
+                  playback/start-countdown! (fn [] (swap! countdowns inc))
+                  playback/play-prompt! (fn [] (swap! prompts inc))]
       (core/start-lesson!))
     (is (= 1 @countdowns))
     (is (= 1 @prompts))
@@ -565,7 +567,7 @@
 
 (deftest alphabet-retry-preserves-penalty-without-revealing-the-answer
   (reset! core/practice-state (started-alphabet-state))
-  (with-redefs [core/now-ms (constantly 2000)]
+  (with-redefs [st/now-ms (constantly 2000)]
     (core/answer! "ex-a-choice-1"))
   (let [wrong @core/practice-state
         html (render-state wrong)]
@@ -576,7 +578,7 @@
     (is (str/includes? html "Réécouter la lettre"))
     (is (not (str/includes? html "Bonne réponse")))
     (is (not (str/includes? html "Graphème :")))
-    (with-redefs [core/play-prompt! (fn [] nil)]
+    (with-redefs [playback/play-prompt! (fn [] nil)]
       (core/retry!)))
   (let [retried @core/practice-state]
     (is (not (:answered? retried)))
@@ -590,10 +592,10 @@
   (let [prompts (atom 0)
         spoken (atom [])
         advancements (atom 0)]
-    (with-redefs [core/now-ms (constantly 3000)
-                  core/play-prompt! (fn [] (swap! prompts inc))
+    (with-redefs [st/now-ms (constantly 3000)
+                  playback/play-prompt! (fn [] (swap! prompts inc))
                   tts/speak! (fn [& args] (swap! spoken conj args))
-                  core/schedule-auto-advance! (fn [] (swap! advancements inc))]
+                  playback/schedule-auto-advance! (fn [] (swap! advancements inc))]
       (core/answer! "ex-a-choice-0"))
     (is (= 1 (:exercise-index @core/practice-state)))
     (is (not (:answered? @core/practice-state)))
@@ -604,12 +606,12 @@
 
 (deftest stale-choice-from-the-previous-exercise-is-ignored
   (reset! core/practice-state (started-alphabet-state))
-  (with-redefs [core/now-ms (constantly 3000)
-                core/play-prompt! (fn [] nil)]
+  (with-redefs [st/now-ms (constantly 3000)
+                playback/play-prompt! (fn [] nil)]
     (core/answer! "ex-a-choice-0" nil ["ex-a" 1]))
   (let [advanced @core/practice-state]
     (is (= 1 (:exercise-index advanced)))
-    (with-redefs [core/now-ms (constantly 3001)]
+    (with-redefs [st/now-ms (constantly 3001)]
       (core/answer! "ex-a-choice-0" nil ["ex-a" 1]))
     (is (= advanced @core/practice-state))
     (is (= 10 (:score @core/practice-state)))
@@ -706,8 +708,8 @@
 (deftest answers-are-recorded-in-datascript-and-sent-to-storage
   (reset! core/practice-state (ready-state))
   (let [persisted (atom nil)]
-    (with-redefs [core/new-run-id (constantly "run-test")
-                  core/now-ms (constantly 2000)
+    (with-redefs [st/new-run-id (constantly "run-test")
+                  st/now-ms (constantly 2000)
                   storage/persist-entities!
                   (fn [entities]
                     (reset! persisted entities)
@@ -731,3 +733,35 @@
     (is (str/includes? html "ne survivront pas au rechargement"))
     (is (str/includes? html "WASM blocked"))
     (is (str/includes? html "Tes progrès"))))
+
+(deftest stale-voice-result-does-not-clobber-new-exercise
+  (reset! st/practice-state (started-alphabet-state))
+  (let [callbacks (atom nil)]
+    (with-redefs [voice-input/supported? (constantly true)
+                  st/voice-input-available? (constantly true)
+                  voice-input/start! (fn [opts]
+                                       (reset! callbacks opts)
+                                       :listening)]
+      (playback/start-voice-input!))
+    (swap! st/practice-state assoc :exercise-index 1 :voice-input-status :idle)
+    ((:on-result @callbacks) ["inconnu"])
+    (is (= :idle (:voice-input-status @st/practice-state)))
+    (is (false? (:answered? @st/practice-state)))))
+
+(deftest pause-resume-and-extend-timer-update-remaining-time
+  (reset! st/practice-state (started-alphabet-state))
+  (with-redefs [st/now-ms (constantly 11000)
+                playback/start-countdown! (fn [] nil)]
+    (playback/pause-timer!)
+    (is (true? (:timer-paused? @st/practice-state)))
+    (is (= 50000 (:remaining-ms @st/practice-state)))
+    (playback/extend-timer! 15000)
+    (is (= 65000 (:remaining-ms @st/practice-state)))
+    (playback/resume-timer!)
+    (is (false? (:timer-paused? @st/practice-state)))
+    (is (= 76000 (:deadline-ms @st/practice-state)))))
+
+(deftest games-section-is-separated-from-learning
+  (let [html (render-state (assoc (ready-state) :active-section :games))]
+    (is (str/includes? html "Games (coming in Phase 5)"))
+    (is (not (str/includes? html "id=\"lesson-player\"")))))

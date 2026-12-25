@@ -107,3 +107,15 @@
                                          (is (= "NotAllowedError" error))
                                          (is (nil? @audio/active-audio))
                                          (done))})))))))
+
+(deftest audio-listeners-receive-start-and-stop-events
+  (let [instances (atom [])
+        events (atom [])
+        unsub (audio/add-listener! #(swap! events conj %))]
+    (try
+      (install-audio! instances (fn [_] nil))
+      (with-redefs [audio/supported? (constantly true)]
+        (audio/play! "test.mp3" {})
+        (audio/stop!))
+      (is (= [:start :stop] @events))
+      (finally (unsub)))))
