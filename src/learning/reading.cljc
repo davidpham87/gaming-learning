@@ -56,6 +56,19 @@
       (localized-text (:label choice) locale)
       (:choice/id choice)))
 
+(def ipa->kid-label
+  {"/p/" "p", "/b/" "b", "/t/" "t", "/d/" "d", "/k/" "c · k", "/ɡ/" "g",
+   "/f/" "f", "/v/" "v", "/s/" "s", "/z/" "z", "/ʃ/" "ch", "/ʒ/" "j",
+   "/m/" "m", "/n/" "n", "/ɲ/" "gn", "/l/" "l", "/ʁ/" "r", "/j/" "y",
+   "/w/" "w · oi", "/ɥ/" "ui", "/i/" "i", "/y/" "u", "/u/" "ou",
+   "/e/" "é", "/ø/" "eu", "/o/" "o · eau", "/ə/" "e", "/ɛ/" "è · ê",
+   "/œ/" "eu · œ", "/ɔ/" "o", "/a/" "a", "/ɑ/" "â", "/ɛ̃/" "in · ain",
+   "/ɑ̃/" "an · en", "/ɔ̃/" "on", "/œ̃/" "un", "/wa/" "oi"})
+
+(defn display-choice-label [choice locale discovery?]
+  (let [raw (choice-label choice locale)]
+    (if discovery? (get ipa->kid-label raw raw) raw)))
+
 (defn correct-choice-ids [exercise mode]
   (if (and (= :sound->grapheme mode)
            (seq (get-in exercise [:presentation :sound-choices]))

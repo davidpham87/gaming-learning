@@ -3,10 +3,12 @@
             [app.audio :as audio]
             [app.config :as config]
             [app.playback :as playback]
+            [app.quests :as app-quests]
             [app.state :as st]
             [app.views.home :as home]
             [cljs-components.ui.button :as button]
             [cljs-components.ui.card :as card]
+            [learning.quests :as quests]
             [learning.reading :as reading]
             [learning.session :as session]))
 
@@ -161,7 +163,8 @@
                      :on-click #(if can-retry?
                                   (playback/retry-and-answer! cid :choice ex-key)
                                   (playback/answer! cid :choice ex-key))}
-      (reading/choice-label choice (st/current-locale state))])))
+      (reading/display-choice-label
+       choice (st/current-locale state) (st/discovery-mode? state))])))
 
 (defn- correct-choice [exercise state]
   (let [ids (set (reading/correct-choice-ids exercise (:response-mode state)))]
@@ -427,7 +430,7 @@
         lesson (session/current-lesson pack state)
         total (count (:exercise-refs lesson))
         correct (session/correct-count pack state)
-        passed? (session/lesson-passed? pack state)
+        missed (count (quests/missed-exercise-refs pack state))
         expired? (= :expired (:timer-status state))
         stars (st/star-rating (if (pos? total) (/ correct total) 0))]
     [card/card {:skin config/component-skin :class "app-status lesson-player"
@@ -440,9 +443,14 @@
      [:p.lesson-score (str correct " / " total " bonnes réponses")]
      [score-breakdown-view state]
      [:p (cond expired? "Recommence pour améliorer ton score."
-               passed? "Objectif atteint !"
+               (session/lesson-passed? pack state) "Objectif atteint !"
                :else "Continue à t’entraîner pour atteindre l’objectif.")]
      [:div.lesson-actions
+      (when (pos? missed)
+        [button/button {:skin config/component-skin :variant :primary :size :lg
+                        :class "app-button review-mistakes-button"
+                        :on-click app-quests/start-mistake-review!}
+         (str "Revoir mes erreurs (" missed ")")])
       [button/button {:skin config/component-skin :variant :tonal :size :lg
                       :class "app-button secondary"
                       :on-click #(playback/restart!)} "Recommencer"]

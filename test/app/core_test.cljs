@@ -3,6 +3,7 @@
             [app.config :as config]
             [app.core :as core]
             [app.playback :as playback]
+            [app.quests :as app-quests]
             [app.sfx :as sfx]
             [app.state :as st]
             [app.storage :as storage]
@@ -208,7 +209,7 @@
   (let [html (render-state (ready-state))]
     (is (str/includes? html "Premiers sons"))
     (is (str/includes? html "oi · OI"))
-    (is (str/includes? html "/wa/"))
+    (is (str/includes? html ">oi<"))
     (is (str/includes? html "Écouter la consigne"))
     (is (str/includes? html "Commencer en plein écran"))
     (is (str/includes? html "role=\"progressbar\""))
@@ -324,7 +325,7 @@
     (is (str/includes? html "minimal-grapheme"))
     (is (str/includes? html "role=\"progressbar\""))
     (is (str/includes? html "oi · OI"))
-    (is (str/includes? html "/wa/"))
+    (is (str/includes? html ">oi<"))
     (is (str/includes? html "Lettres"))
     (is (str/includes? html "Son"))
     (is (not (str/includes? html "Quel son ?")))
@@ -867,3 +868,70 @@
   (is (= 1 (st/star-rating 0.4)))
   (is (= 2 (st/star-rating 0.75)))
   (is (= 3 (st/star-rating 0.95))))
+
+(deftest discovery-vs-challenge-phonics-labels
+  (let [d-html (render-state (assoc (ready-state) :kid-mode :discovery))
+        c-html (render-state (assoc (ready-state) :kid-mode :challenge))]
+    (is (str/includes? d-html ">oi<"))
+    (is (str/includes? c-html ">/wa/<"))))
+
+(deftest quest-pills-and-select-quest-slice-active-pack
+  (let [refs (mapv (fn [i] {:exercise/id "ex-oi" :exercise/version 1 :position i})
+                   (range 12))
+        big-pack (assoc-in sample-pack [:lessons 0 :exercise-refs] refs)]
+    (reset! st/practice-state
+            (assoc (ready-state) :pack big-pack :base-pack big-pack))
+    (let [html (render-state @st/practice-state)]
+      (is (str/includes? html "Quête 1"))
+      (is (str/includes? html "Quête 2"))
+      (is (str/includes? html "Tout")))
+    (app-quests/select-quest! 0 1)
+    (is (= 1 (:quest-index @st/practice-state)))
+    (is (= 6 (count (get-in @st/practice-state [:pack :lessons 0 :exercise-refs]))))))
+
+(deftest mistake-review-requeues-missed-exercises
+  (reset! st/practice-state (ready-state))
+  (let [s1 (session/answer sample-pack @st/practice-state "o")]
+    (reset! st/practice-state s1)
+    (is (true? (app-quests/start-mistake-review!)))
+    (is (true? (:review-mode? @st/practice-state)))
+    (is (= 1 (count (get-in @st/practice-state [:pack :lessons 0 :exercise-refs]))))
+    (is (false? (:answered? @st/practice-state)))))
+
+(deftest toybox-unlocks-solved-word-hints
+  (let [conn (diagnostics/create-conn)
+        entities {:runs [{:run/id "r1" :run/lesson-id "lesson-fr"
+                          :run/status :completed :run/score 10
+                          :run/attempt-points 10 :run/completion-bonus 0
+                          :run/time-bonus 0 :run/correct-count 1
+                          :run/exercise-count 1 :run/started-at-ms 1000}]
+                  :attempts [{:attempt/id "a1" :attempt/run-id "r1"
+                              :attempt/lesson-id "lesson-fr"
+                              :attempt/exercise-id "ex-oi"
+                              :attempt/exercise-version 1
+                              :attempt/choice-id "wa"
+                              :attempt/correct? true
+                              :attempt/number 1
+                              :attempt/at-ms 1001}]}]
+    (diagnostics/transact-entities! conn entities)
+    (let [state (assoc (ready-state)
+                       :pack animated-pack
+                       :base-pack animated-pack
+                       :diagnostics-conn conn
+                       :active-section :toybox)
+          html (render-state state)]
+      (is (str/includes? html "data-toybox=\"true\""))
+      (is (str/includes? html "1 / 1"))
+      (is (str/includes? html "data-unlocked=\"true\""))
+      (is (str/includes? html "data-toy-stage=\"animation-moi\"")))))
+
+(deftest math-practice-renders-dots-and-grades-french-keypad
+  (reset! st/practice-state (assoc (ready-state) :kid-mode :discovery))
+  (st/open-math!)
+  (let [html (render-state @st/practice-state)]
+    (is (str/includes? html "data-math-practice=\"true\""))
+    (is (str/includes? html "math-dots-hint"))
+    (is (str/includes? html "Clavier numérique"))
+    (is (str/includes? html "Vérifier")))
+  (st/math-submit! "3")
+  (is (= 1 (get-in @st/practice-state [:math-session :index]))))

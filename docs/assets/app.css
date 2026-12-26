@@ -1390,3 +1390,225 @@ h2 {
     50% { outline-color: #fcd34d; }
   }
 }
+
+/* --- Wave 3 & 4: Quests, Mascot, 3D Toy Box & Mental Arithmetic --- */
+
+.mascot-badge {
+  width: 5.5rem;
+  height: 5.5rem;
+  margin: 0 auto;
+}
+
+.mascot-badge .word-animation {
+  width: 100%;
+  gap: 0;
+}
+
+.mascot-badge figcaption {
+  display: none;
+}
+
+.quest-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.quest-pill {
+  border-radius: 999px;
+  font-family: var(--kid-font-display);
+  font-weight: 700;
+}
+
+.activity-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.toybox-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.toybox-header h2 {
+  margin: 0;
+  font-family: var(--kid-font-display);
+}
+
+.toybox-stage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+  border-radius: 1.15rem;
+  background: var(--cc-surface-high);
+  border: 1px solid var(--cc-border-subtle);
+}
+
+.toybox-stage-actions {
+  display: grid;
+  gap: 0.75rem;
+  justify-items: center;
+}
+
+.toybox-word {
+  margin: 0;
+  font-family: var(--kid-font-display);
+  font-size: clamp(1.75rem, 1.2rem + 2vw, 2.5rem);
+}
+
+.toybox-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr));
+  gap: 0.65rem;
+}
+
+.toy-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  min-height: 64px;
+  border-radius: 0.9rem;
+  font-family: var(--kid-font-display);
+  font-weight: 700;
+}
+
+.toy-card:disabled {
+  opacity: 0.55;
+}
+
+.math-practice {
+  max-width: 30rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.math-active,
+.math-complete {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  text-align: center;
+}
+
+.math-equation {
+  margin: 0.25rem 0;
+  font-family: var(--kid-font-display);
+  font-size: clamp(2.4rem, 1.6rem + 3vw, 3.5rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.math-dots-hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.65rem 1rem;
+  border-radius: 0.9rem;
+  background: var(--cc-surface-high);
+}
+
+.math-dots-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  max-width: 9rem;
+  justify-content: center;
+}
+
+.math-dot {
+  width: 1.1rem;
+  height: 1.1rem;
+  border-radius: 999px;
+}
+
+.math-dots-group.group-a .math-dot {
+  background: #3b82f6;
+}
+
+.math-dots-group.group-b .math-dot {
+  background: #f59e0b;
+}
+
+.math-dots-plus {
+  font-family: var(--kid-font-display);
+  font-size: 1.4rem;
+  font-weight: 800;
+}
+
+.math-feedback {
+  margin: 0;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  font-family: var(--kid-font-display);
+  font-weight: 700;
+}
+
+.math-feedback[data-state="correct"] {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.math-feedback[data-state="incorrect"] {
+  background: var(--cc-surface-high);
+  color: var(--cc-danger);
+}
+
+.math-keypad {
+  display: grid;
+  gap: 0.65rem;
+  width: min(100%, 18rem);
+}
+
+.math-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 0.9rem;
+  border: 2px solid var(--cc-border-subtle);
+  background: var(--cc-surface-high);
+  font-family: var(--kid-font-display);
+  font-size: 2rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.math-keypad-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.math-key {
+  min-height: 64px;
+  border-radius: 0.95rem;
+  border-bottom: 4px solid color-mix(in srgb, currentColor 20%, transparent);
+  font-family: var(--kid-font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+}
+
+.math-submit {
+  width: 100%;
+  min-height: 58px;
+  border-radius: 0.95rem;
+  font-family: var(--kid-font-display);
+  font-size: 1.2rem;
+  font-weight: 800;
+}

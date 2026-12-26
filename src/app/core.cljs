@@ -5,7 +5,9 @@
             [app.state :as st]
             [app.views.home :as home]
             [app.views.lesson :as lesson-views]
+            [app.views.math :as math-views]
             [app.views.parent :as parent]
+            [app.views.toybox :as toybox-views]
             [cljs-components.style.core :as style]
             [cljs-components.style.semantic-css]
             [cljs-components.style.unstyled]
@@ -102,6 +104,13 @@
      [home/lesson-picker-view state])
    [lesson-views/practice-view state]])
 
+(defn- main-section [state]
+  (case (:active-section state)
+    :games [games-placeholder]
+    :toybox [toybox-views/toybox-view state]
+    :math [math-views/math-practice-view state]
+    [learning-section state]))
+
 (defn app
   ([] (app @(rf/subscribe [::theme/current]) @st/practice-state))
   ([current-theme] (app current-theme @st/practice-state))
@@ -112,9 +121,7 @@
       [layout/main {:skin config/component-skin :id "main-content"
                     :tabIndex -1 :class "app-main kid-main"}
        (when-not immersive? [home/kid-home-header state])
-       (if (= :games (:active-section state))
-         [games-placeholder]
-         [learning-section state])]
+       [main-section state]]
       [:div#app-announcer.sr-only {:role "status" :aria-live "polite"
                                    :aria-atomic "true"}
        (:announcement state)]

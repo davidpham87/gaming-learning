@@ -134,6 +134,17 @@
         (apply-transform! node duration-ms time-ms))
       (.render renderer scene camera))))
 
+(defn- render-idle! [^js renderer scene camera nodes duration-ms elapsed-ms]
+  (let [t (/ elapsed-ms 1000.0)
+        bob (* 0.06 (js/Math.sin (* t 2.1)))
+        sway (* 0.16 (js/Math.sin (* t 1.1)))]
+    (doseq [node nodes]
+      (apply-transform! node duration-ms 0)
+      (let [^js obj (:object node)]
+        (set! (.-y (.-position obj)) (+ (.-y (.-position obj)) bob))
+        (set! (.-y (.-rotation obj)) (+ (.-y (.-rotation obj)) sway))))
+    (.render renderer scene camera)))
+
 (defn create-runtime!
   ([container descriptor clock on-error]
    (create-runtime! container descriptor clock on-error {}))
@@ -150,6 +161,7 @@
          disposed? (atom false)
          paused? (atom false)
          last-pos (atom ::unset)
+         idle-start (atom nil)
          canvas (.-domElement renderer)
          render! #(render-pos! renderer scene camera nodes duration-ms
                                last-pos %)
@@ -198,26 +210,28 @@
                (subscribe (fn [event]
                             (if (= :start event)
                               (schedule!)
-                              (do (stop!)
-                                  (update-cue! nil)
-                                  (render! (clock))))))))
+                              (do (reset! idle-start nil)
+                                  (schedule!)))))))
      (doseq [node nodes] (.add scene (:object node)))
      (.setPixelRatio renderer (min 2 (or (.-devicePixelRatio js/window) 1)))
      (.appendChild container canvas)
      (.addEventListener canvas "webglcontextlost" ctx-lost)
      (reset! animate
-             (fn [_]
+             (fn [ts]
                (reset! frame nil)
                (when (and (not @disposed?) (not @paused?))
                  (if-let [pos (clock)]
-                   (do (render! pos)
+                   (do (reset! idle-start nil)
+                       (render! pos)
                        (update-cue! pos)
                        (schedule!))
-                   (do (update-cue! nil)
-                       (render! nil))))))
+                   (let [t0 (or @idle-start (reset! idle-start ts))]
+                     (update-cue! nil)
+                     (render-idle! renderer scene camera nodes
+                                   duration-ms (- ts t0))
+                     (schedule!))))))
      (resize!)
-     (when (or (some? (clock)) (nil? subscribe))
-       (schedule!))
+     (schedule!)
      {:start! (fn []
                 (when-not @disposed?
                   (reset! paused? false)
@@ -301,7 +315,10 @@
     (reset! mount-fn mount!)
     [:figure.word-animation
      {:class (when @failed? "word-animation-unavailable")
-      :data-animation-id (get-in props [:asset :asset/id])
+      :data-animation-id (when (not= :mascot (get-in props [:asset :asset/role]))
+                           (get-in props [:asset :asset/id]))
+      :data-mascot-id (when (= :mascot (get-in props [:asset :asset/role]))
+                        (get-in props [:asset :asset/id]))
       :data-active-cue @active-cue}
      [:div.word-animation-canvas {:ref ref! :aria-hidden "true"}]
      (if-let [uri (:fallback-uri props)]

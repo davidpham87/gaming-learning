@@ -1,5 +1,6 @@
 (ns app.state
-  (:require [app.storage :as storage]
+  (:require [app.sfx :as sfx]
+            [app.storage :as storage]
             [app.tts :as tts]
             [app.voice-input :as voice-input]
             [app.worker-client :as worker]
@@ -7,6 +8,7 @@
             [clojure.string :as str]
             [learning.cli :as cli]
             [learning.diagnostics :as diagnostics]
+            [learning.math-quests :as mq]
             [learning.session :as session]
             [reagent.core :as r]))
 
@@ -65,7 +67,12 @@
           :parent-modal-open? false
           :parent-unlocked? false
           :parent-gate {:a 4 :b 3 :input "" :error? false}
-          :confirm-clear? false}
+          :confirm-clear? false
+          :base-pack nil
+          :quest-index nil
+          :review-mode? false
+          :selected-toy-id nil
+          :math-session nil}
          (session/start)))
 
 (defonce practice-state (r/atom (initial-state)))
@@ -252,15 +259,13 @@
                  saved (get-in state [:rules-by-lesson lid])
                  defaults (session/effective-rules pack {:lesson-index 0})]
              (merge state
-                    {:status :ready :pack pack :error nil
-                     :response-mode :grapheme->sound
-                     :timer-paused? false
-                     :celebrating? false
-                     :wrong-choice-ids #{}
+                    {:status :ready :pack pack :base-pack pack :error nil
+                     :quest-index nil :review-mode? false
+                     :response-mode :grapheme->sound :timer-paused? false
+                     :celebrating? false :wrong-choice-ids #{}
                      :wrong-attempts-count 0}
                     (session/start)
-                    {:rules saved
-                     :draft-rules (or saved defaults)})))))
+                    {:rules saved :draft-rules (or saved defaults)})))))
 
 (defn- install-pack! [edn]
   (let [pack (reader/read-string edn)
@@ -307,14 +312,11 @@
                  saved (get-in state [:rules-by-lesson lid])
                  defaults (session/effective-rules pack {:lesson-index 0})]
              (merge state {:status :loading :error nil
-                           :response-mode :grapheme->sound
-                           :timer-paused? false
-                           :celebrating? false
-                           :wrong-choice-ids #{}
+                           :response-mode :grapheme->sound :timer-paused? false
+                           :celebrating? false :wrong-choice-ids #{}
                            :wrong-attempts-count 0}
                     (session/start)
-                    {:rules saved
-                     :draft-rules (or saved defaults)}))))
+                    {:rules saved :draft-rules (or saved defaults)}))))
   (start-pack-load!))
 
 (defn reset-exercise-ux [state]
@@ -323,23 +325,53 @@
          :wrong-choice-ids #{}
          :wrong-attempts-count 0))
 
+(defn active-base-pack [state]
+  (or (:base-pack state) (:pack state)))
+
 (defn selected-lesson-state [state lesson-index]
   (let [rules (lesson-rules state lesson-index)]
     (reset-exercise-ux
-     (merge state
-            (session/start)
-            {:lesson-index lesson-index
-             :rules rules
-             :draft-rules rules
-             :response-mode :grapheme->sound
-             :timer-paused? false
-             :immersive? false
-             :fullscreen? false
-             :fullscreen-error? false}))))
+     (merge state (session/start)
+            {:lesson-index lesson-index :rules rules :draft-rules rules
+             :response-mode :grapheme->sound :timer-paused? false
+             :immersive? false :fullscreen? false :fullscreen-error? false}))))
 
 (defn set-section! [section]
-  (when (contains? #{:learning :games} section)
+  (when (contains? #{:learning :games :toybox :math} section)
     (swap! practice-state assoc :active-section section)))
+
+(defn open-toybox! []
+  (swap! practice-state assoc :active-section :toybox))
+
+(defn select-toy! [toy-id]
+  (swap! practice-state assoc :selected-toy-id toy-id))
+
+(defn open-math! []
+  (swap! practice-state
+         (fn [state]
+           (assoc state
+                  :active-section :math
+                  :math-session (mq/start-session (:kid-mode state))))))
+
+(defn math-input! [draft]
+  (swap! practice-state assoc-in [:math-session :draft] draft))
+
+(defn math-restart! []
+  (swap! practice-state
+         #(assoc % :math-session (mq/start-session (:kid-mode %)))))
+
+(defn math-submit! [draft]
+  (let [next-state (swap! practice-state
+                          update :math-session mq/submit-answer draft)
+        session (:math-session next-state)
+        correct? (= :correct (:feedback session))
+        last? (= (inc (:index session)) (count (:exercises session)))]
+    (when (:sfx-enabled? next-state)
+      (sfx/play! (cond (and correct? last?) :fanfare
+                       correct? :correct
+                       :else :wrong)))
+    (when correct?
+      (swap! practice-state update :math-session mq/advance-session))))
 
 (defn set-kid-mode! [mode]
   (when (contains? #{:discovery :challenge} mode)

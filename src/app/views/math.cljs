@@ -1,7 +1,11 @@
 (ns app.views.math
   (:require [app.config :as config]
+            [app.state :as st]
+            [app.views.home :as home]
             [cljs-components.ui.button :as button]
-            [clojure.string :as str]))
+            [cljs-components.ui.card :as card]
+            [clojure.string :as str]
+            [learning.math-quests :as mq]))
 
 (def keypad-rows
   [["7" "8" "9"]
@@ -32,8 +36,8 @@
 
 (defn- key-label [label]
   (case label
-    "±" "Toggle sign"
-    "⌫" "Backspace"
+    "±" "Changer le signe"
+    "⌫" "Effacer"
     label))
 
 (defn- key-button [draft label allow-negative? disabled? on-change]
@@ -55,7 +59,7 @@
 (defn keypad-view
   [{:keys [value on-change on-submit allow-negative? disabled?]}]
   (let [draft (or value "")]
-    [:div.math-keypad {:role "group" :aria-label "Numeric keypad"}
+    [:div.math-keypad {:role "group" :aria-label "Clavier numérique"}
      [:output.math-display {:aria-live "polite"}
       (if (seq draft) draft "0")]
      (for [row keypad-rows]
@@ -70,4 +74,70 @@
                      :class "app-button math-submit"
                      :disabled (or disabled? (not (submittable? draft)))
                      :on-click #(when on-submit (on-submit draft))}
-      "Check answer"]]))
+      "Vérifier"]]))
+
+(defn- dot-group [n color-class]
+  [:span {:class (str "math-dots-group " color-class)
+          :aria-hidden "true"}
+   (for [i (range n)]
+     ^{:key i}
+     [:span.math-dot])])
+
+(defn- visual-dots-hint [groups]
+  (when (= 2 (count groups))
+    (let [[a b] groups]
+      [:div.math-dots-hint {:aria-label (str a " points plus " b " points")}
+       [dot-group a "group-a"]
+       [:span.math-dots-plus {:aria-hidden "true"} "+"]
+       [dot-group b "group-b"]])))
+
+(defn- math-complete-view [session]
+  (let [total (count (:exercises session))
+        correct (mq/session-correct-count session)
+        stars (st/star-rating (mq/session-accuracy session))]
+    [:div.math-complete
+     [home/stars-row stars]
+     [:p.lesson-score (str correct " / " total " réussis")]
+     [:div.lesson-actions
+      [button/button {:skin config/component-skin :variant :primary :size :lg
+                      :class "app-button" :on-click st/math-restart!}
+       "Recommencer"]
+      [button/button {:skin config/component-skin :variant :tonal :size :lg
+                      :class "app-button secondary"
+                      :on-click #(st/set-section! :learning)}
+       "← Retour aux jeux"]]]))
+
+(defn- math-active-view [session]
+  (let [ex (mq/current-exercise session)
+        total (count (:exercises session))
+        feedback (:feedback session)]
+    [:div.math-active
+     [home/progress-trail (:index session) total]
+     [:p.math-equation (:prompt/text ex)]
+     [visual-dots-hint (:visual-groups ex)]
+     (when (= :incorrect feedback)
+       [:p.math-feedback {:role "status" :data-state "incorrect"}
+        "Pas encore — recompte doucement et réessaie !"])
+     (when (= :correct feedback)
+       [:p.math-feedback {:role "status" :data-state "correct"}
+        "★ Bravo !"])
+     [keypad-view {:value (:draft session)
+                   :allow-negative? false
+                   :disabled? (= :correct feedback)
+                   :on-change st/math-input!
+                   :on-submit st/math-submit!}]]))
+
+(defn math-practice-view [state]
+  (let [session (or (:math-session state) (mq/start-session (:kid-mode state)))]
+    [card/card {:skin config/component-skin
+                :class "app-status math-practice"
+                :data-math-practice "true"
+                :aria-labelledby "math-title"}
+     [:div.toybox-header
+      [:h2 {:id "math-title"} "Calcul mental"]
+      [button/button {:skin config/component-skin :variant :tonal :size :sm
+                      :on-click #(st/set-section! :learning)}
+       "← Retour aux jeux"]]
+     (if (:complete? session)
+       [math-complete-view session]
+       [math-active-view session])]))

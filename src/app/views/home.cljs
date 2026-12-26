@@ -1,11 +1,14 @@
 (ns app.views.home
   (:require [app.config :as config]
-            [app.playback :as playback]
+            [app.quests :as app-quests]
             [app.state :as st]
+            [app.views.mascot :as mascot]
             [cljs-components.ui.button :as button]
             [cljs-components.ui.card :as card]
             [learning.diagnostics :as diagnostics]
-            [learning.reading :as reading]))
+            [learning.quests :as quests]
+            [learning.reading :as reading]
+            [learning.toybox :as toybox]))
 
 (defn- lesson-icon [lesson-id]
   (case lesson-id
@@ -52,8 +55,9 @@
      [:span "Bravo !"]]))
 
 (defn- lesson-title-at [state idx]
-  (reading/localized-text (get-in state [:pack :lessons idx :title/i18n])
-                          (st/current-locale state)))
+  (let [base (st/active-base-pack state)]
+    (reading/localized-text (get-in base [:lessons idx :title/i18n])
+                            (st/current-locale state))))
 
 (defn- mode-pill [active? mode label]
   [button/button {:skin config/component-skin
@@ -66,10 +70,39 @@
 
 (defn kid-home-header [state]
   [:div.kid-home-header
+   [mascot/mascot-badge]
    [:h1.kid-heading "Bonjour ! Choisis ton jeu"]
    [:div.mode-switcher {:role "group" :aria-label "Mode d’apprentissage"}
     [mode-pill (st/discovery-mode? state) :discovery "Découverte (3–5 ans)"]
     [mode-pill (not (st/discovery-mode? state)) :challenge "Défi (6–8 ans)"]]])
+
+(defn- quest-pills [state]
+  (let [base (st/active-base-pack state)
+        idx (:lesson-index state)
+        lesson (get-in base [:lessons idx])
+        items (quests/lesson-quests lesson)
+        active-q (:quest-index state)]
+    (when (> (count items) 1)
+      [:div.quest-pills {:role "group" :aria-label "Quêtes courtes"}
+       (for [q items]
+         (let [qi (:quest/index q)
+               selected? (= active-q qi)]
+           ^{:key (:quest/id q)}
+           [button/button {:skin config/component-skin
+                           :variant (if selected? :primary :tonal)
+                           :size :sm
+                           :class (str "quest-pill" (when selected? " selected"))
+                           :data-quest-index qi
+                           :aria-pressed selected?
+                           :on-click #(app-quests/select-quest! idx qi)}
+            (str "Quête " (:quest/number q))]))
+       [button/button {:skin config/component-skin
+                       :variant (if (nil? active-q) :primary :tonal)
+                       :size :sm
+                       :class (str "quest-pill" (when (nil? active-q) " selected"))
+                       :aria-pressed (nil? active-q)
+                       :on-click #(app-quests/select-full-lesson! idx)}
+        "Tout"]])))
 
 (defn- lesson-card [state idx lesson]
   (let [lid (:lesson/id lesson)
@@ -83,19 +116,43 @@
                     :variant (if selected? :primary :tonal) :size :lg
                     :class (str "lesson-choice" (when selected? " selected"))
                     :data-lesson-id lid :aria-pressed selected?
-                    :on-click #(playback/select-and-start-lesson! idx)}
+                    :on-click #(app-quests/select-full-lesson! idx)}
      [:span.lesson-choice-icon {:aria-hidden "true"} (lesson-icon lid)]
      [:span.lesson-choice-body
       [:span.lesson-choice-title (lesson-title-at state idx)]
       [:span.lesson-choice-meta (str (count (:exercise-refs lesson)) " exercices")]
       [stars-row stars]]]))
 
+(defn- activity-shortcuts [state]
+  (let [toys (toybox/pack-toys (st/active-base-pack state))
+        unlocked (toybox/unlocked-toy-ids toys (:diagnostics-conn state))]
+    [:div.activity-shortcuts {:role "group" :aria-label "Autres activités"}
+     [button/button {:skin config/component-skin :variant :tonal :size :lg
+                     :class "lesson-choice shortcut-card"
+                     :data-open-toybox "true"
+                     :on-click st/open-toybox!}
+      [:span.lesson-choice-icon {:aria-hidden "true"} "🧸"]
+      [:span.lesson-choice-body
+       [:span.lesson-choice-title "Boîte à jouets 3D"]
+       [:span.lesson-choice-meta
+        (str (count unlocked) " / " (count toys) " jouets")]]]
+     [button/button {:skin config/component-skin :variant :tonal :size :lg
+                     :class "lesson-choice shortcut-card"
+                     :data-open-math "true"
+                     :on-click st/open-math!}
+      [:span.lesson-choice-icon {:aria-hidden "true"} "🔢"]
+      [:span.lesson-choice-body
+       [:span.lesson-choice-title "Calcul mental"]
+       [:span.lesson-choice-meta "6 défis rapides"]]]]))
+
 (defn lesson-picker-view [state]
-  (when (:pack state)
+  (when-let [base (st/active-base-pack state)]
     [card/card {:skin config/component-skin
                 :class "app-status lesson-picker-card"
                 :aria-labelledby "lesson-picker-title"}
      [:h2#lesson-picker-title.sr-only "Choisis une leçon"]
      [:div.lesson-picker {:role "group" :aria-label "Leçons disponibles"}
-      (for [[idx lesson] (map-indexed vector (get-in state [:pack :lessons]))]
-        (lesson-card state idx lesson))]]))
+      (for [[idx lesson] (map-indexed vector (:lessons base))]
+        (lesson-card state idx lesson))]
+     [quest-pills state]
+     [activity-shortcuts state]]))
