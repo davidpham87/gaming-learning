@@ -222,7 +222,7 @@
         references (filter #(= :audio-asset/id (:key %))
                            (content/collect-asset-references (dissoc pack :assets)))]
     (is (= 129 (count assets)))
-    (is (= 1084032 (reduce + (map :media/bytes assets))))
+    (is (= 1401600 (reduce + (map :media/bytes assets))))
     (is (= {1 129} (frequencies (map :media/rate assets))))
     (is (= 66 (count (filter :media/emphasis assets))))
     (is (= (set (keys assets-by-id)) (set (map :asset/id references))))

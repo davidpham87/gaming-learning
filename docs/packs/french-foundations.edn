@@ -4962,11 +4962,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6144
-  :media/sha-256 "aeef559040a54bb349c6def4fb6c554f1bcaf8bb42b722bab2d54ebd5f62c390"
+  :media/bytes 12864
+  :media/sha-256 "24f62c4f34e082b2428905b614ce0e8c1e368494484c5c03d42acc0c116a99a1"
   :media/uri "assets/audio/fr/audio-fr-kokoro-e3fdfba41212.mp3"
   :locale "fr-FR"
-  :duration-ms 675
+  :duration-ms 1525
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -4990,11 +4990,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6144
-  :media/sha-256 "13c160d63fb23b4324b5112c3f021bf9afc89835c2b5329481582cc33a42dc28"
+  :media/bytes 12864
+  :media/sha-256 "1edcd74a7316ffff8bb15479b38d093696d6e428fb1f7a9243b6fd48b971d81b"
   :media/uri "assets/audio/fr/audio-fr-kokoro-7f094b042c55.mp3"
   :locale "fr-FR"
-  :duration-ms 675
+  :duration-ms 1525
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5017,11 +5017,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "cb691b8e1ae1397468cad41feb99b136b7521977df9f61cbfab8884d829810ba"
+  :media/bytes 13440
+  :media/sha-256 "e6d2776c7da40eb94d76c66c9b67b3e778e37888f915c6f73731bca400dc2d4d"
   :media/uri "assets/audio/fr/audio-fr-kokoro-e7d8541149a0.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5045,11 +5045,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "53eb4fc396dca5f3cf77a996ebd794fc5f7c542e4d8e4183b51b150ec6cd77cb"
+  :media/bytes 13440
+  :media/sha-256 "eef8ef75b46022063418cac42a37aa188f5e524d89e9b671b73f0eb0ffe2ebc0"
   :media/uri "assets/audio/fr/audio-fr-kokoro-7f9f2ea91f8d.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5072,11 +5072,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "67d90bc06961bfe4172522698145a687cb8253ce74fb957982d6246387608eff"
+  :media/bytes 12288
+  :media/sha-256 "570099d01f44ad3f9989ee469ecd62faaf06e17afde4dbf88cc6e877113d9914"
   :media/uri "assets/audio/fr/audio-fr-kokoro-96b18ab033b1.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1450
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5100,11 +5100,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "e860d0286b8b0e9719740a0f0cda8adfaf0ae93e6f42aecd644e505a57b1ff84"
+  :media/bytes 12288
+  :media/sha-256 "bbbb4c7cf4cb6a04ec5b4ca2e5f2aece6ad1adac965d481560972583b42a1ba4"
   :media/uri "assets/audio/fr/audio-fr-kokoro-cd47f89ae563.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1450
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5127,11 +5127,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8256
-  :media/sha-256 "45cecff5c49eb19b44ffe8ccce12cba500ae4bdda2ba7d09e1791ce990bace41"
+  :media/bytes 13824
+  :media/sha-256 "a6b3bbae608e2ec9f26949d60e64fadcf1148d4ef9fe0d39dec6512b19a53b96"
   :media/uri "assets/audio/fr/audio-fr-kokoro-7d22fd2736df.mp3"
   :locale "fr-FR"
-  :duration-ms 950
+  :duration-ms 1650
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5155,11 +5155,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8256
-  :media/sha-256 "7087dd35dff8aa408b5f6d66b19303f9b8948fc921d934c44ed822e695e83033"
+  :media/bytes 13824
+  :media/sha-256 "d07781aed053085151ef341036b1b8fc36e3c027ea7f82d23df389e8f624d24e"
   :media/uri "assets/audio/fr/audio-fr-kokoro-82fb87e06010.mp3"
   :locale "fr-FR"
-  :duration-ms 950
+  :duration-ms 1650
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5182,11 +5182,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6528
-  :media/sha-256 "c2070b2037b74f62c3c3269294eb2bdef53e90b5f174f062a9d1b764aa4bafc3"
+  :media/bytes 13440
+  :media/sha-256 "e620aea0df7cc307f32abc7129aea6e1bbf7a6552f66fe73433f605602eed64b"
   :media/uri "assets/audio/fr/audio-fr-kokoro-e48ed671ccca.mp3"
   :locale "fr-FR"
-  :duration-ms 725
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5210,11 +5210,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6528
-  :media/sha-256 "d610840720f607736e6300de95264dabe9f34740e3e0250b6a3792a840b5d13d"
+  :media/bytes 13440
+  :media/sha-256 "a6824264016e2be9ddd92c3d5e9e1e02d00abdea9abe4a0414ef74eb4fbadbb5"
   :media/uri "assets/audio/fr/audio-fr-kokoro-14304fae1a02.mp3"
   :locale "fr-FR"
-  :duration-ms 725
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5237,11 +5237,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7104
-  :media/sha-256 "46b4603c288d4a185da94e86f98c039abd0f2fcc72f1ef806913d23da53d42f0"
+  :media/bytes 13632
+  :media/sha-256 "7e770c225d17e44484c24df5ecca0ca2784a1becf93a373d1d36a2a56a78a520"
   :media/uri "assets/audio/fr/audio-fr-kokoro-7b9763e9916b.mp3"
   :locale "fr-FR"
-  :duration-ms 800
+  :duration-ms 1625
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5265,11 +5265,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7104
-  :media/sha-256 "bb5943b61ea23e31b69d96926aaaf05a271a2b9be67ea129bf0a33aad5708cbe"
+  :media/bytes 13632
+  :media/sha-256 "47be5edc32f96f3a469476f16db73e81d8d857a07999fbc2110ba4512c156643"
   :media/uri "assets/audio/fr/audio-fr-kokoro-34b62fc843f4.mp3"
   :locale "fr-FR"
-  :duration-ms 800
+  :duration-ms 1625
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5292,11 +5292,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "506627e7bc733058ae026235f97bbc62bd16edd01467c1c4fa3df0cfefdbf459"
+  :media/bytes 14208
+  :media/sha-256 "4f0c6dcc422e995b1f2e9024cc389fda2ce5fbbc8fe4b0be6b57a8871c3d1d7f"
   :media/uri "assets/audio/fr/audio-fr-kokoro-52f8dc768037.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1700
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5320,11 +5320,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "b6a8a61c86703d5182e6e7c951dfdccfeab9f86813091ef398c7d371f1119479"
+  :media/bytes 14208
+  :media/sha-256 "de91d7e1508ab0cc43fffd47e9e3759e278801a24ef6ab9ca21ef598fcb44507"
   :media/uri "assets/audio/fr/audio-fr-kokoro-178ab8112372.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1700
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5347,11 +5347,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7104
-  :media/sha-256 "0f02b41064813451794b6f63cb32039810aca2f63f52a356e5f9f057d4d4ebad"
+  :media/bytes 12288
+  :media/sha-256 "ea9bd5e78ab48859e7e9e3d13e7a97e6cf1220c31f5c5a61b28f398e911407fb"
   :media/uri "assets/audio/fr/audio-fr-kokoro-41efcb2f6f40.mp3"
   :locale "fr-FR"
-  :duration-ms 800
+  :duration-ms 1450
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5375,11 +5375,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7104
-  :media/sha-256 "744a3a2dabcab94e9e02bd0c73a60184105e6290a4ce32be1a4919fdfd76915c"
+  :media/bytes 12288
+  :media/sha-256 "c6367685e9ba532f46fa3a3cb6af8680121796f83eaf4647f3625c713d385b12"
   :media/uri "assets/audio/fr/audio-fr-kokoro-6f5643f4115a.mp3"
   :locale "fr-FR"
-  :duration-ms 800
+  :duration-ms 1450
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5402,11 +5402,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6720
-  :media/sha-256 "e84ad4034c48fde2839d52f9d3d77e599cc94c1b4551be92fc308a3920992177"
+  :media/bytes 12480
+  :media/sha-256 "52a043d076af4e6b2c0fc2a54c5ad0507d7fdeb348623ce80d4aa4d7baab92a2"
   :media/uri "assets/audio/fr/audio-fr-kokoro-40ba2bb2c79c.mp3"
   :locale "fr-FR"
-  :duration-ms 750
+  :duration-ms 1475
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5430,11 +5430,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6720
-  :media/sha-256 "3cd6cdfc561f603bec12f1a998dae0302f900e79e4eec19c9ed8a250f60aaf09"
+  :media/bytes 12480
+  :media/sha-256 "62f6060b3c25d413a2924cbc76865735b216c647d2b0c6d12bc9ae5199407023"
   :media/uri "assets/audio/fr/audio-fr-kokoro-b83b5aad11a5.mp3"
   :locale "fr-FR"
-  :duration-ms 750
+  :duration-ms 1475
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5457,11 +5457,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7296
-  :media/sha-256 "1cabe852907e873d38a8b853015677c345c655a827612748e563bb92aa79fd34"
+  :media/bytes 14208
+  :media/sha-256 "aa90dfc460befcbc4d4088e54fb407472cf892c414111057a2c1b613c032c0e0"
   :media/uri "assets/audio/fr/audio-fr-kokoro-18d49ee44884.mp3"
   :locale "fr-FR"
-  :duration-ms 825
+  :duration-ms 1700
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5485,11 +5485,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7296
-  :media/sha-256 "9b65d716194a6ca4319e3f30f7ab3ce3902ed1cfdce229002c4dff6dd12169e0"
+  :media/bytes 14208
+  :media/sha-256 "c0d153a814d217e67ac324582d22aafe42ea616a1faf1c99dd3f81b69d6d9879"
   :media/uri "assets/audio/fr/audio-fr-kokoro-3cff190bbc40.mp3"
   :locale "fr-FR"
-  :duration-ms 825
+  :duration-ms 1700
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5512,11 +5512,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 5952
-  :media/sha-256 "7622e2d695a34d70c407c93db633b055ebb239a646e9238d9ff425b3dba817aa"
+  :media/bytes 13440
+  :media/sha-256 "5502386763d208a035280c3639bf6f32bbc5fbd35c8d799fd2b18f463694f03c"
   :media/uri "assets/audio/fr/audio-fr-kokoro-1ff9137792e3.mp3"
   :locale "fr-FR"
-  :duration-ms 650
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5540,11 +5540,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 5952
-  :media/sha-256 "3cde1fc52192303a0f940dec0ffbbdd8377e093c32dc810daaa806724e3a61f8"
+  :media/bytes 13440
+  :media/sha-256 "9c0fd63a9ca40b3e402db325de78c7875e99c830323ba8044b2c0b4c621a1408"
   :media/uri "assets/audio/fr/audio-fr-kokoro-bdb1050a6c7b.mp3"
   :locale "fr-FR"
-  :duration-ms 650
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5567,11 +5567,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "a400c62ac818875d8b143dd610f88ba7da6c984fbc8605b9961dbb8f5882426e"
+  :media/bytes 12288
+  :media/sha-256 "3d84aef66a2ff978503c8c47687daf04d8c7fdb8ed66ff97e6dda36599b5d35f"
   :media/uri "assets/audio/fr/audio-fr-kokoro-d2760d3f2361.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1450
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5595,11 +5595,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "b1a02f842cf1b1b599481e142ee6f9bba28726cd70d0396b8cd73bf801748f9e"
+  :media/bytes 12288
+  :media/sha-256 "1745c703485f7312893fcde502fd5aaeb3e3faf092e5b6a0e6ff211833444669"
   :media/uri "assets/audio/fr/audio-fr-kokoro-fe9f5dc3665d.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1450
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5622,11 +5622,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8064
-  :media/sha-256 "ea52cbc7371979a81568c140f89f279067388b5c0a7fed5b7848809ce6ffbdf7"
+  :media/bytes 13056
+  :media/sha-256 "15bb350a7aea95a4ad8c50a1a51b0ac40ed7115d57775df43ca90fb0a95e48d3"
   :media/uri "assets/audio/fr/audio-fr-kokoro-2525800692a3.mp3"
   :locale "fr-FR"
-  :duration-ms 925
+  :duration-ms 1550
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5650,11 +5650,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8064
-  :media/sha-256 "4bec1e48a7b6ee49a9614c13aefcfaa058d5ee77c2b04dcb2bbe0ec8d0f9fdea"
+  :media/bytes 13056
+  :media/sha-256 "611ade49b516d26dcd76dd935ab9d2a1fa30aabad11369ded6db9e07e214b90a"
   :media/uri "assets/audio/fr/audio-fr-kokoro-32fff4f2745b.mp3"
   :locale "fr-FR"
-  :duration-ms 925
+  :duration-ms 1550
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5677,11 +5677,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "f678e1dac24cb91a59fdc232643b67a3b94b531788632c99b41322fc394605fc"
+  :media/bytes 14400
+  :media/sha-256 "ac28ee9b9e8c9779337a6bf702a1179190d89645f7befdcfc8f852571bfc928c"
   :media/uri "assets/audio/fr/audio-fr-kokoro-4660844965bb.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1725
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5705,11 +5705,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "e38c71133120c5043f6d62e24ab5894d0169023fb772a3d41db481b940ce4fe4"
+  :media/bytes 14400
+  :media/sha-256 "c1068319f804623f7499c2e46d193258c0687e747a78440623f5b7277140ecb0"
   :media/uri "assets/audio/fr/audio-fr-kokoro-aec41d494a49.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1725
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5732,11 +5732,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6336
-  :media/sha-256 "905bc1811b9c1646be9d8675ad8f4e0c6368534faa1013f39f790b3fa15ac0a3"
+  :media/bytes 13632
+  :media/sha-256 "f511dbacb6c6312b7ce078976888ee17154d114bd46c026267dc4db7fb8f69de"
   :media/uri "assets/audio/fr/audio-fr-kokoro-ea77b0dd881d.mp3"
   :locale "fr-FR"
-  :duration-ms 700
+  :duration-ms 1625
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5760,11 +5760,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6336
-  :media/sha-256 "7eefe690c0ffcd0ff384d5ea5282db84a250ffea48354e233bb442f569d8ecaa"
+  :media/bytes 13632
+  :media/sha-256 "e2c518ddae8b21cca28be20d8443e5640695719599b099f7975f8bfaa91bd6ad"
   :media/uri "assets/audio/fr/audio-fr-kokoro-37eb493c2dab.mp3"
   :locale "fr-FR"
-  :duration-ms 700
+  :duration-ms 1625
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5787,11 +5787,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7104
-  :media/sha-256 "7ea0f892309382973de1786e13d6bf1452b79e43b0d6efaa4857ea559a1d9977"
+  :media/bytes 13056
+  :media/sha-256 "15022651b17c2f2788f5678ff8c45cb34f06dae924edfe8f0b3ddf6644ddb45f"
   :media/uri "assets/audio/fr/audio-fr-kokoro-46567ab94c4a.mp3"
   :locale "fr-FR"
-  :duration-ms 800
+  :duration-ms 1550
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5815,11 +5815,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7104
-  :media/sha-256 "4d996e436721983ff729ab82b94f36d52f2c430368f02a8f10db77a815f809bf"
+  :media/bytes 13056
+  :media/sha-256 "bb6e49c6b6875f6733d7b9b855fd3dd997a868248486db95b916a5c66fa9c79a"
   :media/uri "assets/audio/fr/audio-fr-kokoro-adecb568756a.mp3"
   :locale "fr-FR"
-  :duration-ms 800
+  :duration-ms 1550
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5842,11 +5842,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6528
-  :media/sha-256 "6db8fa56654153fdbdd0355a77e909e259ccebcd6b91aeb3d295100f7598fb3c"
+  :media/bytes 13248
+  :media/sha-256 "fd9daef9cc1a1250b743718fda4be711e08966d1bb49e63eb576010f9df921ed"
   :media/uri "assets/audio/fr/audio-fr-kokoro-28841227d40f.mp3"
   :locale "fr-FR"
-  :duration-ms 725
+  :duration-ms 1575
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5870,11 +5870,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6528
-  :media/sha-256 "3d6fc49f1e23a5e31014b8fd7620939d294cf527e2296385704f4cc2bc2a34a6"
+  :media/bytes 13248
+  :media/sha-256 "fc1ac34ff9b1f71566df22f751c8fae2183dd58f3d1d03ae7f2a04a4255625e0"
   :media/uri "assets/audio/fr/audio-fr-kokoro-6eae651a21a5.mp3"
   :locale "fr-FR"
-  :duration-ms 725
+  :duration-ms 1575
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5897,11 +5897,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "039ae41ad94fcbec3e9a0d3c6807c594b93cf0ef159cc4a75c86571ed96e0883"
+  :media/bytes 13440
+  :media/sha-256 "248053cce8790b0f65621f45017deea0e072a1cfab7b4f84b3046b15fc23c479"
   :media/uri "assets/audio/fr/audio-fr-kokoro-b46991562285.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5925,11 +5925,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "9779b5853908a123799a474ba1519bffe1d23a484d2aa377241d8731a398e7e9"
+  :media/bytes 13440
+  :media/sha-256 "ac1d19981932975b554335b3b48d20b5ed756c823d89e1f220e30bac09475b3a"
   :media/uri "assets/audio/fr/audio-fr-kokoro-34188b9cac2f.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1600
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5952,11 +5952,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "00cb2c30631766b57c635fc15c0c6ed55d1d3d27bfdec5004205c91c7dbb0c57"
+  :media/bytes 13824
+  :media/sha-256 "6282090001c7b97e4825e4593c9d6bc52fdecbe45d0d5a1910583b25de56d2cc"
   :media/uri "assets/audio/fr/audio-fr-kokoro-9b551bc307ea.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1650
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -5980,11 +5980,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7680
-  :media/sha-256 "6d09b678d21381c0009851c0f6ab63f138babcd3cec8f9ecf061b9bc7f99b51a"
+  :media/bytes 13824
+  :media/sha-256 "2ce1f220842ff964a0437e12110b29cfb4daf9740cd9788cf14847325687c622"
   :media/uri "assets/audio/fr/audio-fr-kokoro-20260cbb03bf.mp3"
   :locale "fr-FR"
-  :duration-ms 875
+  :duration-ms 1650
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6007,11 +6007,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "f9982ecc25a446607c281b2894243000aee3c9b37002865eba73283d679ec8da"
+  :media/bytes 13248
+  :media/sha-256 "78eb43bf7dbacf033421337c2c9b6c67c8653957ecd23581112c9918c5028982"
   :media/uri "assets/audio/fr/audio-fr-kokoro-aea10f28ea6e.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1575
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6035,11 +6035,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "afd582aab31450774c803e3cd328d57f526d06ba259f892cbef85ec47448f85c"
+  :media/bytes 13248
+  :media/sha-256 "9f3868b4f6a3357a7a0d18f77a79c2bc29181ef4e48567f187a60884e32d9e8f"
   :media/uri "assets/audio/fr/audio-fr-kokoro-61467720b3c6.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1575
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6062,11 +6062,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6144
-  :media/sha-256 "e39572a639ad6902afcfea6340186a513baf4bdf91207d589870ed1ed1e44994"
+  :media/bytes 14208
+  :media/sha-256 "dca26f8ee6c32d742c4297dbbcc001e3697195a7fa0f33c4c9195762c43c2c62"
   :media/uri "assets/audio/fr/audio-fr-kokoro-9bd8d6eb57c1.mp3"
   :locale "fr-FR"
-  :duration-ms 675
+  :duration-ms 1700
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6090,11 +6090,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 6144
-  :media/sha-256 "77c65d2cf6004d52d226b1003717603e79c0c79c6fe96ca2e33f86aad9864bb7"
+  :media/bytes 14208
+  :media/sha-256 "00aae0ade1e1ccc38c8f6519545b40718537fc46066814d97e1f1939338c552d"
   :media/uri "assets/audio/fr/audio-fr-kokoro-8d62f21ac206.mp3"
   :locale "fr-FR"
-  :duration-ms 675
+  :duration-ms 1700
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6117,11 +6117,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "e6e1434f21880ac113a9dd63c3c7051a3776f4123b7e9b4e5b8ad76aeb1e082e"
+  :media/bytes 13056
+  :media/sha-256 "3a6559708c2e7144d5a5b798300917ff0089f8dacd80441bf910759ac7514900"
   :media/uri "assets/audio/fr/audio-fr-kokoro-f8f60050215e.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1550
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6145,11 +6145,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7488
-  :media/sha-256 "eb71af3de681f3470c575035ff516fe0bc07ea97421ee2354f4c36d60690275c"
+  :media/bytes 13056
+  :media/sha-256 "9ca22910400fbb0428e5534d9b1768a50eaef1a106b80380ad133164ed04f255"
   :media/uri "assets/audio/fr/audio-fr-kokoro-1f0ffb8b3268.mp3"
   :locale "fr-FR"
-  :duration-ms 850
+  :duration-ms 1550
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6172,11 +6172,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 11520
-  :media/sha-256 "2bbf899a063f7ee0e9d0d14fca0c806a5d3f3569bd589bc56b250cabf385515b"
+  :media/bytes 15552
+  :media/sha-256 "c82a5ed4de6d1ba2d7e78bc8b37f16c40dc9a9ea0cfe87d118e271566bb711ac"
   :media/uri "assets/audio/fr/audio-fr-kokoro-91714ddaef5c.mp3"
   :locale "fr-FR"
-  :duration-ms 1350
+  :duration-ms 1850
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6200,11 +6200,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 11520
-  :media/sha-256 "20b4a34a333e29bdf447f14561d323756b8ae6bb8c7cbbe404e3b9f56e8cd88e"
+  :media/bytes 15552
+  :media/sha-256 "6f5a4d054976bc3e835fe677fc576d13e9cf0fcb357db051d6a9ed3eed2e9110"
   :media/uri "assets/audio/fr/audio-fr-kokoro-70f9c98f9eaf.mp3"
   :locale "fr-FR"
-  :duration-ms 1350
+  :duration-ms 1850
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6227,11 +6227,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7872
-  :media/sha-256 "5b9afa11681603a6e1002cc2de78b28a54c7de3fe1fb3d88712a687290e46825"
+  :media/bytes 16320
+  :media/sha-256 "8ed2b3c63eea20c56f5d4a8c5016e4288aecf123d79f782124e41645b106c00e"
   :media/uri "assets/audio/fr/audio-fr-kokoro-10beb4926bdf.mp3"
   :locale "fr-FR"
-  :duration-ms 900
+  :duration-ms 1950
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6255,11 +6255,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 7872
-  :media/sha-256 "43ccef7e2df3229da36b4a9790bc7a8fab3317ed7c97a6e1a6b284fe53d3d858"
+  :media/bytes 16320
+  :media/sha-256 "3b44ccb37449693b278a3294bf9f84bf1c8e5a3d7b16968b0d038e17a85ede38"
   :media/uri "assets/audio/fr/audio-fr-kokoro-872ac8354b6e.mp3"
   :locale "fr-FR"
-  :duration-ms 900
+  :duration-ms 1950
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6282,11 +6282,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10176
-  :media/sha-256 "81611407afeb91bbd097e352eb05e30e62d86505b3ff87760e55f78dead71d59"
+  :media/bytes 14784
+  :media/sha-256 "c4a5700109ffcd04ce3cdbbf6700b8dacab9e8bdd43086b93ca80c7f5831ab31"
   :media/uri "assets/audio/fr/audio-fr-kokoro-26b56f918e30.mp3"
   :locale "fr-FR"
-  :duration-ms 1200
+  :duration-ms 1775
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6310,11 +6310,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 10176
-  :media/sha-256 "15de3d3474b8765ac889d4f1b79324e792ba1e7329a700d46e44a774c6945453"
+  :media/bytes 14784
+  :media/sha-256 "e267732bb88cf2d6141071e3400f2dba54bbcddadafbe45817f82e83fb56fff9"
   :media/uri "assets/audio/fr/audio-fr-kokoro-db2df2f821f6.mp3"
   :locale "fr-FR"
-  :duration-ms 1200
+  :duration-ms 1775
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6337,11 +6337,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8256
-  :media/sha-256 "2e48c2f763eb0cdaa7e22b7001c78485a0956321cc01cb18467a480693951c6b"
+  :media/bytes 13824
+  :media/sha-256 "df729381564bd9c8e869c4b954538eb7d24196d1b0f18def35fc7203cefe3222"
   :media/uri "assets/audio/fr/audio-fr-kokoro-c7755fdf3001.mp3"
   :locale "fr-FR"
-  :duration-ms 950
+  :duration-ms 1650
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1
@@ -6365,11 +6365,11 @@
   :asset/kind :audio
   :asset/role :speech
   :media/mime "audio/mpeg"
-  :media/bytes 8256
-  :media/sha-256 "47173e20603e797602e6f82fe6cd792af85f47809addc69715ad909c0307a9e4"
+  :media/bytes 13824
+  :media/sha-256 "79bf6ded075ec58621a240d4fe620409af55900788170644bfc9c45a30b94d98"
   :media/uri "assets/audio/fr/audio-fr-kokoro-a1deddf42e7b.mp3"
   :locale "fr-FR"
-  :duration-ms 950
+  :duration-ms 1650
   :media/engine "MediaPipe TextToSpeech 1.5.0 / Kokoro-82M INT8 FP16 CPU"
   :media/voice "ff_siwis"
   :media/rate 1

@@ -135,6 +135,37 @@
       (str (io/file (System/getProperty "java.io.tmpdir")
                     "gaming-learning-mediapipe" "cache"))))
 
+(def letter-speech-phrases
+  {"a" "a, comme avion"
+   "bé" "bé, comme ballon"
+   "cé" "cé, comme chat"
+   "dé" "dé, comme dauphin"
+   "e" "e, comme escargot"
+   "effe" "effe, comme fleur"
+   "gé" "gé, comme girafe"
+   "ache" "ache, comme hibou"
+   "i" "i, comme île"
+   "ji" "ji, comme jardin"
+   "ka" "ka, comme kangourou"
+   "elle" "elle, comme lune"
+   "emme" "emme, comme maison"
+   "enne" "enne, comme nuage"
+   "o" "o, comme orange"
+   "pé" "pé, comme pomme"
+   "ku" "ku, comme quatre"
+   "erre" "erre, comme robot"
+   "esse" "esse, comme soleil"
+   "té" "té, comme tortue"
+   "u" "u, comme univers"
+   "vé" "vé, comme vélo"
+   "double vé" "double vé, comme wagon"
+   "ixe" "ixe, comme xylophone"
+   "i grec" "i grec, comme yaourt"
+   "zède" "zède, comme zèbre"})
+
+(defn- synthesis-text [text]
+  (get letter-speech-phrases text text))
+
 (defn- synthesize-all! [items wav-dir]
   (when-not (.isFile (model-file))
     (throw (ex-info "Kokoro model not found; run scripts/download_mediapipe_tts.sh"
@@ -151,7 +182,7 @@
                  "cache_dir" (cache-dir)
                  "texts" (mapv (fn [item]
                                  (cond-> {:id (:id item)
-                                          :text (:text item)
+                                          :text (synthesis-text (:text item))
                                           :rate (:rate item)}
                                    (:emphasis item)
                                    (assoc :emphasis
