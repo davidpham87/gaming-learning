@@ -797,7 +797,9 @@
 
 (deftest games-section-is-separated-from-learning
   (let [html (render-state (assoc (ready-state) :active-section :games))]
-    (is (str/includes? html "Games (coming in Phase 5)"))
+    (is (str/includes? html "data-game-blocks=\"true\""))
+    (is (str/includes? html "Blocs 3D"))
+    (is (str/includes? html "Musique"))
     (is (not (str/includes? html "id=\"lesson-player\"")))))
 
 (deftest parent-gate-blocks-parent-tools-until-solved

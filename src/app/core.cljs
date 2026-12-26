@@ -3,6 +3,7 @@
             [app.keyboard :as keyboard]
             [app.playback :as playback]
             [app.state :as st]
+            [app.views.game :as game-views]
             [app.views.home :as home]
             [app.views.lesson :as lesson-views]
             [app.views.math :as math-views]
@@ -13,7 +14,6 @@
             [cljs-components.style.unstyled]
             [cljs-components.theme :as theme]
             [cljs-components.ui.button :as button]
-            [cljs-components.ui.card :as card]
             [cljs-components.ui.layout :as layout]
             [re-frame.core :as rf]
             [reagent.dom.client :as reagent-dom]))
@@ -87,13 +87,6 @@
                       :on-click st/open-parent-modal!}
        "Espace parents"]]]))
 
-(defn- games-placeholder []
-  [card/card {:skin config/component-skin :class "app-status"}
-   [:h2 "Games (coming in Phase 5)"]
-   [:p.app-lead
-    (str "Learning and games remain strictly separated with distinct state, "
-         "timers, and metrics. No credits or rankings are active yet.")]])
-
 (defn- learning-section [state]
   [:section {:id "lesson-player"
              :class (str "lesson-section"
@@ -106,7 +99,7 @@
 
 (defn- main-section [state]
   (case (:active-section state)
-    :games [games-placeholder]
+    :games [game-views/game-view state]
     :toybox [toybox-views/toybox-view state]
     :math [math-views/math-practice-view state]
     [learning-section state]))

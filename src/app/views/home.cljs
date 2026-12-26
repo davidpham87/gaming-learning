@@ -143,7 +143,15 @@
       [:span.lesson-choice-icon {:aria-hidden "true"} "🔢"]
       [:span.lesson-choice-body
        [:span.lesson-choice-title "Calcul mental"]
-       [:span.lesson-choice-meta "6 défis rapides"]]]]))
+       [:span.lesson-choice-meta "6 défis rapides"]]]
+     [button/button {:skin config/component-skin :variant :tonal :size :lg
+                     :class "lesson-choice shortcut-card"
+                     :data-open-game "true"
+                     :on-click #(st/set-section! :games)}
+      [:span.lesson-choice-icon {:aria-hidden "true"} "🧱"]
+      [:span.lesson-choice-body
+       [:span.lesson-choice-title "Blocs 3D"]
+       [:span.lesson-choice-meta "Jeu 3D · musique 8-bit"]]]]))
 
 (defn lesson-picker-view [state]
   (when-let [base (st/active-base-pack state)]

@@ -104,7 +104,7 @@
                     :class "app-button secondary"
                     :on-click #(do (st/set-section! :games)
                                    (st/close-parent-modal!))}
-     "Aperçu Jeux (Phase 5)"]
+     "Jouer à Blocs 3D"]
     [button/button {:skin config/component-skin :variant :tonal :size :sm
                     :class "app-button secondary"
                     :on-click #(do (st/set-section! :learning)
