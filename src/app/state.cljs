@@ -2,6 +2,7 @@
   (:require [app.storage :as storage]
             [app.tts :as tts]
             [app.voice-input :as voice-input]
+            [app.worker-client :as worker]
             [cljs.reader :as reader]
             [learning.cli :as cli]
             [learning.diagnostics :as diagnostics]
@@ -24,7 +25,9 @@
           :diagnostics-conn (diagnostics/create-conn)
           :diagnostics-version 0
           :storage-status :loading
+          :storage-mode nil
           :storage-error nil
+          :announcement ""
           :external-storage-change? false
           :timer-paused? false
           :rules-by-lesson {}
@@ -33,6 +36,8 @@
          (session/start)))
 
 (defonce practice-state (r/atom (initial-state)))
+(defn announce! [message]
+  (swap! practice-state assoc :announcement (str message)))
 (defonce pack-request-started? (atom false))
 (defonce storage-request-started? (atom false))
 (defonce storage-watch-cleanup (atom nil))
@@ -187,6 +192,7 @@
                                 (not (:lesson-started? state)))]
              (cond-> (assoc state
                             :storage-status (:status snapshot)
+                            :storage-mode (:mode snapshot)
                             :storage-error (:error snapshot)
                             :rules-by-lesson settings
                             :diagnostics-version
@@ -206,35 +212,51 @@
                          :storage-status :memory
                          :storage-error (storage/error-message error)))))))
 
+(defn- commit-pack! [pack]
+  (swap! practice-state
+         (fn [state]
+           (let [lid (get-in pack [:lessons 0 :lesson/id])
+                 saved (get-in state [:rules-by-lesson lid])
+                 defaults (session/effective-rules pack {:lesson-index 0})]
+             (merge state
+                    {:status :ready :pack pack :error nil
+                     :response-mode :grapheme->sound
+                     :timer-paused? false}
+                    (session/start)
+                    {:rules saved
+                     :draft-rules (or saved defaults)})))))
+
 (defn- install-pack! [edn]
   (let [pack (reader/read-string edn)
         errors (cli/validation-errors pack {:strict? true})]
     (if (seq errors)
       (throw (ex-info "French pack validation failed" {:errors errors}))
-      (swap! practice-state
-             (fn [state]
-               (let [lid (get-in pack [:lessons 0 :lesson/id])
-                     saved (get-in state [:rules-by-lesson lid])
-                     defaults (session/effective-rules pack {:lesson-index 0})]
-                 (merge state
-                        {:status :ready :pack pack :error nil
-                         :response-mode :grapheme->sound
-                         :timer-paused? false}
-                        (session/start)
-                        {:rules saved
-                         :draft-rules (or saved defaults)})))))))
+      (commit-pack! pack))))
 
-(defn load-pack! []
-  (-> (js/fetch "./packs/french-foundations.edn")
+(defn- load-pack-inline! [url]
+  (-> (js/fetch url)
       (.then (fn [response]
                (if (.-ok response)
                  (.text response)
                  (throw (js/Error. (str "Pack HTTP " (.-status response)))))))
-      (.then install-pack!)
-      (.catch (fn [error]
-                (swap! practice-state assoc
-                       :status :error
-                       :error (or (.-message error) (str error)))))))
+      (.then install-pack!)))
+
+(defn load-pack! []
+  (let [url "./packs/french-foundations.edn"]
+    (-> (worker/load-and-validate-pack! url true)
+        (.then (fn [{:keys [ok? pack errors]}]
+                 (if ok?
+                   (commit-pack! pack)
+                   (throw (ex-info "French pack validation failed"
+                                   {:errors errors})))))
+        (.catch (fn [error]
+                  (if (= "French pack validation failed" (.-message error))
+                    (js/Promise.reject error)
+                    (load-pack-inline! url))))
+        (.catch (fn [error]
+                  (swap! practice-state assoc
+                         :status :error
+                         :error (or (.-message error) (str error))))))))
 
 (defn start-pack-load! []
   (when (compare-and-set! pack-request-started? false true)
@@ -308,3 +330,15 @@
   (let [state @practice-state]
     (storage/export-snapshot (:diagnostics-conn state)
                              (:rules-by-lesson state))))
+
+(defn export-diagnostics-json-async! []
+  (let [state @practice-state
+        conn (:diagnostics-conn state)
+        snapshot {:schema/version storage/schema-version
+                  :exported-at-ms (now-ms)
+                  :runs (diagnostics/recent-runs conn storage/max-loaded-runs)
+                  :attempts (diagnostics/attempt-history
+                             conn storage/max-loaded-attempts)
+                  :settings (:rules-by-lesson state)}]
+    (-> (worker/export-diagnostics-json! snapshot)
+        (.catch (fn [_] (export-diagnostics-json))))))

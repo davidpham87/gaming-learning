@@ -1,5 +1,6 @@
 (ns app.storage
-  (:require [learning.diagnostics :as diagnostics]))
+  (:require [app.storage-worker :as worker]
+            [learning.diagnostics :as diagnostics]))
 
 (def schema-version 1)
 
@@ -323,73 +324,103 @@
       (fn [] (.removeEventListener js/window "storage" handler)))))
 
 (defn- degrade! [error]
-  (let [db (:db @runtime)]
-    (when (and db (.isOpen ^js db)) (.close ^js db)))
+  (let [db (:db @runtime)
+        mode (:mode @runtime)]
+    (when db
+      (if (= :opfs-worker mode)
+        (worker/close! db)
+        (when (.isOpen ^js db) (.close ^js db)))))
   (swap! runtime assoc
          :status :memory
+         :mode :memory
          :db nil
          :pending []
          :error (error-message error)))
 
+(defn- worker-write-entities! [conn {:keys [runs attempts]}]
+  (let [p (worker/exec! conn "BEGIN IMMEDIATE")]
+    (-> (reduce (fn [acc run]
+                  (.then acc #(worker/exec! conn run-upsert-sql
+                                            {:bind (run-bindings run)})))
+                p
+                runs)
+        ((fn [acc]
+           (reduce (fn [a att]
+                     (.then a #(worker/exec! conn attempt-insert-sql
+                                             {:bind (attempt-bindings att)})))
+                   acc
+                   attempts)))
+        (.then #(worker/exec! conn "COMMIT"))
+        (.catch (fn [err]
+                  (-> (worker/exec! conn "ROLLBACK")
+                      (.catch (fn [_] nil))
+                      (.then #(js/Promise.reject err))))))))
+
 (defn- flush-pending! []
-  (let [{:keys [db pending]} @runtime]
+  (let [{:keys [db pending mode]} @runtime]
     (swap! runtime assoc :pending [])
-    (doseq [[operation & args] pending]
-      (case operation
-        :entities (write-entities! db (first args))
-        :settings (apply write-settings! db args)
-        :clear (clear-db! db)))))
+    (if (= :opfs-worker mode)
+      (reduce (fn [acc [op & args]]
+                (.then acc
+                       #(case op
+                          :entities (worker-write-entities! db (first args))
+                          :settings (worker/exec!
+                                     db settings-upsert-sql
+                                     {:bind [(first args)
+                                             (encode-rules (second args))
+                                             (nth args 2)]})
+                          :clear (worker/exec!
+                                  db (str "DELETE FROM gl_attempts;"
+                                          "DELETE FROM gl_runs;"
+                                          "DELETE FROM gl_settings;")))))
+              (js/Promise.resolve nil)
+              pending)
+      (doseq [[operation & args] pending]
+        (case operation
+          :entities (write-entities! db (first args))
+          :settings (apply write-settings! db args)
+          :clear (clear-db! db))))))
+
+(defn- run-storage-op! [sync-fn worker-fn]
+  (let [{:keys [status mode db]} @runtime]
+    (case status
+      :ready
+      (if (= :opfs-worker mode)
+        (-> (worker-fn db)
+            (.then (constantly :ready))
+            (.catch (fn [error] (degrade! error) :memory)))
+        (try
+          (sync-fn db)
+          (js/Promise.resolve :ready)
+          (catch :default error
+            (degrade! error)
+            (js/Promise.resolve :memory))))
+      (js/Promise.resolve :memory))))
 
 (defn persist-entities! [entities]
-  (case (:status @runtime)
-    :loading
-    (do
-      (swap! runtime update :pending conj [:entities entities])
-      (js/Promise.resolve :loading))
-
-    :ready
-    (try
-      (write-entities! (:db @runtime) entities)
-      (js/Promise.resolve :ready)
-      (catch :default error
-        (degrade! error)
-        (js/Promise.resolve :memory)))
-
-    (js/Promise.resolve :memory)))
+  (if (= :loading (:status @runtime))
+    (do (swap! runtime update :pending conj [:entities entities])
+        (js/Promise.resolve :loading))
+    (run-storage-op! #(write-entities! % entities)
+                     #(worker-write-entities! % entities))))
 
 (defn persist-settings! [lesson-id rules now-ms]
-  (case (:status @runtime)
-    :loading
-    (do
-      (swap! runtime update :pending conj [:settings lesson-id rules now-ms])
-      (js/Promise.resolve :loading))
-
-    :ready
-    (try
-      (write-settings! (:db @runtime) lesson-id rules now-ms)
-      (js/Promise.resolve :ready)
-      (catch :default error
-        (degrade! error)
-        (js/Promise.resolve :memory)))
-
-    (js/Promise.resolve :memory)))
+  (if (= :loading (:status @runtime))
+    (do (swap! runtime update :pending conj [:settings lesson-id rules now-ms])
+        (js/Promise.resolve :loading))
+    (run-storage-op! #(write-settings! % lesson-id rules now-ms)
+                     #(worker/exec! % settings-upsert-sql
+                                    {:bind [lesson-id (encode-rules rules)
+                                            now-ms]}))))
 
 (defn clear-all! []
-  (case (:status @runtime)
-    :loading
-    (do
-      (swap! runtime assoc :pending [[:clear]])
-      (js/Promise.resolve :loading))
-
-    :ready
-    (try
-      (clear-db! (:db @runtime))
-      (js/Promise.resolve :ready)
-      (catch :default error
-        (degrade! error)
-        (js/Promise.resolve :memory)))
-
-    (js/Promise.resolve :memory)))
+  (if (= :loading (:status @runtime))
+    (do (swap! runtime assoc :pending [[:clear]])
+        (js/Promise.resolve :loading))
+    (run-storage-op! clear-db!
+                     #(worker/exec! % (str "DELETE FROM gl_attempts;"
+                                           "DELETE FROM gl_runs;"
+                                           "DELETE FROM gl_settings;")))))
 
 (defn- abandon-active-runs! [db now-ms]
   (let [runs (load-runs db)
@@ -402,29 +433,56 @@
 (defn- handle-db-ready! [db]
   (migrate! db)
   (abandon-active-runs! db (js/Date.now))
-  (swap! runtime assoc :status :ready :db db :error nil)
+  (swap! runtime assoc :status :ready :mode :js-storage :db db :error nil)
   (try
     (flush-pending!)
-    {:status :ready
+    {:status :ready :mode :js-storage
      :runs (load-runs db)
      :attempts (load-attempts db)
      :settings (load-settings db)
      :error nil}
     (catch :default error
       (degrade! error)
-      {:status :memory :runs [] :attempts [] :settings {}
+      {:status :memory :mode :memory :runs [] :attempts [] :settings {}
        :error (error-message error)})))
+
+(defn- load-worker-snapshot! [conn]
+  (let [runs-sql (str "SELECT * FROM gl_runs ORDER BY started_at_ms DESC"
+                      " LIMIT " max-loaded-runs)
+        atts-sql (str "SELECT * FROM gl_attempts ORDER BY attempted_at_ms DESC"
+                      " LIMIT " max-loaded-attempts)]
+    (-> (js/Promise.all
+         #js [(worker/query! conn runs-sql)
+              (worker/query! conn atts-sql)
+              (worker/query! conn "SELECT * FROM gl_settings")])
+        (.then (fn [res]
+                 (let [runs (mapv (comp row->run row->clj) (aget res 0))
+                       atts (mapv (comp row->attempt row->clj) (aget res 1))
+                       settings (into {}
+                                      (map (fn [r]
+                                             (let [m (row->clj r)]
+                                               [(:lesson_id m)
+                                                (decode-rules (:rules_json m))])))
+                                      (aget res 2))]
+                   {:status :ready :mode :opfs-worker
+                    :runs runs :attempts atts :settings settings :error nil}))))))
+
+(defn- handle-worker-ready! [conn]
+  (-> (worker/exec! conn (str schema-sql "PRAGMA user_version = "
+                              schema-version ";"))
+      (.then (fn [_]
+               (swap! runtime assoc :status :ready :mode :opfs-worker
+                      :db conn :error nil)
+               (flush-pending!)))
+      (.then #(load-worker-snapshot! conn))))
 
 (defn- fallback-snapshot [error]
   (degrade! error)
-  {:status :memory
-   :runs []
-   :attempts []
-   :settings {}
+  {:status :memory :mode :memory
+   :runs [] :attempts [] :settings {}
    :error (error-message error)})
 
-(defn init! []
-  (swap! runtime assoc :status :loading :error nil)
+(defn- init-js-storage! []
   (-> (open-database!)
       (.then (fn [db]
                (try
@@ -432,3 +490,11 @@
                  (catch :default error
                    (fallback-snapshot error)))))
       (.catch fallback-snapshot)))
+
+(defn init! []
+  (swap! runtime assoc :status :loading :mode nil :error nil)
+  (if (worker/opfs-supported?)
+    (-> (worker/open!)
+        (.then handle-worker-ready!)
+        (.catch (fn [_] (init-js-storage!))))
+    (init-js-storage!)))

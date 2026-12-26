@@ -1,10 +1,17 @@
-const CACHE_NAME = "gaming-learning-v2";
+const CACHE_NAME = "gaming-learning-v3";
 const SHELL_ASSETS = [
   "./",
   "./manifest.webmanifest",
   "./assets/app.css",
   "./assets/cljs-components/tokens.css",
-  "./assets/cljs-components/semantic.css"
+  "./assets/cljs-components/semantic.css",
+  "./assets/cljs-components/semantic_layout.css",
+  "./assets/cljs-components/semantic_controls.css",
+  "./assets/cljs-components/semantic_forms_overlays.css",
+  "./assets/cljs-components/semantic_widgets.css",
+  "./assets/cljs-components/semantic_data_ux.css",
+  "./assets/js/worker/compute-worker.js",
+  "./assets/js/sqlite/sqlite3-worker1.mjs"
 ];
 
 async function precacheShell() {

@@ -17,7 +17,10 @@
                 re-frame/re-frame {:mvn/version "1.4.7"}
                 io.github.davidpham87/cljs-components
                 {:git/url "https://github.com/davidpham87/cljs-components.git"
-                 :git/sha "27b0e97769e92960bbd30bd85367330b0d030764"}}}
+                 :git/sha "f0877df0515d7b85c33c1254ef142c46e51bd2a0"}
+                io.github.davidpham87/cljs-worker
+                {:git/url "https://github.com/davidpham87/cljs-worker.git"
+                 :git/sha "a4322918c45e197705c96d8aa6ab7112958cf20a"}}}
 
   :scripts
   {:extra-paths ["scripts"]

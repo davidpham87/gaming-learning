@@ -4,11 +4,11 @@
 (def styles
   ["tokens.css"
    "semantic.css"
-   "semantic_wave3.css"
-   "semantic_wave4.css"
-   "semantic_p0.css"
-   "semantic_p1.css"
-   "semantic_p2.css"])
+   "semantic_layout.css"
+   "semantic_controls.css"
+   "semantic_forms_overlays.css"
+   "semantic_widgets.css"
+   "semantic_data_ux.css"])
 
 (defn copy-style [output-dir style]
   (let [resource (io/resource (str "cljs_components/" style))]

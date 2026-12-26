@@ -36,24 +36,26 @@
       (.catch res (fn [_] nil)))))
 
 (defn- request-browser-fullscreen! []
-  (let [el (when (exists? js/document)
-             (.getElementById js/document "lesson-player"))]
-    (if (and el (fn? (.-requestFullscreen el)))
-      (try
-        (when-let [req (.requestFullscreen el)]
-          (-> req
-              (.then #(swap! st/practice-state
-                             (fn [s]
-                               (if (:immersive? s)
-                                 (assoc s :fullscreen? true :fullscreen-error? false)
-                                 s))))
-              (.catch #(swap! st/practice-state assoc
-                              :fullscreen? false :fullscreen-error? true))))
-        (catch :default _
-          (swap! st/practice-state assoc
-                 :fullscreen? false :fullscreen-error? true)))
-      (swap! st/practice-state assoc
-             :fullscreen? false :fullscreen-error? true))))
+  (when (exists? js/document)
+    (let [el (.getElementById js/document "lesson-player")]
+      (if (and el (fn? (.-requestFullscreen el)))
+        (try
+          (when-let [req (.requestFullscreen el)]
+            (-> req
+                (.then #(swap! st/practice-state
+                               (fn [s]
+                                 (if (:immersive? s)
+                                   (assoc s :fullscreen? true
+                                          :fullscreen-error? false)
+                                   s))))
+                (.catch #(swap! st/practice-state assoc
+                                :fullscreen? false
+                                :fullscreen-error? true))))
+          (catch :default _
+            (swap! st/practice-state assoc
+                   :fullscreen? false :fullscreen-error? true)))
+        (swap! st/practice-state assoc
+               :fullscreen? false :fullscreen-error? true)))))
 
 (defn stop-speech! []
   (audio/stop!)
@@ -209,7 +211,11 @@
                           (fn [s]
                             (assoc (session/start-lesson
                                     (:pack s) (st/ensure-run s ts) ts)
-                                   :timer-paused? false)))]
+                                   :timer-paused? false
+                                   :immersive? true
+                                   :fullscreen-error? false)))]
+    (set-body-immersive! true)
+    (request-browser-fullscreen!)
     (st/persist-transition! prev next-state ts)
     (start-countdown!)
     (when (st/auto-prompt? next-state)
@@ -232,12 +238,14 @@
   (swap! st/practice-state assoc
          :immersive? false :fullscreen? false :fullscreen-error? false
          :response-mode :grapheme->sound)
+  (st/announce! "Mode plein écran quitté.")
   (exit-browser-fullscreen!))
 
 (defn start-immersive! []
   (cancel-auto-advance!)
   (stop-speech!)
   (swap! st/practice-state assoc :immersive? true :fullscreen-error? false)
+  (st/announce! "Mode plein écran activé.")
   (set-body-immersive! true)
   (request-browser-fullscreen!)
   (start-countdown!)

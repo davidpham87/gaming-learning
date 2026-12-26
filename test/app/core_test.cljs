@@ -253,6 +253,26 @@
     (is (not (str/includes? html "Écouter la consigne")))
     (is (not (str/includes? html "Commencer en plein écran")))))
 
+(deftest standard-lessons-render-fullscreen-controls
+  (let [standard (assoc-in (ready-state) [:pack :lessons 0 :playback] {})
+        html (render-state standard)
+        active-html (render-state (assoc standard :immersive? true))]
+    (is (str/includes? html "Plein écran"))
+    (is (not (str/includes? html "Lecture automatique de la consigne")))
+    (is (str/includes? active-html "Quitter le plein écran"))
+    (is (str/includes? active-html "lesson-section immersive"))))
+
+(deftest landmarks-progress-and-announcer-render-cleanly
+  (let [loading-html (render-state (assoc (st/initial-state)
+                                          :announcement "Mode plein écran activé."))
+        ready-html (render-state (ready-state))]
+    (is (str/includes? loading-html "tabindex=\"-1\""))
+    (is (str/includes? loading-html "<progress"))
+    (is (str/includes? loading-html "id=\"app-announcer\""))
+    (is (str/includes? loading-html "Mode plein écran activé."))
+    (is (< (str/index-of ready-html "<h1")
+           (str/index-of ready-html "id=\"lesson-player\"")))))
+
 (deftest incorrect-answer-still-speaks-reference-and-schedules-advancement
   (reset! core/practice-state (immersive-state))
   (let [spoken (atom [])

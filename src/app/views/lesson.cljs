@@ -12,15 +12,12 @@
             [learning.session :as session]))
 
 (defn- lesson-title-at [state idx]
-  (reading/localized-text
-   (get-in state [:pack :lessons idx :title/i18n])
-   (st/current-locale state)))
+  (reading/localized-text (get-in state [:pack :lessons idx :title/i18n])
+                          (st/current-locale state)))
 
-(defn- lesson-title [state]
-  (lesson-title-at state (:lesson-index state)))
+(defn- lesson-title [state] (lesson-title-at state (:lesson-index state)))
 
-(defn- percent [value]
-  (str (js/Math.round (* 100 (or value 0))) " %"))
+(defn- percent [value] (str (js/Math.round (* 100 (or value 0))) " %"))
 
 (defn lesson-picker-view [state]
   (when (:pack state)
@@ -72,27 +69,28 @@
                            :transparent? true}])))))
 
 (defn- immersive-controls [state]
-  (when (st/immersive-lesson? state)
+  (let [auto? (st/immersive-lesson? state)
+        active? (boolean (:immersive? state))]
     [:div.immersive-controls
-     (if (st/auto-mode? state)
-       [button/button {:skin config/component-skin :variant :tonal :size :lg
-                       :class "app-button secondary immersive-button"
-                       :on-click #(playback/exit-immersive!)}
-        "Quitter le mode immersif"]
-       [button/button {:skin config/component-skin :variant :primary :size :lg
-                       :class "app-button immersive-button"
-                       :on-click #(playback/start-immersive!)}
-        "Commencer en plein écran"])
+     [button/button
+      {:skin config/component-skin :variant (if active? :tonal :primary)
+       :size :lg :aria-pressed active?
+       :class (str "app-button immersive-button" (when active? " secondary"))
+       :on-click (if active? #(playback/exit-immersive!)
+                     #(playback/start-immersive!))}
+      (cond (and auto? active?) "Quitter le mode immersif"
+            auto? "Commencer en plein écran"
+            active? "Quitter le plein écran"
+            :else "Plein écran")]
      [:p.immersive-help
-      (if (st/auto-mode? state)
-        (str "Audio et passage automatiques actifs. Tu peux aussi passer "
-             "toi-même à l’exercice suivant.")
-        (str "Cette leçon lira chaque consigne et réponse, puis passera "
-             "automatiquement à l’exercice suivant."))]
+      (cond (and auto? active?)
+            "Audio et passage auto actifs. Tu peux avancer à la main."
+            auto? "Lecture auto des consignes et réponses, puis passage auto."
+            active? "Mode plein écran actif. Appuie sur Échap pour quitter."
+            :else "Affiche cette leçon en plein écran sans distraction.")]
      (when (:fullscreen-error? state)
        [:p.immersive-help
-        (str "Le plein écran natif est indisponible : le mode immersif reste "
-             "affiché dans cette fenêtre.")])]))
+        "Plein écran natif indisponible : mode fenêtre plein écran actif."])]))
 
 (defn- audio-button
   ([state text label] (audio-button state text label nil))
@@ -381,6 +379,7 @@
                 :class "app-status lesson-player lesson-start"
                 :data-lesson-start "true"
                 :aria-labelledby "lesson-start-title"}
+     [immersive-controls state]
      [:p.draft-notice
       "Brouillon d’entraînement local : audio à valider. Aucun crédit ni classement."]
      [:h2 {:id "lesson-start-title"} (lesson-title state)]
@@ -478,13 +477,14 @@
 (defn practice-view [state]
   (cond
     (= :loading (:status state))
-    [card/card {:skin config/component-skin :class "app-status lesson-player"}
-     [:p {:role "status"} "Chargement des leçons françaises…"]]
+    [card/card {:skin config/component-skin
+                :class "app-status lesson-player pack-loading"}
+     [:label {:for "pack-load-progress"} "Chargement des leçons françaises…"]
+     [:progress#pack-load-progress]]
     (= :error (:status state))
     [card/card {:skin config/component-skin :class "app-status lesson-player"}
      [:div {:role "alert"}
-      [:h2 "Impossible de charger les leçons"]
-      [:p (:error state)]
+      [:h2 "Impossible de charger les leçons"] [:p (:error state)]
       [button/button {:skin config/component-skin :variant :primary :size :lg
                       :class "app-button" :on-click #(st/retry-load!)}
        "Réessayer"]]]

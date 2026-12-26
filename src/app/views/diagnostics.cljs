@@ -90,59 +90,76 @@
 
 (defn- storage-message [state]
   (case (:storage-status state)
-    :ready "Sauvegarde SQLite WASM active sur cet appareil."
+    :ready (if (= :opfs-worker (:storage-mode state))
+             "Sauvegarde SQLite WASM (OPFS · Web Worker) active."
+             "Sauvegarde SQLite WASM active sur cet appareil.")
     :memory (str "Mode mémoire : SQLite WASM est indisponible. "
                  "Les nouveaux résultats ne survivront pas au rechargement.")
     "Initialisation de la sauvegarde SQLite WASM…"))
 
 (defn- run-history-table [runs]
-  [:div.table-scroll
+  [:div.table-scroll {:tabIndex 0 :role "region" :aria-labelledby "runs-cap"}
    [:table
+    [:caption#runs-cap.sr-only "Historique des leçons et minuteurs"]
     [:thead
-     [:tr [:th "Date"] [:th "Leçon"] [:th "Résultat"]
-      [:th "Score"] [:th "Bonnes réponses"] [:th "Temps restant"]]]
+     [:tr [:th {:scope "col"} "Date"] [:th {:scope "col"} "Leçon"]
+      [:th {:scope "col"} "Résultat"] [:th {:scope "col"} "Score"]
+      [:th {:scope "col"} "Bonnes réponses"]
+      [:th {:scope "col"} "Temps restant"]]]
     [:tbody
      (for [run runs]
        ^{:key (:run/id run)}
        [:tr
-        [:td (format-time (:run/started-at-ms run))]
-        [:td (:run/lesson-id run)]
-        [:td (get outcome-labels (:run/status run) "Inconnu")]
-        [:td (:run/score run)]
-        [:td (str (:run/correct-count run) " / " (:run/exercise-count run))]
-        [:td (if (some? (:run/remaining-ms run))
-               (str (session/remaining-seconds
-                     {:remaining-ms (:run/remaining-ms run)}) " s")
-               "—")]])]]])
+        [:td {:data-label "Date"} (format-time (:run/started-at-ms run))]
+        [:td {:data-label "Leçon"} (:run/lesson-id run)]
+        [:td {:data-label "Résultat"}
+         (get outcome-labels (:run/status run) "Inconnu")]
+        [:td {:data-label "Score"} (:run/score run)]
+        [:td {:data-label "Bonnes réponses"}
+         (str (:run/correct-count run) " / " (:run/exercise-count run))]
+        [:td {:data-label "Temps restant"}
+         (if (some? (:run/remaining-ms run))
+           (str (session/remaining-seconds
+                 {:remaining-ms (:run/remaining-ms run)}) " s")
+           "—")]])]]])
 
 (defn- attempt-history-table [attempts]
-  [:div.table-scroll
+  [:div.table-scroll {:tabIndex 0 :role "region"
+                      :aria-labelledby "attempts-cap"}
    [:table
+    [:caption#attempts-cap.sr-only "Historique des dernières réponses"]
     [:thead
-     [:tr [:th "Date"] [:th "Exercice"] [:th "Réponse"]
-      [:th "Résultat"] [:th "Entrée"] [:th "Points"]]]
+     [:tr [:th {:scope "col"} "Date"] [:th {:scope "col"} "Exercice"]
+      [:th {:scope "col"} "Réponse"] [:th {:scope "col"} "Résultat"]
+      [:th {:scope "col"} "Entrée"] [:th {:scope "col"} "Points"]]]
     [:tbody
      (for [attempt attempts]
        ^{:key (:attempt/id attempt)}
        [:tr
-        [:td (format-time (:attempt/at-ms attempt))]
-        [:td (:attempt/exercise-id attempt)]
-        [:td (:attempt/choice-id attempt)]
-        [:td (str (if (:attempt/correct? attempt) "Correct" "Erreur")
-                  (when (:attempt/retry? attempt) " · réessai"))]
-        [:td (case (:attempt/input-method attempt) :voice "Voix" "Choix")]
-        [:td (:attempt/points-delta attempt)]])]]])
+        [:td {:data-label "Date"} (format-time (:attempt/at-ms attempt))]
+        [:td {:data-label "Exercice"} (:attempt/exercise-id attempt)]
+        [:td {:data-label "Réponse"} (:attempt/choice-id attempt)]
+        [:td {:data-label "Résultat"}
+         (str (if (:attempt/correct? attempt) "Correct" "Erreur")
+              (when (:attempt/retry? attempt) " · réessai"))]
+        [:td {:data-label "Entrée"}
+         (case (:attempt/input-method attempt) :voice "Voix" "Choix")]
+        [:td {:data-label "Points"} (:attempt/points-delta attempt)]])]]])
+
+(defn- trigger-json-download! [json]
+  (let [blob (js/Blob. #js [json] #js {:type "application/json"})
+        url (.createObjectURL js/URL blob)
+        link (.createElement js/document "a")]
+    (set! (.-href link) url)
+    (set! (.-download link) "gaming-learning-progress.json")
+    (.click link)
+    (.revokeObjectURL js/URL url)
+    (st/announce! "Export JSON prêt.")))
 
 (defn- download-export! []
   (when (and (exists? js/Blob) (exists? js/URL) (exists? js/document))
-    (let [json (st/export-diagnostics-json)
-          blob (js/Blob. #js [json] #js {:type "application/json"})
-          url (.createObjectURL js/URL blob)
-          link (.createElement js/document "a")]
-      (set! (.-href link) url)
-      (set! (.-download link) "gaming-learning-progress.json")
-      (.click link)
-      (.revokeObjectURL js/URL url))))
+    (-> (st/export-diagnostics-json-async!)
+        (.then trigger-json-download!))))
 
 (defn- privacy-controls []
   [:div.rules-actions

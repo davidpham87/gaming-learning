@@ -126,7 +126,9 @@
    [layout/page-container {:skin config/component-skin :class "app-shell"}
     [app-header current-theme state]
     [layout/main {:skin config/component-skin :id "main-content"
-                  :class "app-main"}
+                  :tabIndex -1 :class "app-main"}
+     [hero]
+     [foundation-status]
      (if (= :games (:active-section state))
        [games-placeholder]
        [:section {:id "lesson-player"
@@ -140,9 +142,10 @@
         (when-not (:immersive? state)
           [:div.lesson-support
            [diag-views/rules-editor state]
-           [diag-views/diagnostics-view state]])])
-     [hero]
-     [foundation-status]]
+           [diag-views/diagnostics-view state]])])]
+    [:div#app-announcer.sr-only {:role "status" :aria-live "polite"
+                                 :aria-atomic "true"}
+     (:announcement state)]
     [:footer.app-footer
      [:span "Built with Clojure, ClojureScript, and Three.js."]
      [:a {:href "https://github.com/davidpham87/gaming-learning"} "GitHub"]]]))

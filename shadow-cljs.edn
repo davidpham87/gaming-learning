@@ -5,6 +5,11 @@
         :output-dir "docs/assets/js"
         :asset-path "./assets/js"
         :modules {:main {:entries [app.core]}}}
+  :compute-worker {:target :browser
+                   :output-dir "docs/assets/js/worker"
+                   :asset-path "./assets/js/worker"
+                   :modules {:compute-worker {:entries [app.workers.compute]
+                                              :web-worker true}}}
   :node-cli {:target :node-script
              :main learning.cli-cljs/main
              :output-to "target/node/cli.js"}
@@ -14,5 +19,6 @@
               :namespaces [learning.schema-test learning.content-test learning.cli-test
                            learning.animation-test learning.reading-test learning.math-test
                            learning.session-test learning.diagnostics-test app.core-test
-                           app.tts-test app.audio-test app.voice-input-test app.storage-test]
+                           app.tts-test app.audio-test app.voice-input-test
+                           app.storage-test app.worker-test]
               :autorun false}}}
