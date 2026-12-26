@@ -3,6 +3,7 @@
             [app.config :as config]
             [app.core :as core]
             [app.playback :as playback]
+            [app.sfx :as sfx]
             [app.state :as st]
             [app.storage :as storage]
             [app.tts :as tts]
@@ -163,17 +164,22 @@
 (defn render-state [state]
   (server/render-to-static-markup [core/app :light state]))
 
+(defn unlocked-state [state]
+  (assoc state :parent-modal-open? true :parent-unlocked? true))
+
 (deftest semantic-skin-renders-component-library
-  (let [html (render-app :dark)]
-    (is (str/includes? html "data-slot=\"page\""))
-    (is (str/includes? html "data-slot=\"main\""))
-    (is (str/includes? html "cc-page"))
-    (is (str/includes? html "cc-card"))
-    (is (str/includes? html "cc-btn"))
-    (is (str/includes? html "cc-theme-select"))
-    (is (str/includes? html "aria-labelledby=\"foundation-title\""))
-    (is (str/includes? html "href=\"./docs/\""))
-    (is (str/includes? html "Dark"))))
+  (let [locked-html (render-app :dark)
+        unlocked-html (render-state (unlocked-state (ready-state)))]
+    (is (str/includes? locked-html "data-slot=\"page\""))
+    (is (str/includes? locked-html "data-slot=\"main\""))
+    (is (str/includes? locked-html "cc-page"))
+    (is (str/includes? locked-html "cc-card"))
+    (is (str/includes? locked-html "cc-btn"))
+    (is (not (str/includes? locked-html "aria-labelledby=\"foundation-title\"")))
+    (is (str/includes? unlocked-html "cc-theme-select"))
+    (is (str/includes? unlocked-html "aria-labelledby=\"foundation-title\""))
+    (is (str/includes? unlocked-html "href=\"./docs/\""))
+    (is (str/includes? unlocked-html "Light"))))
 
 (deftest action-link-preserves-app-and-skin-classes
   (let [html (server/render-to-static-markup
@@ -187,7 +193,7 @@
     (let [html (render-app :light)]
       (is (str/includes? html "data-slot=\"page\""))
       (is (str/includes? html "app-shell"))
-      (is (str/includes? html "app-hero"))
+      (is (str/includes? html "kid-heading"))
       (is (not (str/includes? html "cc-page")))
       (is (not (str/includes? html "cc-card")))
       (is (not (str/includes? html "cc-btn"))))))
@@ -205,8 +211,9 @@
     (is (str/includes? html "/wa/"))
     (is (str/includes? html "Écouter la consigne"))
     (is (str/includes? html "Commencer en plein écran"))
-    (is (str/includes? html "Synthèse vocale indisponible"))
+    (is (str/includes? html "role=\"progressbar\""))
     (is (str/includes? html "lang=\"fr\""))
+    (is (not (str/includes? html "draft-notice")))
     (is (not (str/includes? html "Écouter la réponse")))
     (is (not (str/includes? html "moi")))))
 
@@ -315,6 +322,7 @@
   (let [html (render-state (minimal-state))]
     (is (str/includes? html "minimal-lesson"))
     (is (str/includes? html "minimal-grapheme"))
+    (is (str/includes? html "role=\"progressbar\""))
     (is (str/includes? html "oi · OI"))
     (is (str/includes? html "/wa/"))
     (is (str/includes? html "Lettres"))
@@ -394,10 +402,8 @@
   (let [state (assoc (minimal-state)
                      :pack authored-pack
                      :tts-supported false
-                     :tts-voices [])
-        html (render-state state)]
+                     :tts-voices [])]
     (is (core/authored-audio? state))
-    (is (str/includes? html "Audio intégré à la leçon"))
     (reset! core/practice-state state)
     (with-redefs [playback/play-prompt! (fn [] nil)]
       (core/set-response-mode! :sound->grapheme))
@@ -695,7 +701,7 @@
                      :scoring? true :timer? true :time-limit-ms 5000)
         state (assoc (ready-state) :rules rules :draft-rules rules)
         started (session/start-lesson sample-pack state 1000)
-        html (render-state started)]
+        html (render-state (unlocked-state started))]
     (is (core/requires-start? state))
     (is (str/includes? (render-state state) "data-lesson-start"))
     (is (str/includes? (render-state state) "5 secondes"))
@@ -741,13 +747,14 @@
     (is (false? (get-in @persisted [:attempts 0 :attempt/correct?])))
     (is (= 1 (:attempts (diagnostics/overall
                          (:diagnostics-conn @core/practice-state)))))
-    (is (str/includes? (render-state @core/practice-state) "Dernières réponses"))
-    (is (str/includes? (render-state @core/practice-state) "Erreur"))))
+    (let [parent-html (render-state (unlocked-state @core/practice-state))]
+      (is (str/includes? parent-html "Dernières réponses"))
+      (is (str/includes? parent-html "Erreur")))))
 
 (deftest sqlite-fallback-is-visible-and-diagnostics-remain-usable
-  (let [state (assoc (ready-state)
-                     :storage-status :memory
-                     :storage-error "WASM blocked")
+  (let [state (unlocked-state (assoc (ready-state)
+                                     :storage-status :memory
+                                     :storage-error "WASM blocked"))
         html (render-state state)]
     (is (str/includes? html "data-storage-status=\"memory\""))
     (is (str/includes? html "ne survivront pas au rechargement"))
@@ -791,3 +798,72 @@
   (let [html (render-state (assoc (ready-state) :active-section :games))]
     (is (str/includes? html "Games (coming in Phase 5)"))
     (is (not (str/includes? html "id=\"lesson-player\"")))))
+
+(deftest parent-gate-blocks-parent-tools-until-solved
+  (reset! st/practice-state (ready-state))
+  (st/open-parent-modal!)
+  (let [locked-html (render-state @st/practice-state)]
+    (is (str/includes? locked-html "data-parent-gate=\"true\""))
+    (is (not (str/includes? locked-html "data-diagnostics=\"true\"")))
+    (is (not (str/includes? locked-html "data-rules-form=\"true\""))))
+  (st/update-parent-gate-input! "99")
+  (st/submit-parent-gate! nil)
+  (is (false? (:parent-unlocked? @st/practice-state)))
+  (is (true? (get-in @st/practice-state [:parent-gate :error?])))
+  (st/update-parent-gate-input! "12")
+  (st/submit-parent-gate! nil)
+  (is (true? (:parent-unlocked? @st/practice-state)))
+  (let [open-html (render-state @st/practice-state)]
+    (is (str/includes? open-html "data-parent-unlocked=\"true\""))
+    (is (str/includes? open-html "data-diagnostics=\"true\""))
+    (is (str/includes? open-html "data-rules-form=\"true\""))))
+
+(deftest clear-history-requires-confirmation
+  (reset! st/practice-state (unlocked-state (ready-state)))
+  (st/request-clear-data!)
+  (let [html (render-state @st/practice-state)]
+    (is (true? (:confirm-clear? @st/practice-state)))
+    (is (str/includes? html "data-confirm-clear=\"true\""))
+    (is (str/includes? html "Confirmer")))
+  (st/cancel-clear-data!)
+  (is (false? (:confirm-clear? @st/practice-state))))
+
+(deftest celebration-beat-plays-sfx-and-sets-celebrating
+  (reset! st/practice-state (ready-state))
+  (let [played (atom [])]
+    (with-redefs [playback/celebration-delay-ms (constantly 500)
+                  sfx/play! (fn [k] (swap! played conj k) true)]
+      (playback/answer! "wa")
+      (is (true? (:celebrating? @st/practice-state)))
+      (is (= [:fanfare] @played))
+      (is (str/includes? (render-state @st/practice-state)
+                         "data-celebrating=\"true\""))
+      (playback/cancel-celebration!))))
+
+(deftest error-scaffolding-dims-tried-retries-directly-and-hints
+  (reset! st/practice-state (started-alphabet-state))
+  (with-redefs [st/now-ms (constantly 2000)
+                playback/play-prompt! (fn [] nil)]
+    (playback/answer! "ex-a-choice-1")
+    (let [s1 @st/practice-state
+          h1 (render-state s1)]
+      (is (= -3 (:score s1)))
+      (is (str/includes? h1 "data-score=\"0\""))
+      (is (str/includes? h1 "data-tried=\"true\""))
+      (is (not (str/includes? h1 "data-hint=\"true\""))))
+    (playback/retry-and-answer! "ex-a-choice-2" :choice nil)
+    (let [s2 @st/practice-state
+          h2 (render-state s2)]
+      (is (= -6 (:score s2)))
+      (is (= 2 (:wrong-attempts-count s2)))
+      (is (str/includes? h2 "data-hint=\"true\"")))
+    (playback/retry-and-answer! "ex-a-choice-0" :choice nil)
+    (is (= 1 (:exercise-index @st/practice-state)))
+    (is (empty? (:wrong-choice-ids @st/practice-state)))
+    (is (zero? (:wrong-attempts-count @st/practice-state)))))
+
+(deftest kid-star-rating-thresholds
+  (is (= 0 (st/star-rating 0)))
+  (is (= 1 (st/star-rating 0.4)))
+  (is (= 2 (st/star-rating 0.75)))
+  (is (= 3 (st/star-rating 0.95))))

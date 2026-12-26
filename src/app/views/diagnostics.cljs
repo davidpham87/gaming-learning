@@ -161,21 +161,39 @@
     (-> (st/export-diagnostics-json-async!)
         (.then trigger-json-download!))))
 
-(defn- privacy-controls []
-  [:div.rules-actions
-   [button/button {:skin config/component-skin :variant :tonal
-                   :size :lg :type "button"
-                   :class "app-button secondary"
-                   :on-click download-export!}
-    "Exporter JSON"]
-   [button/button {:skin config/component-skin :variant :tonal
-                   :size :lg :type "button"
-                   :class "app-button secondary"
-                   :on-click #(do (playback/cancel-auto-advance!)
-                                  (playback/cancel-countdown!)
-                                  (playback/stop-speech!)
-                                  (st/clear-local-data!))}
-    "Effacer l’historique"]])
+(defn- privacy-controls [state]
+  [:div.privacy-controls
+   [:div.rules-actions
+    [button/button {:skin config/component-skin :variant :tonal
+                    :size :lg :type "button"
+                    :class "app-button secondary"
+                    :on-click download-export!}
+     "Exporter JSON"]
+    [button/button {:skin config/component-skin :variant :tonal
+                    :size :lg :type "button"
+                    :class "app-button secondary"
+                    :on-click st/request-clear-data!}
+     "Effacer l’historique"]]
+   (when (:confirm-clear? state)
+     [:div.confirm-clear-box {:role "alertdialog"
+                              :aria-labelledby "confirm-clear-title"
+                              :data-confirm-clear "true"}
+      [:p#confirm-clear-title "Tout effacer ? Cette action est définitive."]
+      [:div.rules-actions
+       [button/button {:skin config/component-skin :variant :danger
+                       :size :sm :type "button"
+                       :class "app-button confirm-clear-yes"
+                       :on-click #(do (playback/cancel-auto-advance!)
+                                      (playback/cancel-celebration!)
+                                      (playback/cancel-countdown!)
+                                      (playback/stop-speech!)
+                                      (st/clear-local-data!))}
+        "Confirmer"]
+       [button/button {:skin config/component-skin :variant :tonal
+                       :size :sm :type "button"
+                       :class "app-button secondary"
+                       :on-click st/cancel-clear-data!}
+        "Annuler"]]])])
 
 (defn- summary-list [overall]
   [:dl.diagnostic-summary
@@ -215,4 +233,4 @@
           [:section [:h3 "Évolution et minuteurs"] [run-history-table runs]]
           [:section [:h3 "Dernières réponses"]
            [attempt-history-table attempts]]])
-       [privacy-controls]])))
+       [privacy-controls state]])))

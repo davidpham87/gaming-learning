@@ -1,9 +1,11 @@
 (ns app.core
   (:require [app.config :as config]
+            [app.keyboard :as keyboard]
             [app.playback :as playback]
             [app.state :as st]
-            [app.views.diagnostics :as diag-views]
+            [app.views.home :as home]
             [app.views.lesson :as lesson-views]
+            [app.views.parent :as parent]
             [cljs-components.style.core :as style]
             [cljs-components.style.semantic-css]
             [cljs-components.style.unstyled]
@@ -11,8 +13,6 @@
             [cljs-components.ui.button :as button]
             [cljs-components.ui.card :as card]
             [cljs-components.ui.layout :as layout]
-            [cljs-components.ui.theme-switcher :as theme-switcher]
-            [learning.schema :as schema]
             [re-frame.core :as rf]
             [reagent.dom.client :as reagent-dom]))
 
@@ -50,6 +50,8 @@
 (def set-response-mode! playback/set-response-mode!)
 (def start-voice-input! playback/start-voice-input!)
 (def toggle-voice-input! playback/toggle-voice-input!)
+(def theme-control parent/theme-control)
+(def foundation-status parent/foundation-status)
 
 (defn action-link [href label]
   (let [props {:skin config/component-skin :variant :primary
@@ -58,33 +60,30 @@
                                    {:variant :primary :size :lg})]
     [:a (style/slot-attrs slots :root nil {:href href}) label]))
 
-(defn theme-control [current-theme]
-  [theme-switcher/theme-select
-   {:skin config/component-skin
-    :value current-theme
-    :aria-label "Color theme"
-    :on-change #(rf/dispatch-sync
-                 [::theme/set %
-                  {:theme/storage-key config/theme-storage-key}])}])
-
-(defn- section-tab [active section label]
+(defn- sfx-button [sfx?]
   [button/button {:skin config/component-skin
-                  :variant (if (= active section) :primary :tonal)
-                  :size :sm
-                  :aria-pressed (= active section)
-                  :on-click #(st/set-section! section)}
-   label])
+                  :variant :tonal :size :sm
+                  :class "header-icon-btn"
+                  :aria-pressed sfx?
+                  :aria-label (if sfx?
+                                "Couper les effets sonores"
+                                "Activer les effets sonores")
+                  :on-click st/toggle-sfx!}
+   (if sfx? "Son" "Muet")])
 
-(defn app-header [current-theme state]
-  (let [active (:active-section state :learning)]
-    [layout/header {:skin config/component-skin :class "app-header"}
+(defn app-header [state]
+  (let [sfx? (boolean (:sfx-enabled? state))
+        immersive? (boolean (:immersive? state))]
+    [layout/header {:skin config/component-skin
+                    :class "app-header"
+                    :inert (when immersive? true)}
      [:a.app-brand {:href "./"} "Gaming Learning"]
-     [:nav.app-nav {:aria-label "Primary"}
-      [section-tab active :learning "Learning"]
-      [section-tab active :games "Games"]
-      [:a {:href "./docs/"} "Documentation"]
-      [:a {:href "./docs/cli/"} "CLI"]
-      [theme-control current-theme]]]))
+     [:nav.app-nav {:aria-label "Contrôles"}
+      [sfx-button sfx?]
+      [button/button {:skin config/component-skin :variant :tonal :size :sm
+                      :class "parent-gate-trigger"
+                      :on-click st/open-parent-modal!}
+       "Espace parents"]]]))
 
 (defn- games-placeholder []
   [card/card {:skin config/component-skin :class "app-status"}
@@ -93,62 +92,37 @@
     (str "Learning and games remain strictly separated with distinct state, "
          "timers, and metrics. No credits or rankings are active yet.")]])
 
-(defn hero []
-  [card/card {:skin config/component-skin :class "app-hero"}
-   [:p.app-eyebrow "French reading · mobile first"]
-   [:h1 "Read, calculate, and play."]
-   [:p.app-lead
-    (str "Choose any French lesson, configure its timer and scoring, and "
-         "review saved progress with bundled audio, animated Three.js word "
-         "hints, and text-based fallbacks.")]
-   [:div.app-actions
-    [action-link "#lesson-player" "Start French lessons"]]])
-
-(defn foundation-status []
-  [card/card {:skin config/component-skin :class "app-status"
-              :aria-labelledby "foundation-title"}
-   [:h2 {:id "foundation-title"} "Foundation implemented"]
-   [:ul
-    [:li "Shared CLJC schema version " schema/version]
-    [:li "Semantic pack validation and nested answer-key redaction"]
-    [:li "Property-based tests on JVM Clojure and Node ClojureScript"]
-    [:li "Matching JVM and Node CLIs with --strict validation"]
-    [:li "Reusable components with switchable skins and color themes"]
-    [:li "Four French lessons with prosody-aware bundled audio"]
-    [:li "Configurable timers, pause/extend controls, and scoring"]
-    [:li "DataScript progress queries synchronized with SQLite WASM"]
-    [:li "Idle-safe Three.js word animations with static fallbacks"]]])
+(defn- learning-section [state]
+  [:section {:id "lesson-player"
+             :class (str "lesson-section"
+                         (when (:immersive? state) " immersive"))
+             :lang "fr"
+             :aria-label "Leçons de français"}
+   (when-not (:immersive? state)
+     [home/lesson-picker-view state])
+   [lesson-views/practice-view state]])
 
 (defn app
   ([] (app @(rf/subscribe [::theme/current]) @st/practice-state))
   ([current-theme] (app current-theme @st/practice-state))
   ([current-theme state]
-   [layout/page-container {:skin config/component-skin :class "app-shell"}
-    [app-header current-theme state]
-    [layout/main {:skin config/component-skin :id "main-content"
-                  :tabIndex -1 :class "app-main"}
-     [hero]
-     [foundation-status]
-     (if (= :games (:active-section state))
-       [games-placeholder]
-       [:section {:id "lesson-player"
-                  :class (str "lesson-section"
-                              (when (:immersive? state) " immersive"))
-                  :lang "fr"
-                  :aria-label "Leçons de français"}
-        (when-not (:immersive? state)
-          [lesson-views/lesson-picker-view state])
-        [lesson-views/practice-view state]
-        (when-not (:immersive? state)
-          [:div.lesson-support
-           [diag-views/rules-editor state]
-           [diag-views/diagnostics-view state]])])]
-    [:div#app-announcer.sr-only {:role "status" :aria-live "polite"
-                                 :aria-atomic "true"}
-     (:announcement state)]
-    [:footer.app-footer
-     [:span "Built with Clojure, ClojureScript, and Three.js."]
-     [:a {:href "https://github.com/davidpham87/gaming-learning"} "GitHub"]]]))
+   (let [immersive? (boolean (:immersive? state))]
+     [layout/page-container {:skin config/component-skin :class "app-shell"}
+      [app-header state]
+      [layout/main {:skin config/component-skin :id "main-content"
+                    :tabIndex -1 :class "app-main kid-main"}
+       (when-not immersive? [home/kid-home-header state])
+       (if (= :games (:active-section state))
+         [games-placeholder]
+         [learning-section state])]
+      [:div#app-announcer.sr-only {:role "status" :aria-live "polite"
+                                   :aria-atomic "true"}
+       (:announcement state)]
+      [:footer.app-footer {:inert (when immersive? true)}
+       [:span "Gaming Learning · hors ligne"]
+       [:button.footer-parent-link {:type "button" :on-click st/open-parent-modal!}
+        "Espace parents"]]
+      [parent/parent-dialog current-theme state]])))
 
 (defn init-theme! []
   (rf/dispatch-sync
@@ -162,6 +136,7 @@
       (init-theme!)
       (playback/init-tts!)
       (playback/init-fullscreen!)
+      (keyboard/init!)
       (st/start-pack-load!)
       (st/init-storage!)
       (let [root (or @react-root

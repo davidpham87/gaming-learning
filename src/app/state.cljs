@@ -4,10 +4,34 @@
             [app.voice-input :as voice-input]
             [app.worker-client :as worker]
             [cljs.reader :as reader]
+            [clojure.string :as str]
             [learning.cli :as cli]
             [learning.diagnostics :as diagnostics]
             [learning.session :as session]
             [reagent.core :as r]))
+
+(def kid-mode-storage-key "gaming-learning/kid-mode")
+(def sfx-storage-key "gaming-learning/sfx")
+
+(defn- read-local-pref [key]
+  (when (and (exists? js/window) (.-localStorage js/window))
+    (try
+      (.getItem (.-localStorage js/window) key)
+      (catch :default _ nil))))
+
+(defn- write-local-pref! [key value]
+  (when (and (exists? js/window) (.-localStorage js/window))
+    (try
+      (.setItem (.-localStorage js/window) key value)
+      (catch :default _ nil))))
+
+(defn initial-kid-mode []
+  (if (= "challenge" (read-local-pref kid-mode-storage-key))
+    :challenge
+    :discovery))
+
+(defn initial-sfx-enabled? []
+  (not= "off" (read-local-pref sfx-storage-key)))
 
 (defn initial-state []
   (merge {:status :loading
@@ -32,7 +56,16 @@
           :timer-paused? false
           :rules-by-lesson {}
           :draft-rules session/default-learner-rules
-          :rules-error nil}
+          :rules-error nil
+          :kid-mode (initial-kid-mode)
+          :sfx-enabled? (initial-sfx-enabled?)
+          :celebrating? false
+          :wrong-choice-ids #{}
+          :wrong-attempts-count 0
+          :parent-modal-open? false
+          :parent-unlocked? false
+          :parent-gate {:a 4 :b 3 :input "" :error? false}
+          :confirm-clear? false}
          (session/start)))
 
 (defonce practice-state (r/atom (initial-state)))
@@ -221,7 +254,10 @@
              (merge state
                     {:status :ready :pack pack :error nil
                      :response-mode :grapheme->sound
-                     :timer-paused? false}
+                     :timer-paused? false
+                     :celebrating? false
+                     :wrong-choice-ids #{}
+                     :wrong-attempts-count 0}
                     (session/start)
                     {:rules saved
                      :draft-rules (or saved defaults)})))))
@@ -272,28 +308,107 @@
                  defaults (session/effective-rules pack {:lesson-index 0})]
              (merge state {:status :loading :error nil
                            :response-mode :grapheme->sound
-                           :timer-paused? false}
+                           :timer-paused? false
+                           :celebrating? false
+                           :wrong-choice-ids #{}
+                           :wrong-attempts-count 0}
                     (session/start)
                     {:rules saved
                      :draft-rules (or saved defaults)}))))
   (start-pack-load!))
 
+(defn reset-exercise-ux [state]
+  (assoc state
+         :celebrating? false
+         :wrong-choice-ids #{}
+         :wrong-attempts-count 0))
+
 (defn selected-lesson-state [state lesson-index]
   (let [rules (lesson-rules state lesson-index)]
-    (merge state
-           (session/start)
-           {:lesson-index lesson-index
-            :rules rules
-            :draft-rules rules
-            :response-mode :grapheme->sound
-            :timer-paused? false
-            :immersive? false
-            :fullscreen? false
-            :fullscreen-error? false})))
+    (reset-exercise-ux
+     (merge state
+            (session/start)
+            {:lesson-index lesson-index
+             :rules rules
+             :draft-rules rules
+             :response-mode :grapheme->sound
+             :timer-paused? false
+             :immersive? false
+             :fullscreen? false
+             :fullscreen-error? false}))))
 
 (defn set-section! [section]
   (when (contains? #{:learning :games} section)
     (swap! practice-state assoc :active-section section)))
+
+(defn set-kid-mode! [mode]
+  (when (contains? #{:discovery :challenge} mode)
+    (write-local-pref! kid-mode-storage-key (name mode))
+    (swap! practice-state assoc :kid-mode mode)))
+
+(defn toggle-sfx! []
+  (swap! practice-state
+         (fn [state]
+           (let [next? (not (:sfx-enabled? state))]
+             (write-local-pref! sfx-storage-key (if next? "on" "off"))
+             (assoc state :sfx-enabled? next?)))))
+
+(defn open-parent-modal! []
+  (swap! practice-state
+         (fn [state]
+           (-> state
+               (assoc :parent-modal-open? true :confirm-clear? false)
+               (update :parent-gate assoc :input "" :error? false)))))
+
+(defn close-parent-modal! []
+  (swap! practice-state
+         (fn [state]
+           (-> state
+               (assoc :parent-modal-open? false :confirm-clear? false)
+               (update :parent-gate assoc :input "" :error? false)))))
+
+(defn update-parent-gate-input! [value]
+  (swap! practice-state update :parent-gate assoc :input value :error? false))
+
+(defn submit-parent-gate! [event]
+  (when (and event (fn? (.-preventDefault event)))
+    (.preventDefault event))
+  (swap! practice-state
+         (fn [state]
+           (let [{:keys [a b input]} (:parent-gate state)
+                 expected (str (* a b))]
+             (if (= expected (str/trim (str input)))
+               (-> state
+                   (assoc :parent-unlocked? true)
+                   (update :parent-gate assoc :input "" :error? false))
+               (update state :parent-gate assoc :error? true))))))
+
+(defn request-clear-data! []
+  (swap! practice-state assoc :confirm-clear? true))
+
+(defn cancel-clear-data! []
+  (swap! practice-state assoc :confirm-clear? false))
+
+(defn discovery-mode? [state]
+  (= :discovery (:kid-mode state)))
+
+(defn can-retry-directly? [state]
+  (boolean
+   (and (retry-lesson? state)
+        (:answered? state)
+        (not (:lesson-complete? state))
+        (not (session/current-correct? (:pack state) state)))))
+
+(defn hint-correct-choice? [state]
+  (>= (or (:wrong-attempts-count state) 0) 2))
+
+(defn star-rating [accuracy]
+  (let [value (or accuracy 0)]
+    (cond
+      (>= value 0.9) 3
+      (>= value 0.6) 2
+      (pos? value) 1
+      :else 0)))
 
 (defn update-draft-rule! [rule-key value]
   (swap! practice-state
@@ -323,6 +438,10 @@
                        :rules nil
                        :draft-rules defaults
                        :timer-paused? false
+                       :celebrating? false
+                       :wrong-choice-ids #{}
+                       :wrong-attempts-count 0
+                       :confirm-clear? false
                        :external-storage-change? false}))))
     (watch-storage! (storage/clear-all!))))
 

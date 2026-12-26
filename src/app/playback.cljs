@@ -1,5 +1,6 @@
 (ns app.playback
   (:require [app.audio :as audio]
+            [app.sfx :as sfx]
             [app.state :as st]
             [app.tts :as tts]
             [app.voice-input :as voice-input]
@@ -11,9 +12,19 @@
 (defonce fullscreen-cleanup (atom nil))
 (defonce auto-advance-timer (atom nil))
 (defonce countdown-timer (atom nil))
+(defonce celebration-timer (atom nil))
 (defonce playback-generation (atom 0))
 
 (declare advance!)
+
+(defn celebration-delay-ms []
+  (if (exists? js/window) 500 0))
+
+(defn cancel-celebration! []
+  (when-let [t @celebration-timer] (js/clearTimeout t))
+  (reset! celebration-timer nil)
+  (when (:celebrating? @st/practice-state)
+    (swap! st/practice-state assoc :celebrating? false)))
 
 (defn cancel-auto-advance! []
   (swap! playback-generation inc)
@@ -23,6 +34,11 @@
 (defn cancel-countdown! []
   (when-let [timer @countdown-timer] (js/clearInterval timer))
   (reset! countdown-timer nil))
+
+(defn- cancel-timers! []
+  (cancel-auto-advance!)
+  (cancel-celebration!)
+  (cancel-countdown!))
 
 (defn- set-body-immersive! [enabled?]
   (when (and (exists? js/document) (.-body js/document))
@@ -34,6 +50,9 @@
              (fn? (.-exitFullscreen js/document)))
     (when-let [res (.exitFullscreen js/document)]
       (.catch res (fn [_] nil)))))
+
+(defn- mark-fullscreen-error! []
+  (swap! st/practice-state assoc :fullscreen? false :fullscreen-error? true))
 
 (defn- request-browser-fullscreen! []
   (when (exists? js/document)
@@ -48,14 +67,9 @@
                                    (assoc s :fullscreen? true
                                           :fullscreen-error? false)
                                    s))))
-                (.catch #(swap! st/practice-state assoc
-                                :fullscreen? false
-                                :fullscreen-error? true))))
-          (catch :default _
-            (swap! st/practice-state assoc
-                   :fullscreen? false :fullscreen-error? true)))
-        (swap! st/practice-state assoc
-               :fullscreen? false :fullscreen-error? true)))))
+                (.catch (fn [_] (mark-fullscreen-error!)))))
+          (catch :default _ (mark-fullscreen-error!)))
+        (mark-fullscreen-error!)))))
 
 (defn stop-speech! []
   (audio/stop!)
@@ -155,8 +169,7 @@
         (when (and (not (:lesson-complete? previous))
                    (:lesson-complete? next-state))
           (st/persist-transition! previous next-state)
-          (cancel-countdown!)
-          (cancel-auto-advance!)
+          (cancel-timers!)
           (stop-speech!))))))
 
 (defn start-countdown! []
@@ -202,18 +215,18 @@
              state))))
 
 (defn start-lesson! []
-  (cancel-auto-advance!)
-  (cancel-countdown!)
+  (cancel-timers!)
   (stop-speech!)
   (let [ts (st/now-ms)
         prev @st/practice-state
         next-state (swap! st/practice-state
                           (fn [s]
-                            (assoc (session/start-lesson
-                                    (:pack s) (st/ensure-run s ts) ts)
-                                   :timer-paused? false
-                                   :immersive? true
-                                   :fullscreen-error? false)))]
+                            (st/reset-exercise-ux
+                             (assoc (session/start-lesson
+                                     (:pack s) (st/ensure-run s ts) ts)
+                                    :timer-paused? false
+                                    :immersive? true
+                                    :fullscreen-error? false))))]
     (set-body-immersive! true)
     (request-browser-fullscreen!)
     (st/persist-transition! prev next-state ts)
@@ -231,6 +244,7 @@
 
 (defn exit-immersive! []
   (cancel-auto-advance!)
+  (cancel-celebration!)
   (when-not (session/timer-running? @st/practice-state)
     (cancel-countdown!))
   (stop-speech!)
@@ -277,19 +291,49 @@
           (tts/watch-voices!
            #(swap! st/practice-state assoc :tts-voices %))))
 
+(defn- schedule-celebration! []
+  (let [delay-ms (celebration-delay-ms)]
+    (if (pos? delay-ms)
+      (do (cancel-celebration!)
+          (swap! st/practice-state assoc :celebrating? true)
+          (reset! celebration-timer
+                  (js/setTimeout #(do (reset! celebration-timer nil)
+                                      (advance!))
+                                 delay-ms)))
+      (advance!))))
+
+(defn- handle-correct! [next-state]
+  (let [lesson (session/current-lesson (:pack next-state) next-state)
+        last? (= (:exercise-index next-state)
+                 (dec (count (:exercise-refs lesson))))]
+    (when (:sfx-enabled? next-state)
+      (sfx/play! (if last? :fanfare :correct)))
+    (schedule-celebration!)))
+
+(defn- handle-incorrect! [next-state]
+  (when (:sfx-enabled? next-state)
+    (sfx/play! :wrong))
+  (swap! st/practice-state
+         #(-> %
+              (update :wrong-choice-ids (fnil conj #{})
+                      (:selected-choice next-state))
+              (update :wrong-attempts-count (fnil inc 0))))
+  (cond
+    (and (st/retry-lesson? next-state) (st/auto-prompt? next-state))
+    (play-prompt!)
+    (st/auto-reference? next-state)
+    (play-reference!)
+    (some? (st/auto-advance-ms next-state))
+    (schedule-auto-advance!)))
+
 (defn- after-answer! [prev next-state]
   (cond
     (and (:lesson-complete? next-state) (not (:lesson-complete? prev)))
-    (do (cancel-countdown!) (cancel-auto-advance!))
-
+    (cancel-timers!)
     (session/current-correct? (:pack next-state) next-state)
-    (advance!)
-
-    (st/auto-reference? next-state)
-    (play-reference!)
-
-    (some? (st/auto-advance-ms next-state))
-    (schedule-auto-advance!)))
+    (handle-correct! next-state)
+    :else
+    (handle-incorrect! next-state)))
 
 (defn answer!
   ([choice-id] (answer! choice-id nil nil))
@@ -311,13 +355,20 @@
          (st/persist-transition! prev next-state ts)
          (after-answer! state next-state))))))
 
+(defn retry-and-answer! [choice-id input-method expected-key]
+  (when (st/can-retry-directly? @st/practice-state)
+    (swap! st/practice-state #(session/retry (:pack %) %)))
+  (answer! choice-id input-method expected-key))
+
 (defn advance! []
   (cancel-auto-advance!)
+  (cancel-celebration!)
   (stop-speech!)
   (let [ts (st/now-ms)
         prev @st/practice-state
         next-state (swap! st/practice-state
-                          #(session/advance (:pack %) % ts))]
+                          #(st/reset-exercise-ux
+                            (session/advance (:pack %) % ts)))]
     (st/persist-transition! prev next-state ts)
     (if (:lesson-complete? next-state)
       (cancel-countdown!)
@@ -327,8 +378,7 @@
       (play-prompt!))))
 
 (defn select-lesson! [lesson-index]
-  (cancel-auto-advance!)
-  (cancel-countdown!)
+  (cancel-timers!)
   (stop-speech!)
   (set-body-immersive! false)
   (exit-browser-fullscreen!)
@@ -337,14 +387,26 @@
                           st/selected-lesson-state lesson-index)]
     (st/persist-transition! prev next-state)))
 
+(defn select-and-start-lesson! [lesson-index]
+  (select-lesson! lesson-index)
+  (let [state @st/practice-state
+        ex (session/current-exercise (:pack state) state)]
+    (when (and (st/discovery-mode? state)
+               (st/sound-mode-supported? ex)
+               (st/audio-enabled? state))
+      (swap! st/practice-state assoc :response-mode :sound->grapheme))
+    (when (and (not (st/requires-start? @st/practice-state))
+               (st/audio-enabled? @st/practice-state))
+      (play-prompt!))))
+
 (defn restart! []
-  (cancel-auto-advance!)
-  (cancel-countdown!)
+  (cancel-timers!)
   (stop-speech!)
   (let [prev @st/practice-state
         next-state (swap! st/practice-state
-                          #(merge % (session/restart-lesson %)
-                                  {:timer-paused? false}))]
+                          #(st/reset-exercise-ux
+                            (merge % (session/restart-lesson %)
+                                   {:timer-paused? false})))]
     (st/persist-transition! prev next-state)
     (when (st/auto-prompt? next-state)
       (play-prompt!))))
@@ -363,21 +425,19 @@
              "Utilise des nombres entiers dans les limites indiquées.")
       (let [ts (st/now-ms)
             lid (get-in state [:pack :lessons (:lesson-index state) :lesson/id])]
-        (cancel-auto-advance!)
-        (cancel-countdown!)
+        (cancel-timers!)
         (stop-speech!)
         (let [prev @st/practice-state
               next-state (swap! st/practice-state
                                 (fn [cur]
-                                  (merge cur
-                                         (session/restart-lesson cur)
-                                         {:rules rules
-                                          :draft-rules rules
-                                          :rules-error nil
-                                          :timer-paused? false
-                                          :rules-by-lesson
-                                          (assoc (:rules-by-lesson cur)
-                                                 lid rules)})))]
+                                  (st/reset-exercise-ux
+                                   (merge cur
+                                          (session/restart-lesson cur)
+                                          {:rules rules :draft-rules rules
+                                           :rules-error nil :timer-paused? false
+                                           :rules-by-lesson
+                                           (assoc (:rules-by-lesson cur)
+                                                  lid rules)}))))]
           (st/persist-transition! prev next-state ts)
           (st/persist-settings! lid rules ts))))))
 

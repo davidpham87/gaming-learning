@@ -4,10 +4,9 @@
             [app.config :as config]
             [app.playback :as playback]
             [app.state :as st]
-            [app.tts :as tts]
+            [app.views.home :as home]
             [cljs-components.ui.button :as button]
             [cljs-components.ui.card :as card]
-            [learning.diagnostics :as diagnostics]
             [learning.reading :as reading]
             [learning.session :as session]))
 
@@ -17,37 +16,8 @@
 
 (defn- lesson-title [state] (lesson-title-at state (:lesson-index state)))
 
-(defn- percent [value] (str (js/Math.round (* 100 (or value 0))) " %"))
-
-(defn lesson-picker-view [state]
-  (when (:pack state)
-    [card/card {:skin config/component-skin
-                :class "app-status lesson-picker-card"
-                :aria-labelledby "lesson-picker-title"}
-     [:h2 {:id "lesson-picker-title"} "Choisis une leçon"]
-     [:p.app-lead
-      (str "Les quatre leçons sont accessibles directement. "
-           "Tes règles sont enregistrées séparément pour chacune.")]
-     [:div.lesson-picker {:role "group" :aria-label "Leçons disponibles"}
-      (for [[idx lesson] (map-indexed vector (get-in state [:pack :lessons]))]
-        (let [lid (:lesson/id lesson)
-              summary (diagnostics/lesson-summary (:diagnostics-conn state) lid)
-              selected? (= idx (:lesson-index state))]
-          ^{:key lid}
-          [button/button {:skin config/component-skin
-                          :variant (if selected? :primary :tonal)
-                          :size :lg
-                          :class (str "lesson-choice" (when selected? " selected"))
-                          :data-lesson-id lid
-                          :aria-pressed selected?
-                          :on-click #(playback/select-lesson! idx)}
-           [:span.lesson-choice-title (lesson-title-at state idx)]
-           [:span.lesson-choice-meta
-            (str (count (:exercise-refs lesson)) " exercices · "
-                 (if (pos? (:attempts summary))
-                   (str (percent (:accuracy summary)) " de réussite · record "
-                        (:best-score summary) " points")
-                   "pas encore pratiquée"))]]))]]))
+(def progress-trail home/progress-trail)
+(def celebration-banner home/celebration-banner)
 
 (defn- word-animation-view [exercise state]
   (when-not (st/sound-prompt? exercise state)
@@ -60,13 +30,20 @@
             word (reading/prompt-word exercise)]
         (when word
           ^{:key [(:asset/id asset) (:hint/id hint)]}
-          [animation/view {:asset asset
-                           :fallback-uri (:media/uri fb)
-                           :word word
-                           :tracks (get-in hint [:sync :tracks])
-                           :clock audio/playback-position
-                           :subscribe audio/add-listener!
-                           :transparent? true}])))))
+          [:div.word-animation-tap
+           {:role "button" :tabIndex 0
+            :aria-label (str "Réécouter " word)
+            :on-click #(playback/play-prompt!)
+            :on-key-down #(when (contains? #{"Enter" " "} (.-key %))
+                            (.preventDefault %)
+                            (playback/play-prompt!))}
+           [animation/view {:asset asset
+                            :fallback-uri (:media/uri fb)
+                            :word word
+                            :tracks (get-in hint [:sync :tracks])
+                            :clock audio/playback-position
+                            :subscribe audio/add-listener!
+                            :transparent? true}]])))))
 
 (defn- immersive-controls [state]
   (let [auto? (st/immersive-lesson? state)
@@ -102,24 +79,12 @@
     label]))
 
 (defn- tts-notice [state]
-  (let [status (:tts-status state)
-        voice (st/french-voice state)]
-    [:p.tts-notice
-     (cond
-       (= :speaking status) "Lecture audio locale sur cet appareil…"
-       (#{:unsupported :voice-unavailable} status)
-       "Audio indisponible : utilise le texte et les choix."
-       (not (#{:idle :speaking} status))
-       "La lecture audio a échoué : utilise le texte et les choix."
-       (st/authored-audio? state)
-       (str "Audio intégré à la leçon, sans voix de l’appareil. "
-            "Validation française requise.")
-       (not (:tts-supported state))
-       "Synthèse vocale indisponible : utilise le texte et les choix."
-       (nil? voice)
-       "Voix française locale en chargement ou indisponible : utilise le texte."
-       :else (str "Voix locale : " (tts/voice-label voice)
-                  ". Audio généré à ta demande ; validation requise."))]))
+  (let [status (:tts-status state)]
+    (when (not (#{:idle :speaking} status))
+      [:p.tts-notice {:role "status"}
+       (if (#{:unsupported :voice-unavailable} status)
+         "Audio indisponible : utilise le texte et les choix."
+         "La lecture audio a échoué : utilise le texte et les choix.")])))
 
 (defn- voice-status-message [status]
   (case status
@@ -152,7 +117,10 @@
     [:div.exercise-prompt
      [:div.prompt-visual
       (when-not hidden?
-        [:p.grapheme-display {:lang locale}
+        [:p.grapheme-display {:lang locale
+                              :role "button" :tabIndex 0
+                              :aria-label (str "Réécouter " grapheme)
+                              :on-click #(playback/play-prompt!)}
          (if upper (str grapheme " · " upper) grapheme)])
       [word-animation-view exercise state]]
      [:p.app-lead (reading/localized-text (:instruction/i18n prompt) locale)]
@@ -173,18 +141,26 @@
    (let [cid (:choice/id choice)
          selected? (= cid (:selected-choice state))
          answered? (:answered? state)
+         tried? (contains? (:wrong-choice-ids state) cid)
+         can-retry? (st/can-retry-directly? state)
          correct? (reading/correct-choice? exercise cid (:response-mode state))
+         hint? (and (st/hint-correct-choice? state) correct? (not tried?))
          reveal? (and answered? correct?
                       (or (not (st/retry-lesson? state)) selected?))
          variant (cond reveal? :primary
                        (and answered? selected?) :danger
                        :else :tonal)
+         disabled? (or tried? (and answered? (not can-retry?)))
          ex-key [(:exercise/id exercise) (:exercise/version exercise)]]
      [button/button {:skin config/component-skin :variant variant :size :lg
                      :class (str "answer-button" (when minimal? " minimal-answer"))
-                     :disabled answered?
+                     :disabled disabled?
+                     :data-tried (when tried? "true")
+                     :data-hint (when hint? "true")
                      :aria-pressed selected?
-                     :on-click #(playback/answer! cid nil ex-key)}
+                     :on-click #(if can-retry?
+                                  (playback/retry-and-answer! cid :choice ex-key)
+                                  (playback/answer! cid :choice ex-key))}
       (reading/choice-label choice (st/current-locale state))])))
 
 (defn- correct-choice [exercise state]
@@ -234,6 +210,11 @@
                     (not (:answered? state)))]
     [:div.minimal-toolbar {:role "group" :aria-label "Mode d’exercice"
                            :class (when voice? "has-voice-input")}
+     [button/button {:skin config/component-skin :variant :tonal :size :lg
+                     :class "minimal-icon-button minimal-exit-button"
+                     :aria-label "Quitter le mode immersif"
+                     :on-click #(playback/exit-immersive!)}
+      "×"]
      [button/button {:skin config/component-skin
                      :variant (if (st/sound-mode? state) :tonal :primary)
                      :size :lg :class "minimal-mode-button"
@@ -250,12 +231,7 @@
                      :aria-pressed (st/sound-mode? state)
                      :on-click #(playback/set-response-mode! :sound->grapheme)}
       "Son"]
-     (when voice? [voice-input-button exercise state])
-     [button/button {:skin config/component-skin :variant :tonal :size :lg
-                     :class "minimal-icon-button"
-                     :aria-label "Quitter le mode immersif"
-                     :on-click #(playback/exit-immersive!)}
-      "×"]]))
+     (when voice? [voice-input-button exercise state])]))
 
 (defn- minimal-prompt-view [exercise state]
   (let [prompt (:prompt exercise)
@@ -302,6 +278,8 @@
                 :data-exercise-total total
                 :data-response-mode (name (:response-mode state))}
      [minimal-toolbar exercise state]
+     [progress-trail (:exercise-index state) total]
+     [celebration-banner state]
      [:div.minimal-prompt-visual
       [minimal-prompt-view exercise state]
       [word-animation-view exercise state]]
@@ -321,10 +299,12 @@
   (let [pack (:pack state)
         lesson (session/current-lesson pack state)
         total (count (:exercise-refs lesson))
-        correct (session/correct-count pack state)]
+        correct (session/correct-count pack state)
+        stars (st/star-rating (if (pos? total) (/ correct total) 0))]
     [card/card {:skin config/component-skin
                 :class "app-status lesson-player minimal-lesson"
                 :aria-label "Leçon terminée"}
+     [home/stars-row stars]
      [:p.minimal-score (str correct " / " total)]
      [:p.sr-only {:role "status"}
       (str "Leçon terminée. " correct " / " total " bonnes réponses.")]
@@ -358,12 +338,13 @@
 
 (defn- scoreboard-view [state]
   (when (or (st/scoring-rule state) (st/timer-rule state))
-    (let [remaining (session/remaining-seconds state)]
+    (let [remaining (session/remaining-seconds state)
+          shown-score (max 0 (or (:score state) 0))]
       [:div.scoreboard {:aria-label "Score et temps"}
        (when (st/scoring-rule state)
-         [:span.score-value {:data-score (:score state)
+         [:span.score-value {:data-score shown-score
                              :role "status" :aria-live "polite"}
-          (str "Score : " (:score state) " points")])
+          (str "Score : " shown-score " points")])
        (when (and (st/timer-rule state) (some? remaining))
          [:span.timer-value {:data-remaining-ms (:remaining-ms state)
                              :role "timer" :aria-live "off"}
@@ -380,8 +361,6 @@
                 :data-lesson-start "true"
                 :aria-labelledby "lesson-start-title"}
      [immersive-controls state]
-     [:p.draft-notice
-      "Brouillon d’entraînement local : audio à valider. Aucun crédit ni classement."]
      [:h2 {:id "lesson-start-title"} (lesson-title state)]
      [:p.app-lead (reading/localized-text (:description/i18n lesson)
                                           (st/current-locale state))]
@@ -432,12 +411,9 @@
                 :data-exercise-total total
                 :data-lesson-id (:lesson/id lesson)}
      [immersive-controls state]
-     [:p.draft-notice
-      "Brouillon d’entraînement local : audio à valider. Aucun crédit ni classement."]
-     [:div.lesson-meta
-      [:span (lesson-title state)]
-      [:span (str "Exercice " (inc (:exercise-index state)) " / " total)]]
+     [progress-trail (:exercise-index state) total]
      [scoreboard-view state]
+     [celebration-banner state]
      [:h2 {:id "exercise-title"} (exercise-heading ex)]
      [prompt-view ex state]
      [:div.answer-list {:role "group" :aria-label "Réponses"}
@@ -452,11 +428,13 @@
         total (count (:exercise-refs lesson))
         correct (session/correct-count pack state)
         passed? (session/lesson-passed? pack state)
-        expired? (= :expired (:timer-status state))]
+        expired? (= :expired (:timer-status state))
+        stars (st/star-rating (if (pos? total) (/ correct total) 0))]
     [card/card {:skin config/component-skin :class "app-status lesson-player"
                 :aria-labelledby "lesson-complete-title"
                 :data-timer-status (:timer-status state)}
      [immersive-controls state]
+     [home/stars-row stars]
      [:h2 {:id "lesson-complete-title"}
       (if expired? "Temps écoulé" "Leçon terminée")]
      [:p.lesson-score (str correct " / " total " bonnes réponses")]
