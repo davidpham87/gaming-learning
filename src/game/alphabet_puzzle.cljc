@@ -1,0 +1,426 @@
+(ns game.alphabet-puzzle
+  "Pure .cljc 3-level alphabet jigsaw puzzle state machine."
+  (:require [game.alphabet-schema :as schema]))
+
+(def valid-modes #{:discovery :intermediate :challenge})
+(def valid-renderers #{:webgl :svg :split})
+(def valid-cameras #{:angled :top})
+
+(def mode-snap-radii
+  {:discovery 180.0
+   :intermediate 125.0
+   :challenge 85.0})
+
+(def ^:private prng-mod 2147483647)
+(def ^:private prng-mul 48271)
+
+(defn normalize-seed
+  "Normalizes any int (or non-int) seed into [1, prng-mod - 1]."
+  [seed]
+  (let [n (if (int? seed) seed 42)]
+    (inc (mod n (dec prng-mod)))))
+
+(defn next-rand
+  "Advances Park-Miller MINSTD PRNG safely within JS 53-bit integer range."
+  [rng-state]
+  (let [s (mod (* prng-mul rng-state) prng-mod)]
+    [s s]))
+
+(defn init-rng
+  "Initializes deterministic PRNG state from seed with 2-step warmup."
+  [seed]
+  (let [[s1 _] (next-rand (normalize-seed seed))
+        [s2 _] (next-rand s1)]
+    s2))
+
+(defn rand-int-bounded
+  "Returns [next-rng int-in-0..bound-1]."
+  [rng-state bound]
+  (let [[s1 v] (next-rand rng-state)]
+    [s1 (mod v bound)]))
+
+(defn deterministic-shuffle
+  "Pure Fisher-Yates shuffle returning [shuffled-vec next-rng]."
+  [items rng-state]
+  (loop [v (vec items)
+         i (dec (count v))
+         s rng-state]
+    (if (<= i 0)
+      [v s]
+      (let [[s2 j] (rand-int-bounded s (inc i))
+            swapped (assoc v i (v j) j (v i))]
+        (recur swapped (dec i) s2)))))
+
+(defn- dist-sq [[x1 y1] [x2 y2]]
+  (let [dx (- (double x1) (double x2))
+        dy (- (double y1) (double y2))]
+    (+ (* dx dx) (* dy dy))))
+
+(defn- clamp [x lo hi]
+  (max lo (min hi x)))
+
+(defn- point2? [p]
+  (and (sequential? p)
+       (= 2 (count p))
+       (schema/finite-number? (first p))
+       (schema/finite-number? (second p))))
+
+(defn- board-size-of [state]
+  (or (:puzzle/board-size state) [2048 2048]))
+
+(defn snap-radius
+  "Returns magnetic snap radius in board units for difficulty mode."
+  ([mode] (snap-radius mode [2048 2048]))
+  ([mode [bw bh]]
+   (let [base (get mode-snap-radii mode 125.0)
+         scale (/ (double (min bw bh)) 2048.0)]
+     (* base scale))))
+
+(defn tray-position
+  "Computes deterministic tray centroid [x y] to the right of the board."
+  [tray-index board-w board-h]
+  (let [bw (double board-w)
+        bh (double board-h)
+        col (mod tray-index 5)
+        row (quot tray-index 5)
+        origin-x (+ bw (* 0.12 bw))
+        origin-y (* 0.12 bh)]
+    [(+ origin-x (* col 0.18 bw))
+     (+ origin-y (* row 0.19 bh))]))
+
+(defn- clamp-drag-pos [[x y] [bw bh]]
+  (let [w (double bw)
+        h (double bh)]
+    [(clamp (double x) (* -0.25 w) (* 2.25 w))
+     (clamp (double y) (* -0.25 h) (* 1.5 h))]))
+
+(defn- assign-challenge-rotations [piece-ids rng-state]
+  (let [sorted-ids (vec (sort piece-ids))
+        [rots rng2] (reduce (fn [[acc s] pid]
+                              (let [[s2 r] (rand-int-bounded s 4)]
+                                [(assoc acc pid r) s2]))
+                            [{} rng-state] sorted-ids)]
+    (if (and (seq sorted-ids) (every? zero? (vals rots)))
+      (let [[s3 idx] (rand-int-bounded rng2 (count sorted-ids))
+            [_ r] (rand-int-bounded s3 3)]
+        (assoc rots (nth sorted-ids idx) (inc r)))
+      rots)))
+
+(defn- build-piece-entry [piece tray-idx rot [bw bh]]
+  (let [pid (:piece/id piece)
+        [tx ty] (:piece/centroid piece)]
+    {:piece/id pid
+     :piece/status :tray
+     :piece/pos (tray-position tray-idx bw bh)
+     :piece/target-pos [(double tx) (double ty)]
+     :piece/rotation rot
+     :piece/tray-index tray-idx
+     :piece/letters (vec (:piece/letters piece))}))
+
+(defn- build-pieces [manifest-pieces mode rng-state board-size]
+  (let [sorted (vec (sort-by :piece/id manifest-pieces))
+        [shuffled rng2] (deterministic-shuffle sorted rng-state)
+        ids (mapv :piece/id sorted)
+        rots (if (= mode :challenge)
+               (assign-challenge-rotations ids rng2)
+               {})]
+    (into {}
+          (map-indexed
+           (fn [idx p]
+             (let [pid (:piece/id p)]
+               [pid (build-piece-entry p idx (get rots pid 0) board-size)]))
+           shuffled))))
+
+(defn- cancel-drag [state]
+  (if-let [pid (get-in state [:puzzle/dragging :piece/id])]
+    (let [[bw bh] (board-size-of state)
+          piece (get-in state [:puzzle/pieces pid])]
+      (cond-> (assoc state :puzzle/dragging nil)
+        (and piece (= :dragging (:piece/status piece)))
+        (update-in [:puzzle/pieces pid]
+                   assoc
+                   :piece/status :tray
+                   :piece/pos (tray-position (:piece/tray-index piece) bw bh))))
+    state))
+
+(defn- clear-refs-for [state piece-id]
+  (cond-> state
+    (= piece-id (:puzzle/selected-id state)) (assoc :puzzle/selected-id nil)
+    (= piece-id (:puzzle/hint-piece-id state))
+    (assoc :puzzle/hint-piece-id nil)
+    (= piece-id (get-in state [:puzzle/dragging :piece/id]))
+    (assoc :puzzle/dragging nil)))
+
+(defn- mark-placed [state piece-id]
+  (let [target (get-in state [:puzzle/pieces piece-id :piece/target-pos])]
+    (-> state
+        (update-in [:puzzle/pieces piece-id]
+                   assoc
+                   :piece/status :placed
+                   :piece/pos target
+                   :piece/rotation 0)
+        (clear-refs-for piece-id))))
+
+(defn- sanitize-opts [opts defaults]
+  (let [mode (if (valid-modes (:mode opts)) (:mode opts) (:mode defaults))
+        ren (if (valid-renderers (:renderer opts))
+              (:renderer opts) (:renderer defaults))
+        cam (if (valid-cameras (:camera-preset opts))
+              (:camera-preset opts) (:camera-preset defaults))
+        hints? (if (contains? opts :show-hints?)
+                 (boolean (:show-hints? opts)) (= mode :discovery))
+        split? (if (contains? opts :show-split-tree?)
+                 (boolean (:show-split-tree? opts))
+                 (boolean (:show-split-tree? defaults)))]
+    {:mode mode :renderer ren :camera cam :hints? hints? :split? split?}))
+
+(defn init-game
+  "Initializes a pure puzzle game-state from manifest and options."
+  ([manifest] (init-game manifest {}))
+  ([manifest opts]
+   (let [seed (if (int? (:seed opts)) (:seed opts) 42)
+         {:keys [mode renderer camera hints? split?]}
+         (sanitize-opts opts {:mode :discovery :renderer :webgl
+                              :camera-preset :angled :show-split-tree? false})
+         bw (or (get-in manifest [:puzzle/board :board/width]) 2048)
+         bh (or (get-in manifest [:puzzle/board :board/height]) 2048)
+         bsize [bw bh]]
+     {:puzzle/mode mode :puzzle/renderer renderer :puzzle/seed seed
+      :puzzle/show-hints? hints? :puzzle/show-split-tree? split?
+      :puzzle/camera-preset camera :puzzle/selected-id nil
+      :puzzle/dragging nil :puzzle/hint-piece-id nil :puzzle/board-size bsize
+      :puzzle/pieces (build-pieces (:puzzle/pieces manifest) mode
+                                   (init-rng seed) bsize)})))
+
+(defn- pick-pos-and-offset [[cx cy] [px py] [bw bh]]
+  (let [grab-r (* 0.12 (double (min bw bh)))
+        cxd (double cx)
+        cyd (double cy)]
+    (if (<= (dist-sq [cxd cyd] [px py]) (* grab-r grab-r))
+      [[cxd cyd] [(- cxd px) (- cyd py)]]
+      [[px py] [0.0 0.0]])))
+
+(defn pick-piece
+  "Begins dragging an unplaced piece from pointer-pos."
+  [state piece-id pointer-pos]
+  (let [piece (get-in state [:puzzle/pieces piece-id])]
+    (if (or (nil? piece) (= :placed (:piece/status piece))
+            (not (point2? pointer-pos)))
+      state
+      (let [s1 (if (= piece-id (get-in state [:puzzle/dragging :piece/id]))
+                 state (cancel-drag state))
+            ptr [(double (first pointer-pos)) (double (second pointer-pos))]
+            cur-pos (get-in s1 [:puzzle/pieces piece-id :piece/pos])
+            [pos offset] (pick-pos-and-offset cur-pos ptr (board-size-of s1))]
+        (-> s1
+            (assoc-in [:puzzle/pieces piece-id :piece/status] :dragging)
+            (assoc-in [:puzzle/pieces piece-id :piece/pos] pos)
+            (assoc :puzzle/selected-id piece-id
+                   :puzzle/dragging {:piece/id piece-id
+                                     :pointer ptr :offset offset}))))))
+
+(defn move-piece
+  "Updates the position of the currently dragged piece to pointer-pos."
+  [state pointer-pos]
+  (let [dragging (:puzzle/dragging state)]
+    (cond
+      (or (nil? dragging) (not (point2? pointer-pos))) state
+      (nil? (get-in state [:puzzle/pieces (:piece/id dragging)]))
+      (assoc state :puzzle/dragging nil)
+      :else
+      (let [pid (:piece/id dragging)
+            [px py] [(double (first pointer-pos))
+                     (double (second pointer-pos))]
+            [ox oy] (:offset dragging)
+            pos (clamp-drag-pos [(+ px (double ox)) (+ py (double oy))]
+                                (board-size-of state))]
+        (-> state
+            (assoc-in [:puzzle/pieces pid :piece/pos] pos)
+            (assoc-in [:puzzle/dragging :pointer] [px py]))))))
+
+(defn drop-piece
+  "Drops the dragged piece, snapping into place or returning to tray."
+  [state]
+  (let [dragging (:puzzle/dragging state)
+        pid (:piece/id dragging)
+        piece (when pid (get-in state [:puzzle/pieces pid]))]
+    (cond
+      (nil? dragging) {:state state :event :none :piece-id nil}
+      (nil? piece) {:state (assoc state :puzzle/dragging nil)
+                    :event :none :piece-id nil}
+      :else
+      (let [r (snap-radius (:puzzle/mode state) (board-size-of state))
+            in-range? (<= (dist-sq (:piece/pos piece) (:piece/target-pos piece))
+                          (* r r))
+            aligned? (zero? (:piece/rotation piece))]
+        (if (and in-range? aligned?)
+          {:state (mark-placed state pid) :event :placed :piece-id pid}
+          {:state (cancel-drag state) :event :returned :piece-id pid})))))
+
+(defn place-selected-at-slot
+  "Places piece-id directly into slot-id when valid and properly rotated."
+  [state piece-id slot-id]
+  (let [piece (get-in state [:puzzle/pieces piece-id])
+        slot (get-in state [:puzzle/pieces slot-id])]
+    (cond
+      (or (nil? piece) (nil? slot) (= :placed (:piece/status piece)))
+      {:state state :event :none}
+      (or (not= piece-id slot-id) (not (zero? (:piece/rotation piece))))
+      {:state (if (= piece-id (get-in state [:puzzle/dragging :piece/id]))
+                (cancel-drag state) state)
+       :event :wrong}
+      :else
+      {:state (mark-placed state piece-id) :event :placed})))
+
+(defn select-piece
+  "Idempotently selects an unplaced piece (or clears selection on nil)."
+  [state piece-id]
+  (cond
+    (nil? piece-id) (assoc state :puzzle/selected-id nil)
+    :else
+    (let [piece (get-in state [:puzzle/pieces piece-id])]
+      (if (and piece (not= :placed (:piece/status piece)))
+        (assoc state :puzzle/selected-id piece-id)
+        state))))
+
+(defn rotate-piece
+  "Rotates an unplaced piece clockwise by 90 degrees (mod 4) in :challenge."
+  [state piece-id]
+  (let [piece (get-in state [:puzzle/pieces piece-id])]
+    (if (and (= :challenge (:puzzle/mode state))
+             piece
+             (not= :placed (:piece/status piece)))
+      (update-in state [:puzzle/pieces piece-id :piece/rotation]
+                 #(mod (inc %) 4))
+      state)))
+
+(defn- unplaced-ids [pieces]
+  (->> (vals pieces)
+       (remove #(= :placed (:piece/status %)))
+       (sort-by :piece/tray-index)
+       (mapv :piece/id)))
+
+(defn set-mode
+  "Switches difficulty mode mid-game while preserving placed pieces."
+  [state mode]
+  (if (or (not (valid-modes mode)) (= mode (:puzzle/mode state)))
+    state
+    (let [s1 (cancel-drag state)
+          pieces (:puzzle/pieces s1)
+          unplaced (vec (sort (unplaced-ids pieces)))
+          rots (if (= mode :challenge)
+                 (assign-challenge-rotations unplaced
+                                             (init-rng (:puzzle/seed s1)))
+                 {})
+          updated (reduce #(assoc-in %1 [%2 :piece/rotation] (get rots %2 0))
+                          pieces unplaced)]
+      (assoc s1 :puzzle/mode mode :puzzle/show-hints? (= mode :discovery)
+             :puzzle/pieces updated))))
+
+(defn set-renderer
+  "Switches renderer mode (:webgl | :svg | :split), preserving progress."
+  [state renderer]
+  (if (valid-renderers renderer)
+    (assoc state :puzzle/renderer renderer)
+    state))
+
+(defn toggle-hints
+  "Toggles :puzzle/show-hints?."
+  [state]
+  (assoc state :puzzle/show-hints? (not (boolean (:puzzle/show-hints? state)))))
+
+(defn toggle-split-tree
+  "Toggles :puzzle/show-split-tree?."
+  [state]
+  (assoc state :puzzle/show-split-tree?
+         (not (boolean (:puzzle/show-split-tree? state)))))
+
+(defn toggle-camera-preset
+  "Toggles :puzzle/camera-preset between :angled and :top."
+  [state]
+  (assoc state :puzzle/camera-preset
+         (if (= :top (:puzzle/camera-preset state)) :angled :top)))
+
+(defn set-camera-preset
+  "Sets :puzzle/camera-preset when preset is :angled or :top."
+  [state preset]
+  (if (valid-cameras preset)
+    (assoc state :puzzle/camera-preset preset)
+    state))
+
+(defn- index-of [coll target]
+  (first (keep-indexed (fn [i x] (when (= x target) i)) coll)))
+
+(defn- next-hint-target [state unplaced]
+  (let [sel (:puzzle/selected-id state)
+        cur (:puzzle/hint-piece-id state)
+        in-unplaced? (set unplaced)]
+    (cond
+      (and (in-unplaced? sel) (not= sel cur)) sel
+      (and (in-unplaced? cur) (> (count unplaced) 1))
+      (nth unplaced (mod (inc (index-of unplaced cur)) (count unplaced)))
+      (in-unplaced? sel) sel
+      :else (first unplaced))))
+
+(defn apply-hint
+  "Highlights and selects an unplaced piece deterministically."
+  [state]
+  (let [unplaced (unplaced-ids (:puzzle/pieces state))]
+    (if (empty? unplaced)
+      (assoc state :puzzle/hint-piece-id nil)
+      (let [target (next-hint-target state unplaced)]
+        (assoc state :puzzle/hint-piece-id target
+               :puzzle/selected-id target)))))
+
+(defn- reset-pieces [pieces mode rng-state [bw bh]]
+  (let [ids (vec (sort (keys pieces)))
+        [shuffled rng2] (deterministic-shuffle ids rng-state)
+        rots (if (= mode :challenge)
+               (assign-challenge-rotations ids rng2)
+               {})]
+    (into {}
+          (map-indexed
+           (fn [idx pid]
+             [pid (assoc (get pieces pid)
+                         :piece/status :tray :piece/tray-index idx
+                         :piece/pos (tray-position idx bw bh)
+                         :piece/rotation (get rots pid 0))])
+           shuffled))))
+
+(defn reset-game
+  "Resets all pieces to tray with fresh deterministic shuffle and options."
+  ([state] (reset-game state {}))
+  ([state opts]
+   (let [seed (if (int? (:seed opts))
+                (:seed opts)
+                (first (next-rand (init-rng (:puzzle/seed state)))))
+         defaults {:mode (:puzzle/mode state)
+                   :renderer (:puzzle/renderer state)
+                   :camera-preset (:puzzle/camera-preset state)
+                   :show-split-tree? (:puzzle/show-split-tree? state)}
+         {:keys [mode renderer camera hints? split?]}
+         (sanitize-opts opts defaults)
+         pcs (reset-pieces (:puzzle/pieces state) mode
+                           (init-rng seed) (board-size-of state))]
+     (assoc state :puzzle/mode mode :puzzle/renderer renderer
+            :puzzle/seed seed :puzzle/show-hints? hints?
+            :puzzle/show-split-tree? split? :puzzle/camera-preset camera
+            :puzzle/selected-id nil :puzzle/dragging nil
+            :puzzle/hint-piece-id nil :puzzle/pieces pcs))))
+
+(defn progress-summary
+  "Computes piece/letter completion counts and :won? status."
+  [state]
+  (let [pieces (vals (:puzzle/pieces state))
+        placed (filter #(= :placed (:piece/status %)) pieces)
+        total-p (count pieces)
+        placed-p (count placed)
+        total-l (reduce + 0 (map (comp count :piece/letters) pieces))
+        placed-l (reduce + 0 (map (comp count :piece/letters) placed))]
+    {:placed-pieces placed-p
+     :total-pieces total-p
+     :placed-letters placed-l
+     :total-letters total-l
+     :won? (and (pos? total-p)
+                (= placed-p total-p)
+                (= placed-l total-l))}))
