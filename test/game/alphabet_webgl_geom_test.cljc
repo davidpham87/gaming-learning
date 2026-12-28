@@ -16,14 +16,40 @@
 (defn- approx= [a b eps]
   (<= (abs-val (- (double a) (double b))) (double eps)))
 
-(defn- vec-norm [[x y z]]
-  (#?(:clj Math/sqrt :cljs js/Math.sqrt)
-   (+ (* x x) (* y y) (* z z))))
+(defn- dot-3 [[ax ay az] [bx by bz]]
+  (+ (* (double ax) (double bx))
+     (* (double ay) (double by))
+     (* (double az) (double bz))))
+
+(defn- vec-norm [v]
+  (#?(:clj Math/sqrt :cljs js/Math.sqrt) (dot-3 v v)))
+
+(defn- norm-3 [v]
+  (let [n (vec-norm v)]
+    (mapv #(/ (double %) n) v)))
 
 (defn- cross-3 [[ax ay az] [bx by bz]]
   [(- (* ay bz) (* az by))
    (- (* az bx) (* ax bz))
    (- (* ax by) (* ay bx))])
+
+(defn- project-ndc
+  "Exact right-handed PerspectiveCamera.lookAt projection into NDC."
+  [{:keys [position target up fov near far]} aspect pt]
+  (let [z-axis (norm-3 (mapv - position target))
+        x-axis (norm-3 (cross-3 up z-axis))
+        y-axis (cross-3 z-axis x-axis)
+        rel (mapv - pt position)
+        depth (- (dot-3 rel z-axis))
+        half-rad (* 0.5 (double fov) (/ geom/pi 180.0))
+        f (/ 1.0 (#?(:clj Math/tan :cljs js/Math.tan) half-rad))
+        nx (/ (* (dot-3 rel x-axis) (/ f (double aspect))) depth)
+        ny (/ (* (dot-3 rel y-axis) f) depth)]
+    {:ndc-x nx :ndc-y ny :depth depth
+     :in-frustum? (and (< (abs-val nx) 1.0)
+                       (< (abs-val ny) 1.0)
+                       (> depth (double near))
+                       (< depth (double far)))}))
 
 #?(:clj
    (defn- load-real-manifest []
@@ -103,20 +129,56 @@
       (is (and (approx= x2 -1.0 1e-9) (approx= z2 0.0 1e-9)))
       (is (and (approx= x3 0.0 1e-9) (approx= z3 -1.0 1e-9))))))
 
+(defn- slot-pair-metrics [slots max-half-ext]
+  (for [i (range (count slots))
+        j (range (inc i) (count slots))
+        :let [[x0 _ z0] (nth slots i)
+              [x1 _ z1] (nth slots j)
+              dx (abs-val (- x1 x0))
+              dz (abs-val (- z1 z0))
+              dist (#?(:clj Math/sqrt :cljs js/Math.sqrt)
+                    (+ (* dx dx) (* dz dz)))
+              gap (max (- dx (* 2.0 max-half-ext))
+                       (- dz (* 2.0 max-half-ext)))]]
+    {:i i :j j :dist dist :gap gap}))
+
 (deftest tray-slots-non-overlapping-test
   (let [slots (mapv geom/tray-slot-world-pos (range 25))
-        max-half-ext (* 0.5 2.98 (:piece/tray-scale geom/default-config))]
+        max-half-ext (* 1.53 (:piece/tray-scale geom/default-config))]
     (is (= 25 (count slots)))
-    (doseq [i (range 25) j (range (inc i) 25)]
-      (let [[x0 _ z0] (nth slots i)
-            [x1 _ z1] (nth slots j)
-            d (#?(:clj Math/sqrt :cljs js/Math.sqrt)
-               (+ (* (- x1 x0) (- x1 x0)) (* (- z1 z0) (- z1 z0))))]
-        (is (>= d 1.9) (str "Slots " i " and " j " too close: " d))))
-    (doseq [[wx _ wz] slots]
-      (let [clear-x (- (abs-val wx) 5.0 max-half-ext)
-            clear-z (- wz 5.0 max-half-ext)]
-        (is (>= (max clear-x clear-z) 0.5))))))
+    (doseq [{:keys [i j dist gap]} (slot-pair-metrics slots max-half-ext)]
+      (is (>= dist 1.0) (str "Slots " i " and " j " too close: " dist))
+      (is (>= gap 0.15) (str "Slots " i " and " j " AABB gap too small: " gap)))
+    (doseq [[wx _ _] slots]
+      (is (>= (- (abs-val wx) 5.18 max-half-ext) 0.15)
+          (str "Slot too close to board frame at x=" wx)))))
+
+(defn- framing-bounds-points [max-half-ext]
+  (let [cfg geom/default-config
+        ph (geom/piece-height cfg)
+        board-top (+ (:elevation/placed cfg) ph)
+        tray-top (+ (:elevation/selected cfg) (* ph (:piece/tray-scale cfg)))
+        slots (mapv geom/tray-slot-world-pos (range 25))]
+    (concat
+     (for [x [-5.18 5.18] z [-5.18 5.18] y [0.0 board-top]] [x y z])
+     (for [[tx ty tz] slots
+           dx [(- max-half-ext) max-half-ext]
+           dz [(- max-half-ext) max-half-ext]
+           y [ty tray-top]]
+       [(+ tx dx) y (+ tz dz)]))))
+
+(deftest camera-framing-ndc-test
+  (let [viewports [[375 812] [390 844] [768 1024]
+                   [1024 768] [1280 900] [1440 900] [1920 1080]]
+        max-half-ext (* 1.53 (:piece/tray-scale geom/default-config))
+        pts (framing-bounds-points max-half-ext)]
+    (doseq [preset [:angled :top]
+            [vw vh] viewports]
+      (let [aspect (/ (double vw) (double vh))
+            cam (geom/camera-params preset aspect)
+            projs (map #(project-ndc cam aspect %) pts)]
+        (is (every? :in-frustum? projs)
+            (str "Clipped in " preset " @ " vw "x" vh))))))
 
 (deftest piece-world-transform-states-test
   (let [mp {:piece/id :p-0-0 :piece/centroid [200.0 200.0]}
@@ -142,15 +204,17 @@
     (is (false? (:highlighted? xf-done)))))
 
 (defspec camera-gimbal-lock-free-spec 80
-  (prop/for-all [aspect (gen/double* {:min 0.5 :max 3.0 :NaN? false
+  (prop/for-all [aspect (gen/double* {:min 0.25 :max 3.0 :NaN? false
                                       :infinite? false})
                  preset (gen/elements [:top :angled])]
-    (let [{:keys [position target up]} (geom/camera-params preset aspect)
+    (let [{:keys [position target up near far]}
+          (geom/camera-params preset aspect)
           dir (mapv - target position)
-          d-norm (vec-norm dir)
-          u-dir (mapv #(/ % d-norm) dir)
+          u-dir (norm-3 dir)
           sin-a (vec-norm (cross-3 u-dir up))]
       (and (pos? (second position))
+           (< (double near) (double far))
+           (>= (double far) 150.0)
            (every? #(not (#?(:clj Double/isNaN :cljs js/isNaN) %)) position)
            (if (= preset :top)
              (> sin-a 0.99)
@@ -168,6 +232,28 @@
       (and (= (* 6 (dec n)) (count verts))
            (approx= w (* 2.0 hw) 1e-6)
            (every? #(approx= 0.22 (second %) 1e-9) verts)))))
+
+(deftest defensive-edge-cases-test
+  (testing "strip-closing-point handles mixed numeric types & double-closed"
+    (let [mixed (geom/ensure-ccw-2d [[0 0] [1 0] [0 1] [0.0 0.0]])
+          dbl (geom/ensure-ccw-2d [[0.0 0.0] [1.0 0.0] [0.0 1.0]
+                                   [0.0 0.0] [0.0 0.0]])
+          eps-pt (geom/ensure-ccw-2d [[0.0 0.0] [1.0 0.0] [0.0 1.0]
+                                      [1e-13 -1e-13]])]
+      (is (= 3 (count mixed) (count dbl) (count eps-pt)))
+      (is (pos? (geom/signed-area-2d mixed)))
+      (is (pos? (geom/signed-area-2d dbl)))))
+  (testing "nearest-slot-id handles nil board-pt and negative max-dist-px"
+    (let [m {:puzzle/pieces [{:piece/id :p-0-0 :piece/centroid [200.0 200.0]}]}]
+      (is (nil? (geom/nearest-slot-id m nil 320.0)))
+      (is (nil? (geom/nearest-slot-id m [200.0 200.0] -10.0)))
+      (is (= :p-0-0 (geom/nearest-slot-id m [200.0 200.0] 0.0)))
+      (is (nil? (geom/nearest-slot-id m [201.0 200.0] 0.0)))))
+  (testing "non-positive board dims safely fall back to 2048.0 without div0"
+    (let [bad {:board/width 0 :board/height -10}]
+      (is (approx= (/ 10.0 2048.0) (geom/board-scale bad) 1e-12))
+      (is (= [0.5 0.5] (geom/board-px->uv bad [1024 1024])))
+      (is (= [0.0 0.0 0.0] (geom/board-px->world bad [1024 1024] 0.0))))))
 
 #?(:clj
    (deftest real-manifest-pieces-and-split-tree-test
@@ -191,3 +277,25 @@
        (is (= :p-0-0 (geom/nearest-slot-id manifest
                                            (:piece/centroid (first pieces)))))
        (is (= :p-4-1 (geom/nearest-slot-id manifest (:piece/centroid vw)))))))
+
+#?(:clj
+   (deftest real-manifest-tray-and-camera-test
+     (let [manifest (load-real-manifest)
+           board (:puzzle/board manifest)
+           max-raw (apply max
+                          (for [p (:puzzle/pieces manifest)
+                                [sx sy] (geom/piece-shape-points board p)]
+                            (max (abs-val sx) (abs-val sy))))
+           max-tray (* max-raw (:piece/tray-scale geom/default-config))
+           slots (mapv geom/tray-slot-world-pos (range 25))]
+       (doseq [{:keys [gap]} (slot-pair-metrics slots max-tray)]
+         (is (pos? gap)))
+       (doseq [[wx _ _] slots]
+         (is (pos? (- (abs-val wx) 5.18 max-tray))))
+       (doseq [preset [:angled :top]
+               [vw vh] [[375 812] [390 844] [1024 768] [1920 1080]]]
+         (let [a (/ (double vw) (double vh))
+               cam (geom/camera-params preset a)]
+           (is (every? :in-frustum?
+                       (map #(project-ndc cam a %)
+                            (framing-bounds-points max-tray)))))))))

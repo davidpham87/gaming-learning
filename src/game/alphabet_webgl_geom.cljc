@@ -10,7 +10,7 @@
    :piece/bevel-thickness 0.020
    :piece/bevel-size 0.012
    :piece/bevel-segments 2
-   :piece/tray-scale 0.32
+   :piece/tray-scale 0.28
    :elevation/table 0.0
    :elevation/ghost 0.014
    :elevation/placed 0.020
@@ -163,7 +163,7 @@
       0.0
       (- (* (double q) 0.5 pi)))))
 
-(def ^:private tray-z7 [-4.5 -3.0 -1.5 0.0 1.5 3.0 4.5])
+(def ^:private tray-z7 [-4.44 -2.96 -1.48 0.0 1.48 2.96 4.44])
 (def ^:private tray-z6 [-3.9 -2.34 -0.78 0.78 2.34 3.9])
 
 (defn tray-slot-world-pos
@@ -174,10 +174,10 @@
          y (double (:elevation/tray c))
          idx (mod (long (or tray-index 0)) 25)]
      (cond
-       (< idx 7) [-5.98 y (nth tray-z7 idx)]
-       (< idx 13) [-7.21 y (nth tray-z6 (- idx 7))]
-       (< idx 19) [5.98 y (nth tray-z6 (- idx 13))]
-       :else [7.21 y (nth tray-z6 (- idx 19))]))))
+       (< idx 7) [-5.78 y (nth tray-z7 idx)]
+       (< idx 13) [-6.82 y (nth tray-z6 (- idx 7))]
+       (< idx 19) [5.78 y (nth tray-z6 (- idx 13))]
+       :else [6.82 y (nth tray-z6 (- idx 19))]))))
 
 (defn- highlighted-piece?
   [piece-id status game-state]
@@ -246,15 +246,15 @@
   ([preset aspect]
    (let [a (safe-aspect aspect)]
      (if (= preset :top)
-       (let [y (max 14.0 (/ 20.5 a))]
+       (let [y (max 13.9 (/ 19.3 a))]
          {:preset :top
           :position [0.0 y 0.0]
           :target [0.0 0.0 0.0]
           :up [0.0 0.0 -1.0]
           :fov 42.0 :near 0.1 :far 200.0})
-       (let [pull (if (< a 1.66) (/ 1.66 a) 1.0)]
+       (let [pull (if (< a 1.56) (/ 1.56 a) 1.0)]
          {:preset :angled
-          :position [0.0 (* 12.2 pull) (* 9.4 pull)]
+          :position [0.0 (* 12.0 pull) (* 9.2 pull)]
           :target [0.0 0.0 0.0]
           :up [0.0 1.0 0.0]
           :fov 42.0 :near 0.1 :far 200.0})))))

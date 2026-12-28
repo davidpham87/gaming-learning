@@ -105,7 +105,7 @@
       (set! (.-colorSpace tex) three/SRGBColorSpace)
       (set! (.-wrapS tex) three/RepeatWrapping)
       (set! (.-wrapT tex) three/RepeatWrapping)
-      (.set rep 4 4)
+      (.set rep 8 8)
       (set! (.-anisotropy tex) (max-anisotropy renderer))
       (set! (.-needsUpdate tex) true)
       tex)))
@@ -215,7 +215,7 @@
   [^js scene mats cfg disposables]
   (let [c (geom/merge-config cfg)
         ws (double (:board/world-size c))
-        table (make-flat-plane 48.0 48.0 (:table mats) (:elevation/table c))
+        table (make-flat-plane 96.0 96.0 (:table mats) (:elevation/table c))
         ^js frame-geo (three/BoxGeometry. (+ ws 0.36) 0.006 (+ ws 0.36))
         ^js frame-mesh (three/Mesh. frame-geo (:recess mats))
         ^js fpos (.-position frame-mesh)
