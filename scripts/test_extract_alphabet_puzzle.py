@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import cv2
 import numpy as np
 import pytest
 from hypothesis import given, settings, strategies as st
@@ -19,26 +20,21 @@ from shapely.geometry import Polygon
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
 import extract_alphabet_puzzle as ex  # noqa: E402
+import inpaint_board as inp  # noqa: E402
 
 WEBP_PATH = REPO_ROOT / "docs/assets/puzzles/alphabet-board.webp"
 EDN_PATH = REPO_ROOT / "docs/assets/puzzles/alphabet-puzzle.edn"
-DEFAULT_VERIFY_DIR = Path(
-    "/home/antigravity/.gemini/jetski/scratch/teamwork_tmp/"
-    "alphabet_puzzle_verify"
-)
-VERIFY_DIR = Path(
-    os.environ.get("ALPHABET_PUZZLE_VERIFY_DIR", str(DEFAULT_VERIFY_DIR))
-)
+VERIFY_DIR = Path(os.environ.get(
+    "ALPHABET_PUZZLE_VERIFY_DIR", f"{ex.SCRATCH}/alphabet_puzzle_verify",
+))
 
 
 def signed_area_ydown(pts: list[list[float]]) -> float:
     n = len(pts)
-    total = 0.0
-    for i in range(n):
-        x0, y0 = pts[i]
-        x1, y1 = pts[(i + 1) % n]
-        total += x0 * y1 - x1 * y0
-    return 0.5 * total
+    return 0.5 * sum(
+        pts[i][0] * pts[(i + 1) % n][1] - pts[(i + 1) % n][0] * pts[i][1]
+        for i in range(n)
+    )
 
 
 def make_synthetic_ctx(rows: int, cols: int, size: float, seed: int) -> dict:
@@ -123,15 +119,10 @@ def make_mushroom_cost_map(side: float, offset: float) -> tuple:
 
 def read_edn_via_bb() -> dict[str, Any]:
     expr = (
-        '(require (quote [clojure.edn :as edn]) '
-        '(quote [cheshire.core :as json])) '
-        '(println (json/generate-string '
-        f'(edn/read-string (slurp "{EDN_PATH}"))))'
+        "(require '[clojure.edn :as edn] '[cheshire.core :as json]) "
+        f'(-> "{EDN_PATH}" slurp edn/read-string json/generate-string println)'
     )
-    res = subprocess.run(
-        ["bb", "-e", expr], capture_output=True, text=True, check=True
-    )
-    return json.loads(res.stdout)
+    return json.loads(subprocess.check_output(["bb", "-e", expr], text=True))
 
 
 @settings(max_examples=25, deadline=None)
@@ -175,9 +166,7 @@ def test_pbt_bsp_traces_each_seam_once(rows: int, cols: int) -> None:
 
 @settings(max_examples=20, deadline=None)
 @given(
-    rows=st.integers(2, 5),
-    cols=st.integers(2, 5),
-    seed=st.integers(0, 9999),
+    rows=st.integers(2, 5), cols=st.integers(2, 5), seed=st.integers(0, 9999),
 )
 def test_pbt_area_conservation_and_zero_overlap(
     rows: int, cols: int, seed: int,
@@ -197,10 +186,7 @@ def test_pbt_area_conservation_and_zero_overlap(
 
 
 @settings(max_examples=15, deadline=None)
-@given(
-    side=st.sampled_from([-1.0, 1.0]),
-    offset=st.floats(0.36, 0.64),
-)
+@given(side=st.sampled_from([-1.0, 1.0]), offset=st.floats(0.36, 0.64))
 def test_pbt_dijkstra_non_monotonic_mushroom(
     side: float, offset: float,
 ) -> None:
@@ -307,13 +293,11 @@ def has_subseq(ring: list, seg: list) -> bool:
 
 
 def max_overlap(polys: list[Polygon]) -> float:
-    return max(
-        (
-            polys[i].intersection(polys[j]).area
-            for i in range(len(polys)) for j in range(i + 1, len(polys))
-        ),
-        default=0.0,
+    pairs = (
+        polys[i].intersection(polys[j]).area
+        for i in range(len(polys)) for j in range(i + 1, len(polys))
     )
+    return max(pairs, default=0.0)
 
 
 def test_artifact_40_edges_and_shapely_validity() -> None:
@@ -355,10 +339,9 @@ def test_artifact_shared_edge_reversal() -> None:
 
 def test_verify_proof_sheets_generated() -> None:
     expected = (
-        "seams_overlay.png",
-        "split_tree_overlay.png",
-        "exploded_25_pieces.png",
-        "closeup_QR_VW.png",
+        "seams_overlay.png", "split_tree_overlay.png",
+        "exploded_25_pieces.png", "closeup_QR_VW.png",
+        "qr_inpaint_before_after.png",
     )
     for name in expected:
         p = VERIFY_DIR / name
@@ -423,9 +406,7 @@ def test_pbt_arc_len_normalized_curve_beats_noisy_shortcut(
         ),
         min_size=0, max_size=10,
     ),
-    scale=st.sampled_from([1.0, 2.0]),
-    j0=st.booleans(),
-    j1=st.booleans(),
+    scale=st.sampled_from([1.0, 2.0]), j0=st.booleans(), j1=st.booleans(),
 )
 def test_pbt_endpoint_jog_pruning_symmetry(
     body: list[tuple[float, float]], scale: float, j0: bool, j1: bool,
@@ -452,9 +433,8 @@ def interior_angles_ydown(ring: list[list[float]]) -> list[float]:
         cx, cy = ring[i]
         nx, ny = ring[(i + 1) % n]
         ux, uy, vx, vy = px - cx, py - cy, nx - cx, ny - cy
-        cross = vx * uy - vy * ux
-        dot = ux * vx + uy * vy
-        angs.append(math.degrees(math.atan2(cross, dot)) % 360.0)
+        ang = math.degrees(math.atan2(vx * uy - vy * ux, ux * vx + uy * vy))
+        angs.append(ang % 360.0)
     return angs
 
 
@@ -463,10 +443,52 @@ def test_artifact_miter_angles_and_bevel_inset() -> None:
     for p in data["puzzle/pieces"]:
         ring = p["piece/contour"]
         angs = interior_angles_ydown(ring)
-        assert all(30.0 <= a <= 330.0 for a in angs), (
-            f"{p['piece/id']} sharp angle min={min(angs):.2f} "
-            f"max={max(angs):.2f}"
-        )
+        assert all(30.0 <= a <= 330.0 for a in angs), f"{p['piece/id']} sharp"
         inset = Polygon(ring).buffer(-2.0)
         assert inset.geom_type == "Polygon"
         assert inset.is_valid and not inset.is_empty
+
+
+@settings(max_examples=12, deadline=None)
+@given(
+    size=st.sampled_from([(64, 64), (512, 512), (2048, 2048)]),
+    rgb=st.one_of(
+        st.tuples(
+            st.integers(195, 250), st.integers(190, 250), st.integers(185, 250),
+        ),
+        st.tuples(
+            st.integers(40, 190), st.integers(60, 210), st.integers(150, 255),
+        ),
+    ),
+)
+def test_pbt_inpaint_noop_on_clean_and_non_2048(
+    size: tuple[int, int], rgb: tuple[int, int, int],
+) -> None:
+    q_box = [[410, 1230], [930, 1230], [930, 1640], [410, 1640]]
+    img = Image.new("RGB", size, rgb)
+    out = inp.restore_qr_tear(img, q_box)
+    assert out.size == size and out.mode == "RGB"
+    diff = np.abs(np.asarray(out, np.int16) - np.asarray(img, np.int16))
+    assert int(diff.max()) == 0
+
+
+def test_inpaint_qr_containment_idempotence_and_cream() -> None:
+    src = Path(os.environ.get("ALPHABET_PUZZLE_INPUT", ex.DEFAULT_INPUT))
+    board = ex.prepare_board_image(ex.decode_heic_srgb(src)[0], ex.BOARD_CFG)
+    pieces = read_edn_via_bb()["puzzle/pieces"]
+    q_cnt = next(p["piece/contour"] for p in pieces if p["piece/id"] == "p-3-1")
+    r1 = inp.restore_qr_tear(board, q_cnt)
+    a0, a1 = np.asarray(board), np.asarray(r1)
+    assert np.array_equal(a0, np.asarray(inp.restore_qr_tear(board, [])))
+    assert np.array_equal(a1, np.asarray(inp.restore_qr_tear(board, q_cnt)))
+    assert np.array_equal(a1, np.asarray(inp.restore_qr_tear(r1, q_cnt)))
+    chg = np.any(a1 != a0, axis=2)
+    q_poly = np.zeros((2048, 2048), dtype=np.uint8)
+    cv2.fillPoly(q_poly, [np.round(q_cnt).astype(np.int32)], 1)
+    assert int((chg & (q_poly == 0)).sum()) == 0
+    assert int(chg[1345:1385, 810:826].sum()) == 0
+    lab0, lab1 = (cv2.cvtColor(a, cv2.COLOR_RGB2LAB) for a in (a0, a1))
+    assert int((chg & (lab0[..., 1] > 142)).sum()) == 0
+    edges = (chg[:3], chg[-3:], chg[:, :3], chg[:, -3:])
+    assert not any(s.any() for s in edges)
+    assert lab0[1440, 880, 0] < 160 and lab1[1440, 880, 0] > 200

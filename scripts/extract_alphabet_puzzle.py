@@ -7,6 +7,7 @@ import io
 import json
 import math
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,10 @@ from PIL import Image, ImageCms as Cms, ImageDraw
 from scipy import ndimage as ndi
 from scipy.sparse import csgraph as csg, csr_matrix
 from shapely.geometry import Polygon
+
+if (sd := str(Path(__file__).resolve().parent)) not in sys.path:
+    sys.path.insert(0, sd)
+from inpaint_board import restore_qr_tear, save_qr_before_after  # noqa: E402
 
 SCRATCH = "/home/antigravity/.gemini/jetski/scratch/teamwork_tmp"
 DEFAULT_INPUT = f"{SCRATCH}/alphabet_puzzle_survey/IMG_2934.HEIC"
@@ -421,10 +426,10 @@ def save_exploded(img, pieces, out: Path) -> None:
         draw.text((p["centroid"][0] + ox, p["centroid"][1] + oy), p["label"], fill=0)
     canvas.resize((1200, 1200), Image.Resampling.LANCZOS).save(out)
 
-def generate_verify_sheets(img, gb, tree, edges, pieces, vdir: Path) -> None:
+def generate_verify_sheets(img, gb, tree, edges, pieces, vdir: Path, raw_img=None) -> None:
     vdir.mkdir(parents=True, exist_ok=True)
-    rows, cols = BOARD_CFG["rows"], BOARD_CFG["cols"]
-    dots = [xy for (r, c), xy in gb.items() if 0 < r < rows and 0 < c < cols]
+    dots = [xy for (r, c), xy in gb.items()
+            if 0 < r < BOARD_CFG["rows"] and 0 < c < BOARD_CFG["cols"]]
     c_h, c_v = (0, 255, 255), (255, 0, 255)
     seams = [(e["points"], c_h if e["orientation"] == "horizontal" else c_v) for e in edges]
     draw_lines(img, seams, 4, dots).resize((1200, 1200)).save(vdir / "seams_overlay.png")
@@ -433,12 +438,13 @@ def generate_verify_sheets(img, gb, tree, edges, pieces, vdir: Path) -> None:
     qr = draw_lines(img, [(next(e["points"] for e in edges if e["id"] == "v-3-1"), c_v)], 4)
     vw_p = next(p for p in pieces if p["id"] == "p-4-1")
     ym = vw_p["sub_splits"][0]["split_y"]
-    vw_l = [(vw_p["contour"] + [vw_p["contour"][0]], (0, 220, 255)),
-            ([[300, ym], [940, ym]], (255, 40, 40))]
+    vw_l = [(vw_p["contour"] + [vw_p["contour"][0]], (0, 220, 255)), ([[300, ym], [940, ym]], (255, 40, 40))]
     panel = Image.new("RGB", (1220, 600), (30, 30, 30))
     panel.paste(qr.crop((560, 1150, 1160, 1750)).resize((600, 600)), (0, 0))
     panel.paste(draw_lines(img, vw_l, 4).crop((300, 1448, 940, 2048)).resize((600, 600)), (620, 0))
     panel.save(vdir / "closeup_QR_VW.png")
+    if (q_cnt := next((p["contour"] for p in pieces if p["id"] == "p-3-1"), None)) is not None:
+        save_qr_before_after(raw_img or img, img, q_cnt, vdir / "qr_inpaint_before_after.png")
 
 def extract_board(board: Image.Image) -> tuple:
     rows, cols = BOARD_CFG["rows"], BOARD_CFG["cols"]
@@ -458,17 +464,19 @@ def extract_board(board: Image.Image) -> tuple:
 def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
     raw, src_icc, srgb_icc = decode_heic_srgb(Path(args.input))
     board = prepare_board_image(raw, BOARD_CFG)
-    for out_p in (args.out_webp, args.out_edn):
-        Path(out_p).parent.mkdir(parents=True, exist_ok=True)
-    board.save(args.out_webp, format="WEBP", quality=92, method=6, icc_profile=srgb_icc)
     gb, tree, edges, pieces = extract_board(board)
     rep = validate_extraction(pieces, edges, BOARD_CFG)
     if not rep["valid"]:
         raise RuntimeError(f"Extraction validation failed: {rep['errors']}")
+    q_cnt = next((p["contour"] for p in pieces if p["id"] == "p-3-1"), None)
+    export_board = restore_qr_tear(board, q_cnt) if q_cnt else board
+    for out_p in (args.out_webp, args.out_edn):
+        Path(out_p).parent.mkdir(parents=True, exist_ok=True)
+    export_board.save(args.out_webp, format="WEBP", quality=92, method=6, icc_profile=srgb_icc)
     man = build_manifest(tree, edges, pieces, BOARD_CFG, src_icc)
     Path(args.out_edn).write_text(edn_str(man) + "\n", encoding="utf-8")
     if args.verify_dir:
-        generate_verify_sheets(board, gb, tree, edges, pieces, Path(args.verify_dir))
+        generate_verify_sheets(export_board, gb, tree, edges, pieces, Path(args.verify_dir), board)
     return rep
 
 def main(argv: list[str] | None = None) -> None:
