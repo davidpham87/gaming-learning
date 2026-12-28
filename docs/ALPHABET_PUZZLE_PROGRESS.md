@@ -2,7 +2,7 @@
 
 - **Branch**: `feat/alphabet-puzzle` (branched from `main` @ `786d926`)
 - **Repository**: `https://github.com/davidpham87/gaming-learning`
-- **Last Updated**: `2026-12-27T08:52Z`
+- **Last Updated**: `2026-12-28T07:55Z`
 - **Purpose**: Self-contained resumable handoff ledger so any fresh clone of
   `feat/alphabet-puzzle` can resume or verify every milestone and worker stream
   with **zero** dependency on local `/tmp` or `.agents/` metadata.
@@ -77,13 +77,15 @@ algorithm and rendered faithfully in both **SVG** and **WebGL (Three.js 3D)**.
 - **Committed Generated Artifacts** (no Google Drive download required to build
   or run M2–M6):
   - `docs/assets/puzzles/alphabet-board.webp` — `2048x2048` sRGB WebP board
-    (Display P3 ICC converted to sRGB; Q/R cardboard inpainting queued in M1
-    Iteration 3).
+    (Display P3 ICC converted to sRGB, with torn Q/R cardboard restored via
+    `scripts/inpaint_board.py`).
   - `docs/assets/puzzles/alphabet-puzzle.edn` — Extracted EDN manifest (25
-    pieces, 26 letters, 40 seams, recursive `:puzzle/split-tree`).
-  - `scripts/extract_alphabet_puzzle.py` &
+    pieces, 26 letters, 40 seams, recursive `:puzzle/split-tree`, traced
+    strictly on raw `IMG_2934.HEIC`; all 40/40 seams approved).
+  - `scripts/extract_alphabet_puzzle.py`, `scripts/inpaint_board.py`, &
     `scripts/test_extract_alphabet_puzzle.py` — Offline recursive Grid-BSP
-    divide-and-conquer seam extractor and test suite.
+    divide-and-conquer seam extractor, deterministic Q/R board restorer, and
+    16-test pytest/Hypothesis suite.
 - **Maven Central HTTP 429 Mirror Note**:
   - If `clojure` / `shadow-cljs` hits HTTP `429 Too Many Requests` from
     `repo1.maven.org`, configure `~/.m2/settings.xml` with the Aliyun Central
@@ -261,12 +263,12 @@ Produced by `src/game/alphabet_puzzle.cljc`; consumed read-only by M3 & M4:
 | Milestone | Scope | Owner / Track | Status | Latest Gate / Tests |
 |---|---|---|---|---|
 | **Survey** | Photo 40-edge truth table, repo architecture, WebGL/CV tooling | `explorer_survey_{1,2,3}` | **DONE** | Specs frozen in contracts above |
-| **E2E Track** | Opaque-box 4-tier Playwright + Pillow + Babashka EDN suite (F10) | `sub_orch_e2e` | **DONE** | **5/5 PASS** (65 tests collected, AST 0 err/0 warn, Simplicity 87 & 93, Auditor CLEAN) |
-| **M1** | Env setup, P3->sRGB WebP, D&C seam extractor, Q/R inpaint (F1–F4) | `sub_orch_m1_iter3` | **IN_PROGRESS** (Baseline committed; Iter 3 active) | Iter 2: Auditor CLEAN, Rev1 APPROVE (89/100), 39/40 seams clean; Iter 3 fixing `V(2,1)`, G/H 7 seams (`H(0,1)`, `V(1,1)`), Q/R WebP inpainting |
-| **M2** | Pure `.cljc` schemas, D&C engine & 3-level game state machine (F5–F6) | `sub_orch_m2` | **IN_PROGRESS** | Iter 1 Explorers running in parallel |
-| **M3** | Faithful SVG renderer + PNG previews (F7) | `sub_orch_m3` | **IN_PROGRESS** | Iter 1 Explorers running in parallel |
-| **M4** | Faithful Three.js WebGL 3D renderer + PNG previews (F8) | `sub_orch_m4` | **IN_PROGRESS** | Iter 1 Explorers running in parallel |
-| **M5** | App integration, French UI, 3-level controls, audio, build (F9) | `sub_orch_m5` (TBD) | **PLANNED** | Waiting on M1–M4 completion |
+| **E2E Track** | Opaque-box 4-tier Playwright + Pillow + Babashka EDN suite (F10) | `sub_orch_e2e` | **DONE** (`dadffef`) | **5/5 PASS** (65 tests collected, AST 0 err/0 warn, Simplicity 87 & 93, Auditor CLEAN) |
+| **M1** | Env setup, P3->sRGB WebP, D&C seam extractor, Q/R inpaint (F1–F4) | `sub_orch_m1_iter3` | **POLISH_PENDING_RECHECK** (`a959e79`) | 40/40 seams 100% approved (incl. G/H 7 seams & `V(2,1)`); `16/16` pytest PASS; AST PASS; `inpaint_board.py` visual polish applied (`318L`) — only `iter3_rev2` visual re-check of polished Q/R crop remaining |
+| **M2** | Pure `.cljc` schemas, D&C engine & 3-level game state machine (F5–F6) | `sub_orch_m2` | **DONE** (`5b65351`) | **5/5 UNANIMOUS PASS** (Auditor CLEAN, Rev1/Rev2/Chal1/Chal2 APPROVE); `26` tests / `146` assertions PASS; AST 5/5 PASS (0 warn) |
+| **M3** | Faithful SVG renderer + PNG previews (F7) | `sub_orch_m3` | **NEAR_DONE (4/5 PASS)** (`39e60c0`) | Iter 2: Auditor CLEAN, Rev1/Rev2/Chal2 APPROVE (only `iter2_chal1` interrupted by quota); `12` tests / `118` assertions PASS; AST 3/3 PASS (0 warn); Chromium RGB similarity `0.9618` |
+| **M4** | Faithful Three.js WebGL 3D renderer + PNG previews (F8) | `sub_orch_m4` | **WIP_ITER2** (`ddc3c1e`) | Iter 1 previews verified; Iter 2 interrupted mid-edit: `alphabet_webgl_geom.cljc` (`366L`) & `puzzle_render3d_mesh.cljs` (`278L`) updated, while `puzzle_render3d.cljs` (`^js` hints + `on-error` guard) & `alphabet_webgl_geom_test.cljc` (tray spacing threshold) still need Iter 2 finish + 5-agent gate |
+| **M5** | App integration, French UI, 3-level controls, audio, build (F9) | `sub_orch_m5` (TBD) | **PLANNED** | Ready to start once M4 Iter 2 finishes |
 | **M6** | E2E Tiers 1–4 pass + 3-level E2E coverage + Tier 5 hardening (F11) | `sub_orch_m6` (TBD) | **PLANNED** | Waiting on M5 + E2E |
 
 ### 4.2 Per-Worker Progress Entries
@@ -278,7 +280,7 @@ Produced by `src/game/alphabet_puzzle.cljc`; consumed read-only by M3 & M4:
   and confirmed Three.js `0.180.0` + SwiftShader WebGL2 + Pillow 13 + Babashka.
 - **Remaining**: None.
 
-#### E2E Track (`sub_orch_e2e`) — DONE (Committed in Checkpoint #1)
+#### E2E Track (`sub_orch_e2e`) — DONE (`dadffef`)
 - **Owned Files** (11 files, 3,075 lines total):
   - `e2e/serve_docs.py` (434L), `e2e/expected_data.py` (235L),
     `e2e/manifest_utils.py` (337L), `e2e/visual_utils.py` (167L),
@@ -287,89 +289,108 @@ Produced by `src/game/alphabet_puzzle.cljc`; consumed read-only by M3 & M4:
     `e2e/test_tier2_boundaries.py` (428L, 22 tests),
     `e2e/test_tier3_combinations.py` (212L, 10 tests),
     `e2e/test_tier4_scenarios.py` (222L, 6 tests).
-- **Completed**: Full 4-tier opaque-box E2E suite (65 tests total) with
-  Jekyll-free static `docs/` server, Babashka EDN parser, Pillow 13 pixel &
-  ICC verification, SwiftShader WebGL2 capture, and W3C audio/SFX spy.
 - **Verification Results**:
-  - `python3 e2e/serve_docs.py --self-test`: exit `0` (traversal/symlink/layout
-    blocking + MIME + `Cache-Control: no-store` verified).
+  - `python3 e2e/serve_docs.py --self-test`: exit `0`.
   - `python3 e2e/run_e2e.py --tier all --collect-only`: exit `0`, **65 tests**
     (`27 / 22 / 10 / 6`).
   - `check_code_limits.py --check e2e/`: exit `0` (**0 errors, 0 warnings**).
-  - 5-Agent Verification Gate: **UNANIMOUS PASS** (Reviewer 1 APPROVE 87/100,
-    Reviewer 2 APPROVE 93/100, Challenger 1 APPROVE, Challenger 2 APPROVE,
-    Forensic Auditor CLEAN; 16/16 EDN mutations and 6/6 broken WebP boards
-    verified to fail hard).
+  - 5-Agent Verification Gate: **UNANIMOUS PASS** (Simplicity 87 & 93, Auditor
+    CLEAN).
 - **Remaining**: Add `:intermediate` level E2E assertions during M6.
 
-#### Milestone M1 (`sub_orch_m1` -> `sub_orch_m1_resume` -> `sub_orch_m1_iter3`) — IN_PROGRESS
+#### Milestone M1 (`sub_orch_m1` -> `sub_orch_m1_resume` -> `sub_orch_m1_iter3`) — POLISH_PENDING_RECHECK (`a959e79`)
 - **Owned Files**:
-  - `scripts/extract_alphabet_puzzle.py`
-  - `scripts/inpaint_board.py` (optional modular helper for Q/R inpainting)
-  - `scripts/test_extract_alphabet_puzzle.py`
-  - `docs/assets/puzzles/alphabet-board.webp`
-  - `docs/assets/puzzles/alphabet-puzzle.edn`
-  - Host env (not tracked in repo): `~/.m2/settings.xml`
-- **Completed (Iterations 1–2 Baseline — Snapshot Included in Checkpoint #1)**:
-  - Configured Maven Central Aliyun mirror, `npm install`, `cljs-components`
-    styles, SQLite WASM copy, and verified baseline `npm test` (`110` CLJ +
-    `176` CLJS assertions passing).
-  - Built genuine recursive Grid-BSP D&C seam extractor in
-    `scripts/extract_alphabet_puzzle.py` and generated valid `2048x2048` sRGB
-    `alphabet-board.webp` and `alphabet-puzzle.edn` (25 pieces, 26 letters, 40
-    seams, `:puzzle/split-tree`, V/W shared on `:p-4-1`).
-  - Iteration 2 Gate Results: Forensic Auditor **CLEAN** (zero hardcoding,
-    40/40 flip/rot equivariance, synthetic 2x2 PASS), Reviewer 1 **APPROVE**
-    (89/100; 11/11 pytest, `check_code_limits.py` PASS), both Iter 1 blockers
-    (`H(0,2)`, `H(1,0)`) fixed to ~1–2px (39/40 seams clean).
-- **Remaining (Active in `sub_orch_m1_iter3` — Will Be Committed Next)**:
-  - Fix `V(2,1)` (Lion) arc-length normalization regression (`d / arc_len`).
-  - Fix G & H cuts (`H(0,1)` right-lobe chord, `V(1,1)` lower tab lobe bevel)
-    and visually verify all 7 G/H seams (`H(0,1)`, `H(0,2)`, `V(1,0)`,
-    `V(1,1)`, `V(1,2)`, `H(1,1)`, `H(1,2)`) plus `V(2,1)`.
-  - Inpaint the torn cardboard around Q/R `(3,1)`/`(3,2)` on exported
-    `docs/assets/puzzles/alphabet-board.webp` only (tracing remains strictly on
-    raw `IMG_2934.HEIC`) and produce zoomed before/after proof crops.
-  - Keep `scripts/extract_alphabet_puzzle.py` comfortably under 500 lines and
-    pass full 5-agent M1 Iteration 3 Verification Gate.
+  - `scripts/extract_alphabet_puzzle.py` (493L, AST PASS)
+  - `scripts/inpaint_board.py` (318L, AST PASS)
+  - `scripts/test_extract_alphabet_puzzle.py` (494L, AST PASS)
+  - `docs/assets/puzzles/alphabet-board.webp` (`2048x2048` sRGB, Q/R restored)
+  - `docs/assets/puzzles/alphabet-puzzle.edn` (locked SHA `de0d60b6...`, 25
+    pieces, 26 letters, 40 seams, `:puzzle/split-tree`)
+- **Completed**:
+  - Fixed `V(2,1)` (Lion) via arc-length-normalized barrier scoring
+    (`d / arc_len`) and fixed all G & H seams (`H(0,1)`, `V(1,1)`, plus all 7
+    G/H seams verified at 3x/5x zoom).
+  - **40/40 seams 100% approved** across all 5 Iteration 3 verifiers
+    (`iter3_audit` CLEAN, `iter3_rev1` APPROVE, `iter3_chal1` APPROVE,
+    `iter3_chal2` APPROVE, `iter3_rev2` approved seams/EDN with Simplicity
+    `90/100` on extractor).
+  - Built deterministic `scripts/inpaint_board.py` (keeps raw photo tracing
+    untouched; restores torn Q/R cardboard on `alphabet-board.webp` only) and
+    applied `iter3_worker_qr_polish` visual refinements (`290L -> 318L`,
+    regenerated `alphabet-board.webp`).
+  - Live verification (`2026-12-28`): `uv run ... pytest -q scripts/test_extract_alphabet_puzzle.py` -> **16 passed**; AST checks PASS on all 3 Python files.
+- **Remaining (to close M1)**:
+  - Visually verify the polished `alphabet-board.webp` Q/R crop (`iter3_rev2`
+    re-check after `iter3_worker_qr_polish` was interrupted right after writing
+    the updated WebP). Do **not** modify `extract_alphabet_puzzle.py` or
+    `alphabet-puzzle.edn`.
 
-#### Milestone M2 (`sub_orch_m2`) — IN_PROGRESS
-- **Owned Files**:
-  - `src/game/alphabet_schema.cljc`
-  - `src/game/alphabet_split.cljc`
-  - `src/game/alphabet_puzzle.cljc`
-  - `test/game/alphabet_split_test.cljc`
-  - `test/game/alphabet_puzzle_test.cljc`
-- **Completed**: Initialized Iteration 1; 3 parallel Explorers inspecting
-  manifest schema, `.cljc` conventions, and 3-level game rules.
-- **Remaining**: Implement Malli schemas, pure recursive Grid-BSP D&C splitter,
-  3-level (`:discovery`/`:intermediate`/`:challenge`) puzzle state machine,
-  `clojure.test.check` PBT tests, and pass 5-agent Verification Gate.
+#### Milestone M2 (`sub_orch_m2`) — DONE (`5b65351`)
+- **Owned Files** (all 5 PASS AST with 0 errors / 0 warnings):
+  - `src/game/alphabet_schema.cljc` (231L)
+  - `src/game/alphabet_split.cljc` (493L)
+  - `src/game/alphabet_puzzle.cljc` (426L)
+  - `test/game/alphabet_split_test.cljc` (239L)
+  - `test/game/alphabet_puzzle_test.cljc` (342L)
+- **Completed**:
+  - Malli open-map schemas, pure `.cljc` recursive Grid-BSP D&C splitter with
+    polygon area / CCW winding / partition conservation & complementarity
+    checks, and full 3-level (`:discovery`, `:intermediate`, `:challenge`)
+    state machine with `clojure.test.check` + `malli.generator` PBT.
+  - **5/5 UNANIMOUS PASS** (`iter2_audit` CLEAN, `iter2_rev1` APPROVE,
+    `iter2_rev2` APPROVE, `iter2_chal1` APPROVE, `iter2_chal2` APPROVE).
+  - Live JVM test verification (`2026-12-28`): `26` tests / `146` assertions
+    passing (`0` failures, `0` errors).
+- **Remaining**: Register test namespaces in `shadow-cljs.edn` during M5.
 
-#### Milestone M3 — SVG Renderer (`sub_orch_m3`) — IN_PROGRESS
-- **Owned Files**:
-  - `src/game/alphabet_svg.cljc`
-  - `src/app/puzzle_svg.cljs`
-  - `test/game/alphabet_svg_test.cljc`
-- **Completed**: Initialized Iteration 1; 3 parallel Explorers inspecting
-  manifest contours, Reagent SVG patterns, and visual fidelity requirements.
-- **Remaining**: Implement pure SVG Hiccup `<clipPath>`/bevel/overlay builder,
-  Reagent pointer-capture board component, unit/PBT tests, PNG render previews,
-  and pass 5-agent Verification Gate.
+#### Milestone M3 — SVG Renderer (`sub_orch_m3`) — NEAR_DONE (`39e60c0`)
+- **Owned Files** (all 3 PASS AST with 0 errors / 0 warnings):
+  - `src/game/alphabet_svg.cljc` (495L)
+  - `src/app/puzzle_svg.cljs` (258L)
+  - `test/game/alphabet_svg_test.cljc` (290L)
+- **Completed**:
+  - Pure `.cljc` SVG Hiccup `<clipPath>` / die-cut rim / glossy bevel / ghost
+    hint / 24-cut D&C split-tree overlay renderer + Reagent 2 `r/with-let`
+    pointer-capture interactive board adapter (with Frame-0 tray drag fix and
+    4-decimal precision).
+  - Rendered and verified 4 real Playwright Chromium PNG previews (RGB
+    histogram similarity vs `alphabet-board.webp`: `0.9618`).
+  - **4/5 Iter 2 Verifiers PASS**: `iter2_audit` CLEAN, `iter2_rev1` APPROVE,
+    `iter2_rev2` APPROVE, `iter2_chal2` APPROVE (`iter2_chal1` interrupted by
+    quota before writing verdict).
+  - Live JVM test verification (`2026-12-28`): `12` tests / `118` assertions
+    passing (`0` failures, `0` errors).
+- **Remaining**: Run final `iter2_chal1` verification check (optional sanity)
+  and wire into M5 (`views/puzzle.cljs` + `shadow-cljs.edn`).
 
-#### Milestone M4 — WebGL 3D Renderer (`sub_orch_m4`) — IN_PROGRESS
-- **Owned Files**:
-  - `src/game/alphabet_webgl_geom.cljc`
-  - `src/app/puzzle_render3d_mesh.cljs`
-  - `src/app/puzzle_render3d.cljs`
-  - `test/game/alphabet_webgl_geom_test.cljc`
-- **Completed**: Initialized Iteration 1; 3 parallel Explorers inspecting
-  manifest contours, existing `game_render3d.cljs` Three.js `0.180.0` patterns,
-  and geometry/UV/extrusion requirements.
-- **Remaining**: Implement `.cljc` WebGL coordinate/UV math, Three.js
-  `ExtrudeGeometry` glossy-top/cardboard-side meshes, raycast drag/lift +
-  `:angled`/`:top` cameras + `preserveDrawingBuffer: true` + `webglcontextlost`
-  fallback, unit/PBT tests, PNG render previews, and pass 5-agent Gate.
+#### Milestone M4 — WebGL 3D Renderer (`sub_orch_m4`) — WIP_ITER2 (`ddc3c1e`)
+- **Owned Files** (all 4 PASS AST limits):
+  - `src/game/alphabet_webgl_geom.cljc` (366L)
+  - `src/app/puzzle_render3d_mesh.cljs` (278L)
+  - `src/app/puzzle_render3d.cljs` (337L)
+  - `test/game/alphabet_webgl_geom_test.cljc` (193L)
+- **Completed**:
+  - Implemented Three.js `0.180.0` `ExtrudeGeometry` 3D cardboard piece meshes
+    (glossy sRGB top + `#8d7b60` matte sides + `#9e6f41` wood tabletop +
+    `PCFSoftShadowMap` + 6-depth D&C split-tree 3D ribbons + `:angled`/`:top`
+    cameras) and verified 4 SwiftShader WebGL2 preview PNGs in Iteration 1.
+  - Started Iteration 2 remediation for Iter 1 verifier findings (`iter1_rev1`,
+    `iter1_rev2`, `iter1_chal1`); updated `alphabet_webgl_geom.cljc` (tighter
+    tray slot layout & mobile camera aspect handling) and
+    `puzzle_render3d_mesh.cljs` (`^js` Closure hints) before quota stop.
+- **Remaining (exact pickup items for M4 Iteration 2)**:
+  1. Finish `src/app/puzzle_render3d.cljs`: add `^js` Closure type hints on all
+     Three.js / DOM receivers (`renderer`, `hits`, `materials`, `canvas`,
+     `host-el`, `mesh`) for `:advanced` release safety, add a `disposed?` guard
+     on async callbacks, and fix `make-board-texture!` `on-error` callback so
+     `data-webgl-ready="true"` is **not** set on texture load failure.
+  2. Update `test/game/alphabet_webgl_geom_test.cljc`: align
+     `tray-slots-non-overlapping-test` minimum spacing assertion with the new
+     compact tray layout in `alphabet_webgl_geom.cljc` (currently fails with
+     39 assertions because test still expects `>= 1.9` while new grid spacing
+     is `1.56` x `1.23`), and add mobile `390x844` NDC camera-framing test.
+  3. Re-run `clojure -X:test` (verify 0 failures across all 158 tests), re-render
+     SwiftShader WebGL2 previews, and complete M4's 5-agent verification gate.
 
 #### Milestone M5 — App Integration, UI & Audio — PLANNED
 - **Owned Files**: `src/app/views/puzzle.cljs`,
@@ -377,9 +398,11 @@ Produced by `src/game/alphabet_puzzle.cljc`; consumed read-only by M3 & M4:
   `src/app/core.cljs`, `src/app/views/home.cljs`, `src/app/views/parent.cljs`,
   `src/app/keyboard.cljs`, `docs/assets/app.css`, `docs/sw.js`,
   `shadow-cljs.edn`, `test/app/core_test.cljs`.
-- **Remaining**: Wire `:puzzle` route, 3-level French UI controls, WebGL/SVG/
-  Side-by-Side sync, French alphabet MP3s + SFX, keyboard scoping, register
-  M2/M3/M4/M5 test namespaces in `shadow-cljs.edn`, full app build & SSR tests.
+- **Remaining**: Wire `:puzzle` route, 3-level French UI controls
+  (`:discovery`, `:intermediate`, `:challenge`), WebGL / SVG / Side-by-Side
+  switcher, French alphabet MP3s + `app.sfx`, keyboard scoping, register
+  M2/M3/M4/M5 test namespaces in `shadow-cljs.edn`, full `npm run build:pages`
+  (`:advanced` release) & Reagent SSR tests.
 
 #### Milestone M6 — Final E2E Pass & Tier 5 Hardening — PLANNED
 - **Owned Files**: E2E 3-level coverage extension + Tier 5 adversarial tests +
@@ -393,7 +416,12 @@ Produced by `src/game/alphabet_puzzle.cljc`; consumed read-only by M3 & M4:
 | Checkpoint | Branch | Commit SHA | Included Work | Notes |
 |---|---|---|---|---|
 | Base | `main` | `786d926` | Upstream `gaming-learning` baseline | Pre-alphabet-puzzle trunk |
-| #1 (Initial) | `feat/alphabet-puzzle` | *(this commit — see `git log -n 1`)* | `docs/ALPHABET_PUZZLE_PROGRESS.md`, E2E Track (`e2e/` 11 files, 65 tests, 5/5 PASS), and M1 Iter 2 baseline snapshot (`scripts/extract_alphabet_puzzle.py`, `scripts/test_extract_alphabet_puzzle.py`, `docs/assets/puzzles/alphabet-board.webp`, `docs/assets/puzzles/alphabet-puzzle.edn`) | M1 Iter 3 (G/H + `V(2,1)` + Q/R inpainting) & M2/M3/M4 in progress; next checkpoints will append exact SHAs |
+| #1 | `feat/alphabet-puzzle` | `dadffef` | `docs/ALPHABET_PUZZLE_PROGRESS.md`, E2E Track (`e2e/` 11 files, 65 tests, 5/5 PASS), and M1 baseline snapshot | Initial resumable checkpoint |
+| #2 (M1) | `feat/alphabet-puzzle` | `a959e79` | `scripts/extract_alphabet_puzzle.py`, `scripts/inpaint_board.py`, `scripts/test_extract_alphabet_puzzle.py`, `docs/assets/puzzles/alphabet-board.webp` | 40/40 seams approved (G/H & Lion fixed); Q/R inpainting polished; `16/16` pytest PASS |
+| #3 (M2) | `feat/alphabet-puzzle` | `5b65351` | `src/game/alphabet_{schema,split,puzzle}.cljc`, `test/game/alphabet_{split,puzzle}_test.cljc` | **M2 DONE — 5/5 PASS** (`26` tests / `146` assertions) |
+| #4 (M3) | `feat/alphabet-puzzle` | `39e60c0` | `src/game/alphabet_svg.cljc`, `src/app/puzzle_svg.cljs`, `test/game/alphabet_svg_test.cljc` | **M3 4/5 Iter 2 PASS** (`12` tests / `118` assertions; SVG similarity `0.9618`) |
+| #5 (M4 WIP) | `feat/alphabet-puzzle` | `ddc3c1e` | `src/game/alphabet_webgl_geom.cljc`, `src/app/puzzle_render3d{_mesh,}.cljs`, `test/game/alphabet_webgl_geom_test.cljc` | M4 Iter 2 WIP snapshot (finish `puzzle_render3d.cljs` + test spacing update next) |
+| #6 (Ledger) | `feat/alphabet-puzzle` | *(this commit — see `git log -n 1`)* | `docs/ALPHABET_PUZZLE_PROGRESS.md` | Full M1–M4 checkpoint ledger & pickup guide |
 
 ---
 
@@ -406,22 +434,28 @@ Run from the repository root (`gaming-learning/`):
 npm install
 npm run build:app
 
-# 2. Run Clojure (JVM) and ClojureScript (Node) unit & property-based tests
+# 2. Run targeted Clojure (JVM) unit & PBT tests (M2 + M3 currently 100% green)
+clojure -X:test :nses '[game.alphabet-split-test game.alphabet-puzzle-test game.alphabet-svg-test]'
+
+# 3. Full JVM + Node CLJS test suite (after completing M4 Iter 2 test update)
 clojure -X:test
 npm test
 
-# 3. Verify M1 extraction artifacts & Python extractor tests
-python3 -m py_compile scripts/extract_alphabet_puzzle.py scripts/test_extract_alphabet_puzzle.py
+# 4. Verify M1 extraction & Q/R inpainting artifacts + 16-test pytest suite
+uv run --with pytest --with hypothesis --with pillow-heif --with pillow \
+  --with numpy --with opencv-python-headless --with scipy --with shapely \
+  --with cytoolz pytest -q scripts/test_extract_alphabet_puzzle.py
 bb -e '(let [m (clojure.edn/read-string (slurp "docs/assets/puzzles/alphabet-puzzle.edn"))] (assert (= 25 (count (:puzzle/pieces m)))) (assert (= 26 (count (:puzzle/letters m)))) (assert (= 40 (count (:puzzle/edges m)))) (println "EDN OK"))'
 python3 -c 'from PIL import Image; im = Image.open("docs/assets/puzzles/alphabet-board.webp"); assert im.size == (2048, 2048); print("WEBP OK:", im.size, im.mode)'
 
-# 4. Verify E2E harness, collection (65 tests), and full 4-tier E2E execution (once M5 is integrated)
+# 5. Verify E2E harness, collection (65 tests), and full 4-tier E2E execution (once M5 is integrated)
 python3 e2e/serve_docs.py --self-test
 python3 e2e/run_e2e.py --tier all --collect-only
 python3 e2e/run_e2e.py --tier all
 
-# 5. Enforce AST & readability code limits (<=20L/fn, <=500L/file, anti-golfing)
-python3 /home/antigravity/davidpham87/ai-agents-plugins/hooks/check_code_limits.py --check e2e/
-python3 /home/antigravity/davidpham87/ai-agents-plugins/hooks/check_code_limits.py --check scripts/extract_alphabet_puzzle.py
-python3 /home/antigravity/davidpham87/ai-agents-plugins/hooks/check_code_limits.py --check scripts/test_extract_alphabet_puzzle.py
+# 6. Enforce AST & readability code limits (<=20L/fn, <=500L/file; one path per invocation)
+for f in scripts/extract_alphabet_puzzle.py scripts/inpaint_board.py scripts/test_extract_alphabet_puzzle.py \
+         src/game/alphabet_*.cljc src/app/puzzle_*.cljs test/game/alphabet_*_test.cljc; do
+  python3 /home/antigravity/davidpham87/ai-agents-plugins/hooks/check_code_limits.py --check "$f"
+done
 ```
