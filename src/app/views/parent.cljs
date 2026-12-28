@@ -94,22 +94,22 @@
        "Effets sonores : activés"
        "Effets sonores : coupés")]]])
 
+(defn- section-link-btn [label section]
+  [button/button {:skin config/component-skin :variant :tonal :size :sm
+                  :class "app-button secondary"
+                  :on-click #(do (st/set-section! section)
+                                 (st/close-parent-modal!))}
+   label])
+
 (defn- parent-links []
   [card/card {:skin config/component-skin :class "app-status parent-links"}
    [:h3 "Documentation et aperçu"]
    [:div.rules-actions
     [:a.app-button.secondary {:href "./docs/"} "Documentation"]
     [:a.app-button.secondary {:href "./docs/cli/"} "CLI"]
-    [button/button {:skin config/component-skin :variant :tonal :size :sm
-                    :class "app-button secondary"
-                    :on-click #(do (st/set-section! :games)
-                                   (st/close-parent-modal!))}
-     "Jouer à Blocs 3D"]
-    [button/button {:skin config/component-skin :variant :tonal :size :sm
-                    :class "app-button secondary"
-                    :on-click #(do (st/set-section! :learning)
-                                   (st/close-parent-modal!))}
-     "Retour aux leçons"]]])
+    [section-link-btn "Jouer au Puzzle Alphabet" :puzzle]
+    [section-link-btn "Jouer à Blocs 3D" :games]
+    [section-link-btn "Retour aux leçons" :learning]]])
 
 (defn- unlocked-content [current-theme state]
   [:div.parent-content {:data-parent-unlocked "true"}

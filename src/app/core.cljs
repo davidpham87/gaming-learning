@@ -8,6 +8,7 @@
             [app.views.lesson :as lesson-views]
             [app.views.math :as math-views]
             [app.views.parent :as parent]
+            [app.views.puzzle :as puzzle-views]
             [app.views.toybox :as toybox-views]
             [cljs-components.style.core :as style]
             [cljs-components.style.semantic-css]
@@ -102,7 +103,12 @@
     :games [game-views/game-view state]
     :toybox [toybox-views/toybox-view state]
     :math [math-views/math-practice-view state]
+    :puzzle [puzzle-views/puzzle-view state]
     [learning-section state]))
+
+(defn- show-kid-header? [state]
+  (not (or (:immersive? state)
+           (= :puzzle (:active-section state)))))
 
 (defn app
   ([] (app @(rf/subscribe [::theme/current]) @st/practice-state))
@@ -113,14 +119,15 @@
       [app-header state]
       [layout/main {:skin config/component-skin :id "main-content"
                     :tabIndex -1 :class "app-main kid-main"}
-       (when-not immersive? [home/kid-home-header state])
+       (when (show-kid-header? state) [home/kid-home-header state])
        [main-section state]]
       [:div#app-announcer.sr-only {:role "status" :aria-live "polite"
                                    :aria-atomic "true"}
        (:announcement state)]
       [:footer.app-footer {:inert (when immersive? true)}
        [:span "Gaming Learning · hors ligne"]
-       [:button.footer-parent-link {:type "button" :on-click st/open-parent-modal!}
+       [:button.footer-parent-link {:type "button"
+                                    :on-click st/open-parent-modal!}
         "Espace parents"]]
       [parent/parent-dialog current-theme state]])))
 

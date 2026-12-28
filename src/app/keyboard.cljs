@@ -23,13 +23,17 @@
           (playback/retry-and-answer! cid :choice ex-key)
           (playback/answer! cid :choice ex-key))))))
 
-(defn- handle-keydown! [event]
+(defn- learning-key-ready? [state ^js event]
+  (and (= :ready (:status state))
+       (= :learning (:active-section state))
+       (not (:parent-modal-open? state))
+       (not (ignored-target? event))
+       (not (or (.-metaKey event) (.-ctrlKey event) (.-altKey event)))))
+
+(defn- handle-keydown! [^js event]
   (let [state @st/practice-state
         key (.-key event)]
-    (when (and (= :ready (:status state))
-               (not (:parent-modal-open? state))
-               (not (ignored-target? event))
-               (not (or (.-metaKey event) (.-ctrlKey event) (.-altKey event))))
+    (when (learning-key-ready? state event)
       (cond
         (and (= "Escape" key) (:immersive? state))
         (playback/exit-immersive!)
