@@ -1,0 +1,337 @@
+(ns app.puzzle-render3d
+  "Thin Three.js 0.180.0 WebGL lifecycle and raycast interaction adapter."
+  (:require ["three" :as three]
+            [app.puzzle-render3d-mesh :as mesh3d]
+            [game.alphabet-webgl-geom :as geom]))
+
+(defn- reduced-motion? []
+  (and (exists? js/window)
+       (fn? (.-matchMedia js/window))
+       (.-matches (.matchMedia js/window "(prefers-reduced-motion: reduce)"))))
+
+(defn- host-dimensions [^js host-el]
+  (let [w (or (.-clientWidth host-el) 0)
+        h (or (.-clientHeight host-el) 0)]
+    [(if (pos? w) w 640)
+     (if (pos? h) h 480)]))
+
+(defn- create-renderer []
+  (let [^js renderer (three/WebGLRenderer.
+                      #js {:antialias true
+                           :alpha false
+                           :preserveDrawingBuffer true
+                           :powerPreference "high-performance"})
+        dpr (min 2 (or (and (exists? js/window) (.-devicePixelRatio js/window))
+                       1))]
+    (.setPixelRatio renderer dpr)
+    (set! (.-outputColorSpace renderer) three/SRGBColorSpace)
+    (set! (.-toneMapping renderer) three/NeutralToneMapping)
+    (set! (.-toneMappingExposure renderer) 1.03)
+    (set! (.-enabled (.-shadowMap renderer)) true)
+    (set! (.-type (.-shadowMap renderer)) three/PCFSoftShadowMap)
+    renderer))
+
+(defn- configure-canvas! [^js canvas preset]
+  (.setAttribute canvas "data-puzzle-webgl" "true")
+  (.setAttribute canvas "data-webgl-ready" "false")
+  (.setAttribute canvas "data-camera-preset" (name preset))
+  (set! (.-width (.-style canvas)) "100%")
+  (set! (.-height (.-style canvas)) "100%")
+  (set! (.-display (.-style canvas)) "block")
+  (set! (.-touchAction (.-style canvas)) "none"))
+
+(defn- apply-camera! [^js camera preset aspect]
+  (let [{:keys [position target up fov near far]}
+        (geom/camera-params preset aspect)
+        [px py pz] position
+        [tx ty tz] target
+        [ux uy uz] up]
+    (set! (.-fov camera) fov)
+    (set! (.-aspect camera) aspect)
+    (set! (.-near camera) near)
+    (set! (.-far camera) far)
+    (.set (.-up camera) ux uy uz)
+    (.set (.-position camera) px py pz)
+    (.lookAt camera tx ty tz)
+    (.updateProjectionMatrix camera)))
+
+(defn- render-now! [ctx]
+  (when (and (not @(:disposed? ctx))
+             (not @(:context-lost? ctx)))
+    (let [^js renderer (:renderer ctx)
+          ^js scene (:scene ctx)
+          ^js camera (:camera ctx)]
+      (.render renderer scene camera))))
+
+(defn- schedule-render! [ctx]
+  (when (and (not @(:disposed? ctx))
+             (not @(:context-lost? ctx))
+             (nil? @(:raf-id ctx)))
+    (reset! (:raf-id ctx)
+            (js/requestAnimationFrame
+             (fn [_]
+               (reset! (:raf-id ctx) nil)
+               (render-now! ctx))))))
+
+(defn- apply-piece-transform! [^js mesh mats xf]
+  (let [[px py pz] (:position xf)
+        s (double (:scale xf))
+        side-mat (if (:highlighted? xf) (:side-highlight mats) (:side mats))
+        ^js mat-arr (.-material mesh)]
+    (.set (.-position mesh) px py pz)
+    (set! (.-y (.-rotation mesh)) (double (:rotation-y xf)))
+    (.setScalar (.-scale mesh) s)
+    (when (and mat-arr (not= (aget mat-arr 1) side-mat))
+      (aset mat-arr 1 side-mat))))
+
+(defn- sync-pieces! [ctx state]
+  (let [manifest (:manifest ctx)
+        board (:puzzle/board manifest)
+        state-pieces (:puzzle/pieces state)
+        meshes (:piece-meshes ctx)
+        mats (:materials ctx)
+        cfg (:config ctx)]
+    (doseq [mp (:puzzle/pieces manifest)]
+      (when-let [mesh (get meshes (:piece/id mp))]
+        (let [sp (get state-pieces (:piece/id mp))
+              xf (geom/piece-world-transform board mp sp state cfg)]
+          (apply-piece-transform! mesh mats xf))))))
+
+(defn- sync-overlays! [ctx state]
+  (let [^js ghost (:ghost-mesh ctx)
+        ^js split-group (:split-group ctx)]
+    (set! (.-visible ghost) (boolean (:puzzle/show-hints? state)))
+    (set! (.-visible split-group) (boolean (:puzzle/show-split-tree? state)))))
+
+(defn- set-camera-preset-impl! [ctx preset]
+  (let [norm (if (= preset :top) :top :angled)
+        ^js canvas (:canvas ctx)
+        [w h] (host-dimensions (:host-el ctx))
+        aspect (/ (double w) (double (max 1 h)))]
+    (reset! (:camera-preset ctx) norm)
+    (.setAttribute canvas "data-camera-preset" (name norm))
+    (apply-camera! (:camera ctx) norm aspect)
+    (render-now! ctx)))
+
+(defn- sync-state! [ctx state]
+  (when (and state (not @(:disposed? ctx)))
+    (reset! (:state ctx) state)
+    (let [wanted (:puzzle/camera-preset state)]
+      (when (and wanted (not= wanted @(:camera-preset ctx)))
+        (set-camera-preset-impl! ctx wanted)))
+    (sync-pieces! ctx state)
+    (sync-overlays! ctx state)
+    (render-now! ctx)
+    (when-not (reduced-motion?)
+      (schedule-render! ctx))))
+
+(defn- pointer->ndc [^js canvas ^js e ^js out-vec2]
+  (let [rect (.getBoundingClientRect canvas)
+        w (max 1.0 (.-width rect))
+        h (max 1.0 (.-height rect))
+        nx (- (* 2.0 (/ (- (.-clientX e) (.-left rect)) w)) 1.0)
+        ny (- 1.0 (* 2.0 (/ (- (.-clientY e) (.-top rect)) h)))]
+    (.set out-vec2 nx ny)
+    out-vec2))
+
+(defn- raycast-plane [ctx ^js e elevation]
+  (let [^js raycaster (:raycaster ctx)
+        ^js ndc (pointer->ndc (:canvas ctx) e (:ndc ctx))
+        ^js plane (:drag-plane ctx)
+        ^js hit (:hit-vec ctx)]
+    (.setFromCamera raycaster ndc (:camera ctx))
+    (.setComponents plane 0.0 1.0 0.0 (- (double elevation)))
+    (when (.intersectPlane (.-ray raycaster) plane hit)
+      (geom/world->board-px (:puzzle/board (:manifest ctx))
+                            [(.-x hit) (.-y hit) (.-z hit)]
+                            (:config ctx)))))
+
+(defn- interactive-meshes [ctx]
+  (let [state-pieces (:puzzle/pieces @(:state ctx))]
+    (clj->js
+     (keep (fn [[pid mesh]]
+             (when (not= :placed (get-in state-pieces [pid :piece/status]))
+               mesh))
+           (:piece-meshes ctx)))))
+
+(defn- handle-pointer-down! [ctx ^js e]
+  (let [^js raycaster (:raycaster ctx)
+        ndc (pointer->ndc (:canvas ctx) e (:ndc ctx))
+        _ (.setFromCamera raycaster ndc (:camera ctx))
+        hits (.intersectObjects raycaster (interactive-meshes ctx) false)
+        state @(:state ctx)]
+    (if (pos? (.-length hits))
+      (let [^js obj (.-object (aget hits 0))
+            pid (keyword (.-pieceId (.-userData obj)))
+            elev (:elevation/dragging (:config ctx))
+            bpt (raycast-plane ctx e elev)]
+        (reset! (:drag-pointer ctx) (.-pointerId e))
+        (try (.setPointerCapture (:canvas ctx) (.-pointerId e))
+             (catch :default _))
+        (when-let [cb (:on-pick (:callbacks ctx))] (cb pid bpt)))
+      (when (:puzzle/selected-id state)
+        (when-let [bpt (raycast-plane ctx e 0.0)]
+          (when-let [slot (geom/nearest-slot-id (:manifest ctx) bpt)]
+            (when-let [cb (:on-slot-click (:callbacks ctx))] (cb slot))))))))
+
+(defn- handle-pointer-move! [ctx ^js e]
+  (when (and (some? @(:drag-pointer ctx))
+             (= (.-pointerId e) @(:drag-pointer ctx)))
+    (when-let [bpt (raycast-plane ctx e (:elevation/dragging (:config ctx)))]
+      (when-let [cb (:on-move (:callbacks ctx))]
+        (cb bpt)))))
+
+(defn- handle-pointer-up! [ctx ^js e]
+  (when (and (some? @(:drag-pointer ctx))
+             (= (.-pointerId e) @(:drag-pointer ctx)))
+    (reset! (:drag-pointer ctx) nil)
+    (try (.releasePointerCapture (:canvas ctx) (.-pointerId e))
+         (catch :default _))
+    (when-let [cb (:on-drop (:callbacks ctx))]
+      (cb))))
+
+(defn- handle-context-lost! [ctx ^js e]
+  (.preventDefault e)
+  (reset! (:context-lost? ctx) true)
+  (.setAttribute (:canvas ctx) "data-webgl-ready" "false")
+  (when-let [id @(:raf-id ctx)]
+    (js/cancelAnimationFrame id)
+    (reset! (:raf-id ctx) nil))
+  (when-let [cb (:on-context-lost (:callbacks ctx))]
+    (cb)))
+
+(defn- handle-context-restored! [ctx _]
+  (when-not @(:disposed? ctx)
+    (reset! (:context-lost? ctx) false)
+    (doseq [^js tex (:textures ctx)]
+      (when tex (set! (.-needsUpdate tex) true)))
+    (render-now! ctx)
+    (.setAttribute (:canvas ctx) "data-webgl-ready" "true")))
+
+(defn- attach-listeners! [ctx]
+  (let [^js canvas (:canvas ctx)
+        pairs [["pointerdown" #(handle-pointer-down! ctx %)]
+               ["pointermove" #(handle-pointer-move! ctx %)]
+               ["pointerup" #(handle-pointer-up! ctx %)]
+               ["pointercancel" #(handle-pointer-up! ctx %)]
+               ["webglcontextlost" #(handle-context-lost! ctx %)]
+               ["webglcontextrestored" #(handle-context-restored! ctx %)]]]
+    (doseq [[ev handler] pairs]
+      (.addEventListener canvas ev handler))
+    pairs))
+
+(defn- attach-resize-observer! [ctx]
+  (when (exists? js/ResizeObserver)
+    (let [on-resize (fn [_]
+                      (when-not @(:disposed? ctx)
+                        (let [[w h] (host-dimensions (:host-el ctx))
+                              aspect (/ (double w) (double (max 1 h)))]
+                          (.setSize (:renderer ctx) w h false)
+                          (apply-camera! (:camera ctx) @(:camera-preset ctx)
+                                         aspect)
+                          (render-now! ctx))))
+          ^js ro (js/ResizeObserver. on-resize)]
+      (.observe ro (:host-el ctx))
+      ro)))
+
+(defn- dispose-resources! [ctx]
+  (doseq [^js obj @(:disposables ctx)]
+    (when (and obj (fn? (.-dispose obj))) (.dispose obj)))
+  (doseq [[_ ^js mat] (:materials ctx)]
+    (when (and mat (fn? (.-dispose mat))) (.dispose mat)))
+  (doseq [^js tex (:textures ctx)]
+    (when (and tex (fn? (.-dispose tex))) (.dispose tex)))
+  (when-let [^js k (:key (:lights ctx))]
+    (when-let [^js sm (.-map (.-shadow k))]
+      (.dispose sm))))
+
+(defn- dispose-ctx! [ctx]
+  (when-not @(:disposed? ctx)
+    (reset! (:disposed? ctx) true)
+    (when-let [id @(:raf-id ctx)]
+      (js/cancelAnimationFrame id)
+      (reset! (:raf-id ctx) nil))
+    (when-let [^js ro (:resize-observer ctx)] (.disconnect ro))
+    (let [^js canvas (:canvas ctx)]
+      (.setAttribute canvas "data-webgl-ready" "false")
+      (doseq [[ev handler] (:listeners ctx)]
+        (.removeEventListener canvas ev handler))
+      (dispose-resources! ctx)
+      (.dispose (:renderer ctx))
+      (when (= (.-parentNode canvas) (:host-el ctx))
+        (.removeChild (:host-el ctx) canvas)))))
+
+(defn- make-scene-objects [renderer manifest opts cfg disposables]
+  (let [^js scene (three/Scene.)
+        board (:puzzle/board manifest)
+        url (or (:board-image-url opts) (:board/image-url board))
+        wood-tex (mesh3d/make-wood-texture renderer (:board/table-hex board))
+        ready-cb (:on-texture-ready opts)
+        board-tex (mesh3d/make-board-texture! renderer url ready-cb ready-cb)
+        mats (mesh3d/make-materials board board-tex wood-tex)
+        lights (mesh3d/add-studio-lights! scene)
+        table-info (mesh3d/build-table-and-board! scene mats cfg disposables)
+        meshes (mesh3d/build-piece-meshes! scene manifest mats cfg disposables)
+        split-grp (mesh3d/build-split-tree-group! scene manifest cfg
+                                                  disposables)]
+    (set! (.-background scene) (three/Color. (or (:board/table-hex board)
+                                                 "#9e6f41")))
+    {:scene scene :materials mats :textures [board-tex wood-tex]
+     :lights lights :ghost-mesh (:ghost-mesh table-info)
+     :piece-meshes meshes :split-group split-grp}))
+
+(defn- mark-webgl-ready! [ctx]
+  (when (and (not @(:disposed? ctx)) (not @(:context-lost? ctx)))
+    (set! (.-needsUpdate (:top (:materials ctx))) true)
+    (set! (.-needsUpdate (:ghost (:materials ctx))) true)
+    (render-now! ctx)
+    (.setAttribute (:canvas ctx) "data-webgl-ready" "true")))
+
+(defn- build-base-ctx [^js host-el opts]
+  (let [cfg (geom/merge-config (:config opts))
+        init-state (:state opts)
+        preset (or (:puzzle/camera-preset init-state) :angled)
+        [w h] (host-dimensions host-el)
+        ^js renderer (create-renderer)
+        ^js camera (three/PerspectiveCamera. 42.0 (/ (double w) (max 1.0 h))
+                                             0.1 120.0)]
+    {:host-el host-el :renderer renderer :canvas (.-domElement renderer)
+     :camera camera :manifest (:manifest opts) :config cfg
+     :disposables (atom []) :callbacks opts :state (atom init-state)
+     :camera-preset (atom preset) :disposed? (atom false)
+     :context-lost? (atom false) :raf-id (atom nil) :drag-pointer (atom nil)
+     :raycaster (three/Raycaster.) :ndc (three/Vector2.)
+     :drag-plane (three/Plane.) :hit-vec (three/Vector3.)}))
+
+(defn- setup-dom-and-camera! [ctx]
+  (let [^js host-el (:host-el ctx)
+        ^js canvas (:canvas ctx)
+        [w h] (host-dimensions host-el)
+        preset @(:camera-preset ctx)]
+    (configure-canvas! canvas preset)
+    (.setSize (:renderer ctx) w h false)
+    (apply-camera! (:camera ctx) preset (/ (double w) (double (max 1 h))))
+    (.appendChild host-el canvas)
+    (assoc ctx
+           :listeners (attach-listeners! ctx)
+           :resize-observer (attach-resize-observer! ctx))))
+
+(defn mount!
+  "Mount Three.js 3D puzzle renderer into host-el."
+  [^js host-el opts]
+  (let [base (build-base-ctx host-el opts)
+        ctx-box (atom nil)
+        tex-ready? (atom false)
+        on-tex (fn [_]
+                 (reset! tex-ready? true)
+                 (when-let [c @ctx-box] (mark-webgl-ready! c)))
+        objs (make-scene-objects (:renderer base) (:manifest base)
+                                 (assoc opts :on-texture-ready on-tex)
+                                 (:config base) (:disposables base))
+        ctx (setup-dom-and-camera! (merge base objs))]
+    (reset! ctx-box ctx)
+    (when-let [s (:state opts)] (sync-state! ctx s))
+    (when @tex-ready? (mark-webgl-ready! ctx))
+    {:sync! #(sync-state! ctx %)
+     :set-camera-preset! #(set-camera-preset-impl! ctx %)
+     :dispose! #(dispose-ctx! ctx)}))
