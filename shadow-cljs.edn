@@ -19,7 +19,9 @@
               :namespaces [learning.schema-test learning.content-test learning.cli-test
                            learning.animation-test learning.reading-test learning.math-test
                            learning.math-quests-test learning.quests-test game.blocks-test
+                           game.alphabet-split-test game.alphabet-puzzle-test
+                           game.alphabet-svg-test game.alphabet-webgl-geom-test
                            learning.session-test learning.diagnostics-test app.core-test
-                           app.tts-test app.audio-test app.voice-input-test
-                           app.storage-test app.worker-test]
+                           app.puzzle-view-test app.tts-test app.audio-test
+                           app.voice-input-test app.storage-test app.worker-test]
               :autorun false}}}

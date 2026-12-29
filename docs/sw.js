@@ -1,4 +1,4 @@
-const CACHE_NAME = "gaming-learning-v3";
+const CACHE_NAME = "gaming-learning-v4";
 const SHELL_ASSETS = [
   "./",
   "./manifest.webmanifest",
@@ -11,7 +11,9 @@ const SHELL_ASSETS = [
   "./assets/cljs-components/semantic_widgets.css",
   "./assets/cljs-components/semantic_data_ux.css",
   "./assets/js/worker/compute-worker.js",
-  "./assets/js/sqlite/sqlite3-worker1.mjs"
+  "./assets/js/sqlite/sqlite3-worker1.mjs",
+  "./assets/puzzles/alphabet-board.webp",
+  "./assets/puzzles/alphabet-puzzle.edn"
 ];
 
 async function precacheShell() {

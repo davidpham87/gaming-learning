@@ -35,44 +35,25 @@
 (defn initial-sfx-enabled? []
   (not= "off" (read-local-pref sfx-storage-key)))
 
+(def ^:private base-initial-state
+  {:status :loading :pack nil :error nil :active-section :learning
+   :tts-status :idle :tts-supported false :tts-voices []
+   :immersive? false :fullscreen? false :fullscreen-error? false
+   :response-mode :grapheme->sound :voice-input-status :idle
+   :diagnostics-version 0 :storage-status :loading :storage-mode nil
+   :storage-error nil :announcement "" :external-storage-change? false
+   :timer-paused? false :rules-by-lesson {} :rules-error nil
+   :draft-rules session/default-learner-rules :celebrating? false
+   :wrong-choice-ids #{} :wrong-attempts-count 0 :parent-modal-open? false
+   :parent-unlocked? false :parent-gate {:a 4 :b 3 :input "" :error? false}
+   :confirm-clear? false :base-pack nil :quest-index nil :review-mode? false
+   :selected-toy-id nil :math-session nil})
+
 (defn initial-state []
-  (merge {:status :loading
-          :pack nil
-          :error nil
-          :active-section :learning
-          :tts-status :idle
-          :tts-supported false
-          :tts-voices []
-          :immersive? false
-          :fullscreen? false
-          :fullscreen-error? false
-          :response-mode :grapheme->sound
-          :voice-input-status :idle
-          :diagnostics-conn (diagnostics/create-conn)
-          :diagnostics-version 0
-          :storage-status :loading
-          :storage-mode nil
-          :storage-error nil
-          :announcement ""
-          :external-storage-change? false
-          :timer-paused? false
-          :rules-by-lesson {}
-          :draft-rules session/default-learner-rules
-          :rules-error nil
+  (merge base-initial-state
+         {:diagnostics-conn (diagnostics/create-conn)
           :kid-mode (initial-kid-mode)
-          :sfx-enabled? (initial-sfx-enabled?)
-          :celebrating? false
-          :wrong-choice-ids #{}
-          :wrong-attempts-count 0
-          :parent-modal-open? false
-          :parent-unlocked? false
-          :parent-gate {:a 4 :b 3 :input "" :error? false}
-          :confirm-clear? false
-          :base-pack nil
-          :quest-index nil
-          :review-mode? false
-          :selected-toy-id nil
-          :math-session nil}
+          :sfx-enabled? (initial-sfx-enabled?)}
          (session/start)))
 
 (defonce practice-state (r/atom (initial-state)))
@@ -216,28 +197,28 @@
 (defn persist-settings! [lesson-id rules timestamp]
   (watch-storage! (storage/persist-settings! lesson-id rules timestamp)))
 
+(defn- merge-snapshot [state snapshot]
+  (let [settings (merge (:settings snapshot) (:rules-by-lesson state))
+        idx (:lesson-index state)
+        lid (get-in state [:pack :lessons idx :lesson/id])
+        saved (get settings lid)
+        rules (or saved (lesson-rules state idx))
+        inactive? (and (nil? (:run-id state))
+                       (empty? (:attempts state))
+                       (not (:lesson-started? state)))]
+    (cond-> (assoc state
+                   :storage-status (:status snapshot)
+                   :storage-mode (:mode snapshot)
+                   :storage-error (:error snapshot)
+                   :rules-by-lesson settings
+                   :diagnostics-version (inc (:diagnostics-version state)))
+      inactive? (assoc :rules saved :draft-rules rules))))
+
 (defn- apply-snapshot! [snapshot]
   (let [conn (:diagnostics-conn @practice-state)]
     (when (or (seq (:runs snapshot)) (seq (:attempts snapshot)))
       (diagnostics/restore! conn (:runs snapshot) (:attempts snapshot))))
-  (swap! practice-state
-         (fn [state]
-           (let [settings (merge (:settings snapshot) (:rules-by-lesson state))
-                 idx (:lesson-index state)
-                 lid (get-in state [:pack :lessons idx :lesson/id])
-                 saved (get settings lid)
-                 rules (or saved (lesson-rules state idx))
-                 inactive? (and (nil? (:run-id state))
-                                (empty? (:attempts state))
-                                (not (:lesson-started? state)))]
-             (cond-> (assoc state
-                            :storage-status (:status snapshot)
-                            :storage-mode (:mode snapshot)
-                            :storage-error (:error snapshot)
-                            :rules-by-lesson settings
-                            :diagnostics-version
-                            (inc (:diagnostics-version state)))
-               inactive? (assoc :rules saved :draft-rules rules))))))
+  (swap! practice-state merge-snapshot snapshot))
 
 (defn init-storage! []
   (when-let [cleanup @storage-watch-cleanup] (cleanup))
@@ -337,7 +318,7 @@
              :immersive? false :fullscreen? false :fullscreen-error? false}))))
 
 (defn set-section! [section]
-  (when (contains? #{:learning :games :toybox :math} section)
+  (when (contains? #{:learning :games :toybox :math :puzzle} section)
     (swap! practice-state assoc :active-section section)))
 
 (defn open-toybox! []
