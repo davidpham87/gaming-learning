@@ -41,24 +41,35 @@
     (set! (.-width style) "100%")
     (set! (.-height style) "100%")
     (set! (.-display style) "block")
-    (set! (.-touchAction style) "none")))
+    (set! (.-touchAction style) "none")
+    (set! (.-webkitUserSelect style) "none")
+    (set! (.-userSelect style) "none")
+    (set! (.-cursor style) "grab")))
 
-(defn- apply-camera! [^js camera preset aspect]
-  (let [{:keys [position target up fov near far]}
-        (geom/camera-params preset aspect)
-        [px py pz] position
-        [tx ty tz] target
-        [ux uy uz] up
-        ^js cam-up (.-up camera)
-        ^js cam-pos (.-position camera)]
-    (set! (.-fov camera) fov)
-    (set! (.-aspect camera) aspect)
-    (set! (.-near camera) near)
-    (set! (.-far camera) far)
-    (.set cam-up ux uy uz)
-    (.set cam-pos px py pz)
-    (.lookAt camera tx ty tz)
-    (.updateProjectionMatrix camera)))
+(defn- all-placed? [state]
+  (let [pcs (vals (:puzzle/pieces state))]
+    (and (seq pcs)
+         (nil? (:puzzle/dragging state))
+         (every? #(= :placed (:piece/status %)) pcs))))
+
+(defn- apply-camera!
+  ([^js camera preset aspect] (apply-camera! camera preset aspect false))
+  ([^js camera preset aspect won?]
+   (let [{:keys [position target up fov near far]}
+         (geom/camera-params preset aspect won?)
+         [px py pz] position
+         [tx ty tz] target
+         [ux uy uz] up
+         ^js cam-up (.-up camera)
+         ^js cam-pos (.-position camera)]
+     (set! (.-fov camera) fov)
+     (set! (.-aspect camera) aspect)
+     (set! (.-near camera) near)
+     (set! (.-far camera) far)
+     (.set cam-up ux uy uz)
+     (.set cam-pos px py pz)
+     (.lookAt camera tx ty tz)
+     (.updateProjectionMatrix camera))))
 
 (defn- render-now! [ctx]
   (when (and (not @(:disposed? ctx))
@@ -121,27 +132,32 @@
           aspect (/ (double w) (double (max 1 h)))]
       (reset! (:camera-preset ctx) norm)
       (.setAttribute canvas "data-camera-preset" (name norm))
-      (apply-camera! camera norm aspect)
+      (apply-camera! camera norm aspect (all-placed? @(:state ctx)))
       (render-now! ctx))))
 
 (defn- release-drag-pointer! [ctx pid]
   (let [^js canvas (:canvas ctx)]
     (reset! (:drag-pointer ctx) nil)
-    (when (and canvas (some? pid))
-      (try (.releasePointerCapture canvas pid)
-           (catch :default _)))))
+    (when canvas
+      (set! (.-cursor (.-style canvas)) "grab")
+      (when (some? pid)
+        (try (.releasePointerCapture canvas pid)
+             (catch :default _))))))
 
 (defn- sync-state! [ctx state]
   (when (and state (not @(:disposed? ctx)))
-    (reset! (:state ctx) state)
-    (when (and (some? @(:drag-pointer ctx)) (nil? (:puzzle/dragging state)))
-      (release-drag-pointer! ctx @(:drag-pointer ctx)))
-    (let [wanted (:puzzle/camera-preset state)]
-      (when (and wanted (not= wanted @(:camera-preset ctx)))
-        (set-camera-preset-impl! ctx wanted)))
-    (sync-pieces! ctx state)
-    (sync-overlays! ctx state)
-    (render-now! ctx)))
+    (let [prev-won? (all-placed? @(:state ctx))
+          next-won? (all-placed? state)
+          wanted (:puzzle/camera-preset state)]
+      (reset! (:state ctx) state)
+      (when (and (some? @(:drag-pointer ctx)) (nil? (:puzzle/dragging state)))
+        (release-drag-pointer! ctx @(:drag-pointer ctx)))
+      (when (or (and wanted (not= wanted @(:camera-preset ctx)))
+                (not= prev-won? next-won?))
+        (set-camera-preset-impl! ctx (or wanted @(:camera-preset ctx))))
+      (sync-pieces! ctx state)
+      (sync-overlays! ctx state)
+      (render-now! ctx))))
 
 (defn- pointer->ndc [^js canvas ^js e ^js out-vec2]
   (let [^js rect (.getBoundingClientRect canvas)
@@ -184,6 +200,7 @@
     (when pid
       (let [bpt (raycast-plane ctx e (:elevation/dragging (:config ctx)))]
         (reset! (:drag-pointer ctx) (.-pointerId e))
+        (set! (.-cursor (.-style canvas)) "grabbing")
         (try (.setPointerCapture canvas (.-pointerId e))
              (catch :default _))
         (when-let [cb (:on-pick (:callbacks ctx))] (cb pid bpt))))))
@@ -293,7 +310,8 @@
           [w h] (host-dimensions (:host-el ctx))
           aspect (/ (double w) (double (max 1 h)))]
       (.setSize renderer w h false)
-      (apply-camera! camera @(:camera-preset ctx) aspect)
+      (apply-camera! camera @(:camera-preset ctx) aspect
+                     (all-placed? @(:state ctx)))
       (if (reduced-motion?)
         (render-now! ctx)
         (schedule-render! ctx)))))
@@ -404,7 +422,8 @@
         preset @(:camera-preset ctx)]
     (configure-canvas! canvas preset)
     (.setSize renderer w h false)
-    (apply-camera! camera preset (/ (double w) (double (max 1 h))))
+    (apply-camera! camera preset (/ (double w) (double (max 1 h)))
+                   (all-placed? @(:state ctx)))
     (.appendChild host-el canvas)
     (assoc ctx
            :listeners (attach-listeners! ctx)

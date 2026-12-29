@@ -3,10 +3,11 @@
   (:require [game.alphabet-svg :as svg]
             [reagent.core :as r]))
 
-(def ^:private drag-threshold 6.0)
+(def ^:private drag-threshold 4.0)
 
 (def ^:private svg-root-style
   {:touch-action "none"
+   :-webkit-user-select "none"
    :user-select "none"
    :width "100%"
    :max-width "100%"
@@ -76,10 +77,10 @@
   (let [b (:puzzle/board manifest)
         w (double (or (:board/width b) 2048.0))
         h (double (or (:board/height b) 2048.0))
-        lo-x (min 220.0 (* 0.5 w))
-        hi-x (max lo-x (- w 220.0))
-        lo-y (min 220.0 (* 0.5 h))
-        hi-y (max lo-y (+ h 532.0))]
+        lo-x -1380.0
+        hi-x (+ w 1380.0)
+        lo-y (min 140.0 (* 0.5 h))
+        hi-y (max lo-y (- h 140.0))]
     [(clamp-num (double rcx) lo-x hi-x)
      (clamp-num (double rcy) lo-y hi-y)]))
 

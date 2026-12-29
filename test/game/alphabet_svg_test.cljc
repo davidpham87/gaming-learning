@@ -170,14 +170,20 @@
 
 (deftest tray-layout-non-overlapping-test
   (let [centers (mapv svg/tray-slot-center (range 25))
+        lefts (filter #(< (first %) 0.0) centers)
+        rights (filter #(> (first %) 2048.0) centers)
         dists (for [i (range 25) j (range (inc i) 25)
                     :let [[x1 y1] (nth centers i)
                           [x2 y2] (nth centers j)]]
                 (Math/hypot (- x2 x1) (- y2 y1)))]
+    (is (>= svg/tray-scale 0.6))
+    (is (= 13 (count lefts)))
+    (is (= 12 (count rights)))
     (is (every? (fn [[x y]]
-                  (and (< 100.0 x 1950.0) (< 2200.0 y 2750.0)))
+                  (and (or (< -1448.0 x -88.0) (< 2136.0 x 3496.0))
+                       (< 0.0 y 2048.0)))
                 centers))
-    (is (> (apply min dists) 220.0))))
+    (is (> (apply min dists) 400.0))))
 
 (deftest split-tree-overlay-lines-test
   (let [manifest (load-manifest)
@@ -199,9 +205,9 @@
                  {:status-fn (fn [i _] (if (zero? i) :dragging :placed))
                   :dragging {:piece/id :p-0-0 :pointer [100 100]
                              :offset [0 0]}})]
-    (is (= "-96 -96 2240 2992" (svg/board-view-box manifest tray-st)))
+    (is (= "-1520 -96 5088 2240" (svg/board-view-box manifest tray-st)))
     (is (= "-96 -96 2240 2240" (svg/board-view-box manifest placed-st)))
-    (is (= "-96 -96 2240 2992" (svg/board-view-box manifest drag-st)))
+    (is (= "-1520 -96 5088 2240" (svg/board-view-box manifest drag-st)))
     (is (= "0 0 500 500"
            (svg/board-view-box manifest placed-st {:view-box "0 0 500 500"})))))
 

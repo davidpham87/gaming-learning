@@ -342,13 +342,18 @@
       :component-will-unmount (fn [_] (dispose-handle! handle-ref))
       :reagent-render (fn [_] [:div.puzzle-webgl-host {:ref set-host!}])})))
 
+(defn- stage-class [gs]
+  (str "puzzle-stage"
+       (when (= :split (:puzzle/renderer gs)) " is-split")
+       (when (:won? (puzzle/progress-summary gs)) " is-won")))
+
 (defn- puzzle-stage [manifest gs]
   (let [renderer (:puzzle/renderer gs)
         board-props {:manifest manifest :state gs
                      :on-pick handle-pick! :on-move handle-move!
                      :on-drop handle-drop! :on-cancel handle-cancel-drag!
                      :on-slot-click handle-slot-click!}]
-    [:div {:class (str "puzzle-stage" (when (= :split renderer) " is-split"))}
+    [:div {:class (stage-class gs)}
      (when (#{:webgl :split} renderer)
        ^{:key "puzzle-webgl"}
        [:div.puzzle-stage-pane.puzzle-webgl-pane
@@ -386,6 +391,7 @@
      (when (seq notice)
        [:p.puzzle-notice {:role "status" :data-webgl-fallback "true"} notice])
      [controls/victory-banner summary handle-shuffle!]
+     [controls/drag-hint-banner (:puzzle/mode gs)]
      [puzzle-stage manifest gs]
      [controls/letter-detail-strip (active-letter-entries manifest gs last-id)
       speak-single-letter!]

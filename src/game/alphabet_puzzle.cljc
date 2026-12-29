@@ -91,8 +91,8 @@
 (defn- clamp-drag-pos [[x y] [bw bh]]
   (let [w (double bw)
         h (double bh)]
-    [(clamp (double x) (* -0.25 w) (* 2.25 w))
-     (clamp (double y) (* -0.25 h) (* 1.5 h))]))
+    [(clamp (double x) (* -1.25 w) (* 2.25 w))
+     (clamp (double y) (* -0.4 h) (* 1.5 h))]))
 
 (defn- assign-challenge-rotations [piece-ids rng-state]
   (let [sorted-ids (vec (sort piece-ids))

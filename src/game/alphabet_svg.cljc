@@ -4,14 +4,14 @@
   (:require [clojure.string :as str]))
 
 (def tray-scale
-  "Uniform scale applied to jigsaw pieces resting in the wooden tray."
-  0.34)
+  "Uniform scale applied to jigsaw pieces resting in the side trays."
+  0.65)
 
 (def ^:private board-pad 96.0)
-(def ^:private tray-gap 72.0)
-(def ^:private tray-height 680.0)
-(def ^:private tray-cols 9)
-(def ^:private tray-rows 3)
+(def ^:private tray-gap 88.0)
+(def ^:private tray-width 1360.0)
+(def ^:private side-y5 [196.0 610.0 1024.0 1438.0 1852.0])
+(def ^:private side-y4 [268.0 772.0 1276.0 1780.0])
 
 (def ^:private depth-styles
   [{:color "#e63946" :width 11.0}
@@ -101,16 +101,16 @@
         (recur next-stack (if entry (conj acc entry) acc))))))
 
 (defn tray-slot-center
-  "Returns deterministic non-overlapping [cx cy] in the 9x3 wooden tray."
+  "Returns deterministic non-overlapping [cx cy] in the left/right side trays."
   [tray-index]
-  (let [idx (max 0 (int (or tray-index 0)))
-        col (mod idx tray-cols)
-        row (quot idx tray-cols)
-        cell-w (/ 2048.0 (double tray-cols))
-        cell-h (/ tray-height (double tray-rows))
-        y0 (+ 2048.0 tray-gap)]
-    [(* (+ col 0.5) cell-w)
-     (+ y0 (* (+ row 0.5) cell-h))]))
+  (let [idx (mod (max 0 (int (or tray-index 0))) 25)]
+    (cond
+      (< idx 5) [-318.0 (nth side-y5 idx)]
+      (< idx 9) [-763.0 (nth side-y4 (- idx 5))]
+      (< idx 13) [-1208.0 (nth side-y4 (- idx 9))]
+      (< idx 17) [2366.0 (nth side-y4 (- idx 13))]
+      (< idx 21) [2811.0 (nth side-y4 (- idx 17))]
+      :else [3256.0 (nth side-y4 (- idx 21))])))
 
 (defn piece-render-layout
   "Returns {:center [rcx rcy] :scale s :rotation deg :target [tx ty]}
@@ -179,20 +179,19 @@
                  pieces))))
 
 (defn board-view-box
-  "Computes the SVG viewBox string, collapsing the tray when all placed."
+  "Computes the SVG viewBox string, collapsing side trays when all placed."
   ([manifest state]
    (board-view-box manifest state nil))
   ([manifest state opts]
    (if-let [custom (:view-box opts)]
      (str custom)
      (let [[w h] (board-dims manifest)
-           x0 (- board-pad)
-           y0 (- board-pad)
-           vw (+ w (* 2.0 board-pad))
-           vh (if (all-placed? manifest state)
-                (+ h (* 2.0 board-pad))
-                (+ h tray-gap tray-height (* 2.0 board-pad)))]
-       (str (fmt-num x0) " " (fmt-num y0) " "
+           side (+ tray-gap tray-width 72.0)
+           placed? (all-placed? manifest state)
+           x0 (if placed? (- board-pad) (- side))
+           vw (if placed? (+ w (* 2.0 board-pad)) (+ w (* 2.0 side)))
+           vh (+ h (* 2.0 board-pad))]
+       (str (fmt-num x0) " " (fmt-num (- board-pad)) " "
             (fmt-num vw) " " (fmt-num vh))))))
 
 (defn- parse-view-box
@@ -286,16 +285,14 @@
      [:rect (assoc rect-attrs :fill (str "url(#" prefix "-wood-grad)"))]
      [:rect (assoc rect-attrs :fill (str "url(#" prefix "-wood-grain)"))]]))
 
-(defn- tray-well-rects
-  [prefix w tray-y]
-  [[:rect {:x "-8" :y (fmt-num (- tray-y 8))
-           :width (fmt-num (+ w 16))
-           :height (fmt-num (+ tray-height 16))
+(defn- side-tray-well
+  [prefix x h]
+  [[:rect {:x (fmt-num (- x 8.0)) :y "-8"
+           :width (fmt-num (+ tray-width 16.0)) :height (fmt-num (+ h 16.0))
            :rx "22" :fill (str "url(#" prefix "-tray-grad)")
            :stroke "#593b20" :stroke-width "5"}]
-   [:rect {:x "-2" :y (fmt-num (- tray-y 2))
-           :width (fmt-num (+ w 4))
-           :height (fmt-num (+ tray-height 4))
+   [:rect {:x (fmt-num (- x 2.0)) :y "-2"
+           :width (fmt-num (+ tray-width 4.0)) :height (fmt-num (+ h 4.0))
            :rx "18" :fill "none"
            :stroke "rgba(255,232,202,0.18)" :stroke-width "2.5"}]])
 
@@ -311,7 +308,9 @@
                       :rx "6" :fill (str "url(#" prefix "-bed-grad)")
                       :stroke "#51351b" :stroke-width "4"}]]]
     (if show-tray?
-      (into base (tray-well-rects prefix w (+ h tray-gap)))
+      (-> base
+          (into (side-tray-well prefix (- (+ tray-gap tray-width)) h))
+          (into (side-tray-well prefix (+ w tray-gap) h)))
       base)))
 
 (defn- slot-path-attrs

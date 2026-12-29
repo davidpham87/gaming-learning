@@ -10,7 +10,7 @@
    :piece/bevel-thickness 0.020
    :piece/bevel-size 0.012
    :piece/bevel-segments 2
-   :piece/tray-scale 0.28
+   :piece/tray-scale 0.62
    :elevation/table 0.0
    :elevation/ghost 0.014
    :elevation/placed 0.020
@@ -163,21 +163,23 @@
       0.0
       (- (* (double q) 0.5 pi)))))
 
-(def ^:private tray-z7 [-4.44 -2.96 -1.48 0.0 1.48 2.96 4.44])
-(def ^:private tray-z6 [-3.9 -2.34 -0.78 0.78 2.34 3.9])
+(def ^:private tray-z5 [-4.28 -2.14 0.0 2.14 4.28])
+(def ^:private tray-z4 [-3.90 -1.30 1.30 3.90])
 
 (defn tray-slot-world-pos
-  "Deterministic non-overlapping tabletop position [wx wy wz] for slot 0..24."
+  "Deterministic non-overlapping side tabletop [wx wy wz] for slot 0..24."
   ([tray-index] (tray-slot-world-pos tray-index default-config))
   ([tray-index cfg]
    (let [c (merge-config cfg)
          y (double (:elevation/tray c))
          idx (mod (long (or tray-index 0)) 25)]
      (cond
-       (< idx 7) [-5.78 y (nth tray-z7 idx)]
-       (< idx 13) [-6.82 y (nth tray-z6 (- idx 7))]
-       (< idx 19) [5.78 y (nth tray-z6 (- idx 13))]
-       :else [6.82 y (nth tray-z6 (- idx 19))]))))
+       (< idx 5) [-6.36 y (nth tray-z5 idx)]
+       (< idx 9) [-8.50 y (nth tray-z4 (- idx 5))]
+       (< idx 13) [-10.64 y (nth tray-z4 (- idx 9))]
+       (< idx 17) [6.36 y (nth tray-z4 (- idx 13))]
+       (< idx 21) [8.50 y (nth tray-z4 (- idx 17))]
+       :else [10.64 y (nth tray-z4 (- idx 21))]))))
 
 (defn- highlighted-piece?
   [piece-id status game-state]
@@ -240,24 +242,33 @@
     (max 0.25 (min 3.0 (double aspect)))
     1.3333))
 
+(defn- won-camera-params [preset a]
+  (if (= preset :top)
+    (let [y (max 14.0 (/ 14.0 a))]
+      {:preset :top :position [0.0 y 0.0] :target [0.0 0.0 0.0]
+       :up [0.0 0.0 -1.0] :fov 42.0 :near 0.1 :far 260.0})
+    (let [pull (max 1.0 (/ 1.0 a))]
+      {:preset :angled :position [0.0 (* 11.2 pull) (* 8.0 pull)]
+       :target [0.0 0.0 0.0] :up [0.0 1.0 0.0]
+       :fov 42.0 :near 0.1 :far 260.0})))
+
 (defn camera-params
   "Return gimbal-lock-free camera parameters for :angled or :top preset."
-  ([preset] (camera-params preset 1.3333))
-  ([preset aspect]
+  ([preset] (camera-params preset 1.3333 false))
+  ([preset aspect] (camera-params preset aspect false))
+  ([preset aspect won?]
    (let [a (safe-aspect aspect)]
-     (if (= preset :top)
-       (let [y (max 13.9 (/ 19.3 a))]
-         {:preset :top
-          :position [0.0 y 0.0]
-          :target [0.0 0.0 0.0]
-          :up [0.0 0.0 -1.0]
-          :fov 42.0 :near 0.1 :far 200.0})
-       (let [pull (if (< a 1.56) (/ 1.56 a) 1.0)]
-         {:preset :angled
-          :position [0.0 (* 12.0 pull) (* 9.2 pull)]
-          :target [0.0 0.0 0.0]
-          :up [0.0 1.0 0.0]
-          :fov 42.0 :near 0.1 :far 200.0})))))
+     (cond
+       won? (won-camera-params preset a)
+       (= preset :top)
+       (let [y (max 14.8 (/ 31.8 a))]
+         {:preset :top :position [0.0 y 0.0] :target [0.0 0.0 0.0]
+          :up [0.0 0.0 -1.0] :fov 42.0 :near 0.1 :far 260.0})
+       :else
+       (let [pull (max 1.0 (+ (/ 2.10 a) 0.22))]
+         {:preset :angled :position [0.0 (* 12.5 pull) (* 9.0 pull)]
+          :target [0.0 0.0 0.0] :up [0.0 1.0 0.0]
+          :fov 42.0 :near 0.1 :far 260.0})))))
 
 (defn depth-color
   "Map split-tree depth integer to a distinct high-contrast hex color."

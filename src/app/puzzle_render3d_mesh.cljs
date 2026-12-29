@@ -176,12 +176,12 @@
     (.set map-size 2048 2048)
     (set! (.-bias shadow) -0.0004)
     (set! (.-normalBias shadow) 0.02)
-    (set! (.-left cam) -10.5)
-    (set! (.-right cam) 10.5)
-    (set! (.-top cam) 10.5)
-    (set! (.-bottom cam) -10.5)
+    (set! (.-left cam) -14.0)
+    (set! (.-right cam) 14.0)
+    (set! (.-top cam) 9.0)
+    (set! (.-bottom cam) -9.0)
     (set! (.-near cam) 1.0)
-    (set! (.-far cam) 32.0)
+    (set! (.-far cam) 38.0)
     (.updateProjectionMatrix cam)))
 
 (defn add-studio-lights!
@@ -201,17 +201,26 @@
     {:hemi hemi :key key-light :rim rim}))
 
 (defn- make-flat-plane
-  [w h mat y]
-  (let [^js geo (three/PlaneGeometry. w h)
-        ^js mesh (three/Mesh. geo mat)
-        ^js mpos (.-position mesh)]
-    (.rotateX geo (- (/ js/Math.PI 2.0)))
-    (.set mpos 0.0 y 0.0)
-    (set! (.-receiveShadow mesh) true)
-    {:geo geo :mesh mesh}))
+  ([w h mat y] (make-flat-plane w h mat 0.0 y))
+  ([w h mat x y]
+   (let [^js geo (three/PlaneGeometry. w h)
+         ^js mesh (three/Mesh. geo mat)
+         ^js mpos (.-position mesh)]
+     (.rotateX geo (- (/ js/Math.PI 2.0)))
+     (.set mpos x y 0.0)
+     (set! (.-receiveShadow mesh) true)
+     {:geo geo :mesh mesh})))
+
+(defn- add-side-tray-mats!
+  [^js scene mat ws disposables]
+  (let [left (make-flat-plane 6.5 (+ ws 0.6) mat -8.50 0.005)
+        right (make-flat-plane 6.5 (+ ws 0.6) mat 8.50 0.005)]
+    (.add scene (:mesh left))
+    (.add scene (:mesh right))
+    (swap! disposables into [(:geo left) (:geo right)])))
 
 (defn build-table-and-board!
-  "Add wood tabletop, recessed board frame, and toggleable ghost guide plane."
+  "Add wood tabletop, recessed board frame, side mats, and ghost guide."
   [^js scene mats cfg disposables]
   (let [c (geom/merge-config cfg)
         ws (double (:board/world-size c))
@@ -227,6 +236,7 @@
     (set! (.-visible ghost-mesh) false)
     (doseq [m [(:mesh table) frame-mesh (:mesh well) ghost-mesh]]
       (.add scene m))
+    (add-side-tray-mats! scene (:tray-well mats) ws disposables)
     (swap! disposables into [(:geo table) frame-geo (:geo well) (:geo ghost)])
     {:ghost-mesh ghost-mesh}))
 

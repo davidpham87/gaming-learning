@@ -23,6 +23,13 @@
                    :on-click on-back}
     "← Retour"]])
 
+(defn drag-hint-banner [mode]
+  [:p.puzzle-drag-hint
+   {:data-drag-hint "true"}
+   (if (= :challenge mode)
+     "Glisse et dépose les pièces des côtés sur le plateau (touche R pour tourner)."
+     "Glisse et dépose les pièces des côtés sur le plateau.")])
+
 (defn progress-bar [summary]
   (let [{:keys [placed-pieces total-pieces
                 placed-letters total-letters won?]} summary
