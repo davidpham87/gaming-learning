@@ -39,7 +39,7 @@ def seed_cardboard_core(lab: np.ndarray, rq: np.ndarray,
     lum, a_ch, b_ch = lab[..., 0], lab[..., 1], lab[..., 2]
     kraft = (rq & (lum < 202) & (lum > 45) & ((b_ch - a_ch) >= 7.5)
              & (b_ch >= 133) & (b_ch <= 156) & (a_ch >= 120) & (a_ch <= 136))
-    if int((kraft & (xx >= 814)).sum()) < 500:
+    if int((kraft & (xx >= 814)).sum()) < 500 or float(lum[rq].std()) < 1.0:
         empty = np.zeros(rq.shape, dtype=bool)
         return empty, empty
     tab = (rq & (xx >= 814) & (yy >= 1392) & (yy <= 1536)

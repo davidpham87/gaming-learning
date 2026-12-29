@@ -29,18 +29,6 @@
               (let [res (.matrixTransform pt inv)]
                 [(.-x res) (.-y res)]))))))))
 
-(defn- normalize-pick-point
-  [piece piece-state [svg-x svg-y]]
-  (let [{:keys [center scale]} (svg/piece-render-layout piece piece-state)
-        [rcx rcy] center
-        [scx scy] (or (:piece/pos piece-state)
-                      (:piece/target-pos piece-state)
-                      (:piece/centroid piece)
-                      [rcx rcy])
-        s (if (and (number? scale) (pos? scale)) scale 1.0)]
-    [(+ scx (/ (- svg-x rcx) s))
-     (+ scy (/ (- svg-y rcy) s))]))
-
 (defn- moved-beyond?
   [[x0 y0] [x1 y1]]
   (let [dx (- x1 x0)
@@ -100,7 +88,7 @@
         pos (:display-pos drag)]
     (if (and drag
              (= :tray (:origin-status drag))
-             (not (:ptr-moved? drag))
+             (not (:dragged? drag))
              pos
              (= :dragging (get-in state [:puzzle/pieces pid :piece/status])))
       (assoc-in state [:puzzle/pieces pid :piece/pos] pos)
@@ -128,13 +116,11 @@
                                    (.-clientX e) (.-clientY e))]
         (let [dragged? (or (:dragged? drag)
                            (moved-beyond? (:start drag) pt))]
-          (when (or (not (:ptr-moved? drag))
-                    (and dragged? (not (:dragged? drag))))
-            (swap! (:drag refs) assoc
-                   :ptr-moved? true
-                   :dragged? dragged?)))
-        (when-let [on-move (:on-move @(:cbs refs))]
-          (on-move pt))))))
+          (when dragged?
+            (when-not (:dragged? drag)
+              (swap! (:drag refs) assoc :dragged? true))
+            (when-let [on-move (:on-move @(:cbs refs))]
+              (on-move pt))))))))
 
 (defn- attach-window-listeners!
   [refs]
@@ -155,7 +141,6 @@
    :start board-pt
    :origin-status (or (:piece/status pstate) :tray)
    :display-pos (clamp-display-pos manifest (:center layout))
-   :ptr-moved? false
    :dragged? false})
 
 (defn- start-drag!
@@ -167,14 +152,13 @@
           ptr-id (.-pointerId e)
           layout (svg/piece-render-layout piece pstate)
           board-pt (or (client->board svg-el (.-clientX e) (.-clientY e))
-                       (:center layout))
-          pick-pt (normalize-pick-point piece pstate board-pt)]
+                       (:center layout))]
       (safe-capture! svg-el ptr-id)
       (reset! (:drag refs)
               (make-drag-record manifest piece pstate layout ptr-id board-pt))
       (attach-window-listeners! refs)
       (when-let [on-pick (:on-pick @(:cbs refs))]
-        (on-pick (:piece/id piece) pick-pt)))))
+        (on-pick (:piece/id piece) board-pt)))))
 
 (defn- decorate-slot
   [refs pieces-by-id node]

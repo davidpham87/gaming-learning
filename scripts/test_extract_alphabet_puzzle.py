@@ -13,7 +13,7 @@ from typing import Any
 import cv2
 import numpy as np
 import pytest
-from hypothesis import given, settings, strategies as st
+from hypothesis import example, given, settings, strategies as st
 from PIL import Image
 from shapely.geometry import Polygon
 
@@ -461,6 +461,7 @@ def test_artifact_miter_angles_and_bevel_inset() -> None:
         ),
     ),
 )
+@example(size=(2048, 2048), rgb=(147, 163, 150))
 def test_pbt_inpaint_noop_on_clean_and_non_2048(
     size: tuple[int, int], rgb: tuple[int, int, int],
 ) -> None:

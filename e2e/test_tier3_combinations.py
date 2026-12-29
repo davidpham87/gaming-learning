@@ -6,6 +6,7 @@ from playwright.sync_api import Page
 
 from expected_data import (
     ALL_PIECE_IDS,
+    MODE_INTERMEDIATE,
     SELECTORS,
     SHARED_VW_PIECE_ID,
     sel_action,
@@ -17,6 +18,8 @@ from helpers import (
     capture_webgl_image,
     drag_svg_piece_to_slot,
     find_unaligned_piece,
+    ghost_guide_visible,
+    is_pressed,
     place_piece_accessible,
     place_pieces_batch,
     read_audio_spy,
@@ -24,6 +27,7 @@ from helpers import (
     rotate_and_place_piece,
     switch_mode,
     switch_renderer,
+    unplaced_rotations,
     wait_frames,
 )
 from visual_utils import frame_diff_ratio
@@ -210,3 +214,113 @@ def test_t3_challenge_mode_in_split_view_rotate_and_place(
     ) == "placed"
     after_gl = capture_webgl_image(puzzle_page)
     assert frame_diff_ratio(before_gl, after_gl) > 0.002
+
+
+def _click_action_and_wait(page: Page, action: str) -> None:
+    """Click a puzzle control action button and wait two frames."""
+    page.locator(sel_action(action)).click()
+    wait_frames(page, 2)
+
+
+def _assert_svg_placed(page: Page, piece_ids: tuple[str, ...]) -> None:
+    """Assert each SVG piece in piece_ids has data-state='placed'."""
+    for pid in piece_ids:
+        state = page.locator(sel_svg_piece(pid)).get_attribute("data-state")
+        assert state == "placed"
+
+
+def _open_intermediate_split_overlay(page: Page) -> None:
+    """Switch to SVG + Intermediate and enable the visible D&C overlay."""
+    switch_renderer(page, "svg")
+    switch_mode(page, "intermediate")
+    _click_action_and_wait(page, "toggle-split-tree")
+    page.locator(SELECTORS["split_overlay"]).wait_for(
+        state="visible", timeout=5000
+    )
+
+
+def test_t3_intermediate_hints_toggle_plus_dc_split_tree_overlay(
+    puzzle_page: Page,
+) -> None:
+    """Verify Intermediate ghost hints toggle coexists with D&C overlay."""
+    _open_intermediate_split_overlay(puzzle_page)
+    svg = puzzle_page.locator(SELECTORS["svg_root"])
+    overlay = puzzle_page.locator(SELECTORS["split_overlay"])
+    place_piece_accessible(puzzle_page, "p-0-0")
+    assert read_progress(puzzle_page)["placed_pieces"] == 1
+    before_img = capture_locator_image(svg)
+    _click_action_and_wait(puzzle_page, "toggle-hints")
+    assert ghost_guide_visible(puzzle_page) and overlay.is_visible()
+    assert frame_diff_ratio(before_img, capture_locator_image(svg)) > 0.001
+    place_piece_accessible(puzzle_page, "p-0-1")
+    assert read_progress(puzzle_page)["placed_pieces"] == 2
+    _click_action_and_wait(puzzle_page, "toggle-hints")
+    assert not ghost_guide_visible(puzzle_page) and overlay.is_visible()
+    _click_action_and_wait(puzzle_page, "toggle-split-tree")
+    assert overlay.count() == 0 or not overlay.first.is_visible()
+
+
+def _verify_split_and_webgl_sync(page: Page) -> None:
+    """Toggle hints ON, verify split live placement, and return to WebGL."""
+    _click_action_and_wait(page, "toggle-hints")
+    switch_renderer(page, "split")
+    assert ghost_guide_visible(page)
+    gl_s0 = capture_webgl_image(page)
+    place_piece_accessible(page, "p-2-2")
+    _assert_svg_placed(page, ("p-2-2",))
+    assert frame_diff_ratio(gl_s0, capture_webgl_image(page)) > 0.002
+    switch_renderer(page, "webgl")
+    assert read_progress(page)["placed_pieces"] == 3
+    assert is_pressed(page, MODE_INTERMEDIATE)
+    assert is_pressed(page, sel_action("toggle-hints"))
+
+
+def test_t3_intermediate_renderer_sync_webgl_svg_split_with_hints(
+    puzzle_page: Page,
+) -> None:
+    """Verify Intermediate state and hints sync across webgl/svg/split."""
+    switch_renderer(puzzle_page, "webgl")
+    switch_mode(puzzle_page, "intermediate")
+    gl_0 = capture_webgl_image(puzzle_page)
+    place_pieces_batch(puzzle_page, ("p-0-0", SHARED_VW_PIECE_ID))
+    prog = read_progress(puzzle_page)
+    assert prog["placed_pieces"] == 2 and prog["placed_letters"] == 3
+    assert frame_diff_ratio(gl_0, capture_webgl_image(puzzle_page)) > 0.004
+    switch_renderer(puzzle_page, "svg")
+    assert is_pressed(puzzle_page, MODE_INTERMEDIATE)
+    assert not ghost_guide_visible(puzzle_page)
+    _assert_svg_placed(puzzle_page, ("p-0-0", SHARED_VW_PIECE_ID))
+    _verify_split_and_webgl_sync(puzzle_page)
+
+
+def _place_unaligned_in_challenge(
+    page: Page, candidates: tuple[str, ...]
+) -> int:
+    """Find, rotate, and place one unaligned Challenge piece; return count."""
+    unaligned = find_unaligned_piece(page, candidates)
+    before_ch = int(read_progress(page)["placed_pieces"])
+    assert 1 <= rotate_and_place_piece(page, unaligned) <= 3
+    after_ch = before_ch + 1
+    assert int(read_progress(page)["placed_pieces"]) == after_ch
+    return after_ch
+
+
+def test_t3_three_level_progression_in_split_view_live_sync(
+    puzzle_page: Page,
+) -> None:
+    """Verify live split-view sync across Discovery->Intermediate->Challenge."""
+    switch_renderer(puzzle_page, "split")
+    assert ghost_guide_visible(puzzle_page)
+    place_piece_accessible(puzzle_page, "p-0-0")
+    switch_mode(puzzle_page, "intermediate")
+    assert not ghost_guide_visible(puzzle_page)
+    place_piece_accessible(puzzle_page, "p-0-1")
+    switch_mode(puzzle_page, "challenge")
+    after_ch = _place_unaligned_in_challenge(puzzle_page, ALL_PIECE_IDS[10:])
+    switch_mode(puzzle_page, "intermediate")
+    rots = unplaced_rotations(puzzle_page)
+    assert len(rots) == 25 - after_ch and set(rots.values()) == {0}
+    assert puzzle_page.locator(sel_action("rotate")).count() == 0
+    place_piece_accessible(puzzle_page, "p-1-0")
+    assert int(read_progress(puzzle_page)["placed_pieces"]) == after_ch + 1
+

@@ -167,9 +167,34 @@ def switch_renderer(page: Page, renderer: str) -> None:
 
 
 def switch_mode(page: Page, mode: str) -> None:
-    """Switch difficulty mode ('discovery' or 'challenge')."""
+    """Switch difficulty mode ('discovery', 'intermediate', 'challenge')."""
     page.locator(sel_mode(mode)).click()
     wait_frames(page, 2)
+
+
+def is_pressed(page: Page, selector: str) -> bool:
+    """Return True if control matching selector has aria-pressed='true'."""
+    return page.locator(selector).get_attribute("aria-pressed") == "true"
+
+
+def ghost_guide_visible(page: Page) -> bool:
+    """Return True if SVG ghost guide image layer is mounted and visible."""
+    loc = page.locator(SELECTORS["svg_root"]).locator(SELECTORS["ghost_guide"])
+    return loc.count() == 1 and loc.first.is_visible()
+
+
+def unplaced_rotations(page: Page) -> dict[str, int]:
+    """Return {piece_id: rotation} for every enabled tray piece button."""
+    return page.evaluate(
+        "() => Object.fromEntries("
+        "  Array.from("
+        "    document.querySelectorAll('[data-tray-piece]:not([disabled])')"
+        "  ).map((el) => ["
+        "    el.getAttribute('data-tray-piece'),"
+        "    Number(el.getAttribute('data-rotation') || '0')"
+        "  ])"
+        ")"
+    )
 
 
 def read_progress(page: Page) -> dict[str, int | str]:

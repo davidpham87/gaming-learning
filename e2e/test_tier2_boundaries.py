@@ -404,7 +404,7 @@ def test_t2_mobile_375x812_touch_targets_at_least_44px(
     open_puzzle_from_home(mobile_page, base_url)
     controls = [
         *[sel_renderer(r) for r in ("webgl", "svg", "split")],
-        *[sel_mode(m) for m in ("discovery", "challenge")],
+        *[sel_mode(m) for m in ("discovery", "intermediate", "challenge")],
         *[sel_action(a) for a in ("shuffle", "hint", "back")],
     ]
     boxes = measure_visible_buttons(mobile_page, controls)

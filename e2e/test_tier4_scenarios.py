@@ -10,6 +10,7 @@ from playwright.sync_api import Page
 from expected_data import (
     ALL_PIECE_IDS,
     BOARD_WEBP_PATH,
+    MODE_INTERMEDIATE,
     PAPER_RGB,
     PRINT_RGB,
     SELECTORS,
@@ -22,7 +23,9 @@ from helpers import (
     capture_locator_image,
     capture_webgl_image,
     drag_svg_piece_to_slot,
+    ghost_guide_visible,
     is_piece_unplaced,
+    is_pressed,
     measure_horizontal_overflow,
     open_puzzle_from_home,
     place_piece_accessible,
@@ -32,6 +35,7 @@ from helpers import (
     rotate_and_place_piece,
     switch_mode,
     switch_renderer,
+    unplaced_rotations,
     wait_frames,
 )
 from visual_utils import (
@@ -46,8 +50,8 @@ AUDIT_PALETTE = {
     "paper": PAPER_RGB,
     "print": PRINT_RGB,
     "table": TABLE_RGB,
-    "red_ink": (163, 44, 21),
-    "green_ink": (94, 116, 37),
+    "red_ink": (178, 27, 0),
+    "green_ink": (88, 117, 14),
 }
 
 
@@ -220,3 +224,56 @@ def test_t4_visual_faithfulness_audit_against_reference_webp(
     _assert_faithful_render(gl_top, ref_img, "WebGL top")
     ang = image_stats(gl_angled)
     assert ang["non_blank_ratio"] > 0.6 and ang["unique_colors"] > 200
+
+
+def _assert_intermediate_blank_start(page: Page) -> None:
+    """Assert Intermediate starts blank with 0-deg pieces and no rotate."""
+    assert is_pressed(page, MODE_INTERMEDIATE)
+    assert not ghost_guide_visible(page)
+    assert not is_pressed(page, sel_action("toggle-hints"))
+    assert page.locator(sel_action("rotate")).count() == 0
+    rots = unplaced_rotations(page)
+    assert len(rots) == 25 and set(rots.values()) == {0}
+
+
+def _assert_intermediate_victory(page: Page) -> None:
+    """Assert Intermediate mode victory, 25 filled slots, and non-blank SVG."""
+    _assert_victory_state(page)
+    assert is_pressed(page, MODE_INTERMEDIATE)
+    slot_sel = f'{SELECTORS["svg_slots"]}[data-slot-filled="true"]'
+    assert page.locator(slot_sel).count() == 25
+    svg_img = capture_locator_image(page.locator(SELECTORS["svg_root"]))
+    assert image_stats(svg_img)["non_blank_ratio"] > 0.6
+
+
+def _play_intermediate_webgl_wave(
+    page: Page, wave: tuple[str, ...]
+) -> None:
+    """Switch to WebGL, place a wave of pieces, and assert pixel diff."""
+    switch_renderer(page, "webgl")
+    gl_before = capture_webgl_image(page)
+    place_pieces_batch(page, wave)
+    assert frame_diff_ratio(gl_before, capture_webgl_image(page)) > 0.005
+
+
+def test_t4_intermediate_mode_full_25_piece_blank_board_victory(
+    home_page: Page, base_url: str
+) -> None:
+    """Play full 25-piece Intermediate blank-board session to Victory."""
+    open_puzzle_from_home(home_page, base_url)
+    switch_renderer(home_page, "svg")
+    switch_mode(home_page, "intermediate")
+    _assert_intermediate_blank_start(home_page)
+    drag_svg_piece_to_slot(home_page, "p-0-0")
+    drag_svg_piece_to_slot(home_page, "p-0-1")
+    place_piece_accessible(home_page, SHARED_VW_PIECE_ID)
+    prog = read_progress(home_page)
+    assert prog["placed_pieces"] == 3 and prog["placed_letters"] == 4
+    mid_wave = ALL_PIECE_IDS[5:10]
+    _play_intermediate_webgl_wave(home_page, mid_wave)
+    switch_renderer(home_page, "svg")
+    assert not ghost_guide_visible(home_page)
+    done = {"p-0-0", "p-0-1", SHARED_VW_PIECE_ID, *mid_wave}
+    place_pieces_batch(home_page, [p for p in ALL_PIECE_IDS if p not in done])
+    _assert_intermediate_victory(home_page)
+

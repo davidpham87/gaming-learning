@@ -210,7 +210,7 @@ def test_t1_all_contracted_controls_present_and_accessible(
     """Verify renderer, mode, action controls, 25 tray pieces, and 25 slots."""
     for rnd in ("webgl", "svg", "split"):
         assert puzzle_page.locator(sel_renderer(rnd)).is_visible()
-    for mode in ("discovery", "challenge"):
+    for mode in ("discovery", "intermediate", "challenge"):
         assert puzzle_page.locator(sel_mode(mode)).is_visible()
     for act in ("shuffle", "hint", "toggle-hints", "toggle-split-tree", "back"):
         assert puzzle_page.locator(sel_action(act)).is_visible()

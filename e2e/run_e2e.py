@@ -12,17 +12,17 @@ import sys
 E2E_DIR = Path(__file__).resolve().parent
 
 TIER_FILES: dict[str, tuple[str, ...]] = {
-    "1": ("test_tier1_features.py",),
-    "2": ("test_tier2_boundaries.py",),
+    "1": ("test_tier1_features.py", "test_tier1_levels.py"),
+    "2": ("test_tier2_boundaries.py", "test_tier2_levels.py"),
     "3": ("test_tier3_combinations.py",),
     "4": ("test_tier4_scenarios.py",),
-    "all": (
-        "test_tier1_features.py",
-        "test_tier2_boundaries.py",
-        "test_tier3_combinations.py",
-        "test_tier4_scenarios.py",
-    ),
 }
+TIER_FILES["all"] = (
+    *TIER_FILES["1"],
+    *TIER_FILES["2"],
+    *TIER_FILES["3"],
+    *TIER_FILES["4"],
+)
 
 
 def discover_pipx_pytest_site_packages() -> list[str]:
