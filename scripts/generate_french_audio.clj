@@ -141,7 +141,7 @@
    "cé" "cé, comme chat"
    "dé" "dé, comme dauphin"
    "e" "e, comme escargot"
-   "effe" "effe, comme fleur"
+   "effe" "èf, comme fleur"
    "gé" "gé, comme girafe"
    "ache" "ache, comme hibou"
    "i" "i, comme île"
