@@ -54,10 +54,11 @@
 (defn- detach-window-listeners!
   [win-ref]
   (when (exists? js/window)
-    (when-let [{:keys [move up cancel]} @win-ref]
+    (when-let [{:keys [move up cancel blur]} @win-ref]
       (.removeEventListener js/window "pointermove" move)
       (.removeEventListener js/window "pointerup" up)
       (.removeEventListener js/window "pointercancel" cancel)
+      (.removeEventListener js/window "blur" blur)
       (reset! win-ref nil))))
 
 (defn- same-pointer?
@@ -94,6 +95,18 @@
       (assoc-in state [:puzzle/pieces pid :piece/pos] pos)
       state)))
 
+(defn- cancel-drag!
+  ([refs] (cancel-drag! refs nil))
+  ([refs e]
+   (when-let [drag @(:drag refs)]
+     (when (or (nil? e) (same-pointer? drag e))
+       (reset! (:drag refs) nil)
+       (detach-window-listeners! (:win refs))
+       (safe-release! @(:svg refs) (:pointer-id drag))
+       (let [cbs @(:cbs refs)]
+         (when-let [cb (or (:on-cancel cbs) (:on-drop cbs))]
+           (cb)))))))
+
 (defn- finish-drag!
   [refs e]
   (when-let [drag @(:drag refs)]
@@ -128,11 +141,13 @@
   (when (exists? js/window)
     (let [move #(handle-move! refs %)
           up #(finish-drag! refs %)
-          cancel #(finish-drag! refs %)]
-      (reset! (:win refs) {:move move :up up :cancel cancel})
+          cancel #(cancel-drag! refs %)
+          blur (fn [_] (cancel-drag! refs))]
+      (reset! (:win refs) {:move move :up up :cancel cancel :blur blur})
       (.addEventListener js/window "pointermove" move)
       (.addEventListener js/window "pointerup" up)
-      (.addEventListener js/window "pointercancel" cancel))))
+      (.addEventListener js/window "pointercancel" cancel)
+      (.addEventListener js/window "blur" blur))))
 
 (defn- make-drag-record
   [manifest piece pstate layout ptr-id board-pt]
@@ -145,7 +160,8 @@
 
 (defn- start-drag!
   [refs manifest piece pstate e]
-  (when (or (nil? (.-button e)) (zero? (.-button e)))
+  (when (and (nil? @(:drag refs))
+             (or (nil? (.-button e)) (zero? (.-button e))))
     (.preventDefault e)
     (.stopPropagation e)
     (let [svg-el @(:svg refs)
@@ -221,6 +237,19 @@
           (map #(decorate-layer refs manifest pieces-by-id state %))
           (subvec hiccup 2))))
 
+(defn- reconcile-external-cancel!
+  [refs state]
+  (when-let [drag @(:drag refs)]
+    (when (not= (:piece-id drag) (get-in state [:puzzle/dragging :piece/id]))
+      (reset! (:drag refs) nil)
+      (detach-window-listeners! (:win refs))
+      (safe-release! @(:svg refs) (:pointer-id drag)))))
+
+(defn- unmount-svg-board! [refs]
+  (if @(:drag refs)
+    (cancel-drag! refs)
+    (detach-window-listeners! (:win refs))))
+
 (defn svg-board
   "Reagent interactive SVG puzzle board wrapping game.alphabet-svg."
   [{:keys [manifest state id-prefix view-box] :as props}]
@@ -229,8 +258,9 @@
                      :win (atom nil)
                      :cbs (atom {})
                      :suppress-click (atom false)}]
-    (reset! (:cbs refs) (select-keys props [:on-pick :on-move
-                                            :on-drop :on-slot-click]))
+    (reset! (:cbs refs) (select-keys props [:on-pick :on-move :on-drop
+                                            :on-cancel :on-slot-click]))
+    (reconcile-external-cancel! refs state)
     (let [render-state (effective-render-state state @(:drag refs))
           opts (cond-> {}
                  id-prefix (assoc :id-prefix id-prefix)
@@ -238,5 +268,4 @@
           hiccup (svg/render-board-svg manifest render-state opts)]
       (decorate-svg-hiccup refs props hiccup))
     (finally
-      (reset! (:drag refs) nil)
-      (detach-window-listeners! (:win refs)))))
+      (unmount-svg-board! refs))))

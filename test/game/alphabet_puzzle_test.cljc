@@ -85,6 +85,7 @@
     (gen/return [:toggle-split])
     (gen/return [:toggle-cam])
     (gen/return [:hint])
+    (gen/return [:cancel-drag])
     (gen/tuple (gen/return :reset) (gen/choose 1 1000))]))
 
 (defn- apply-cmd [state [op a b]]
@@ -101,6 +102,7 @@
     :toggle-split (puzzle/toggle-split-tree state)
     :toggle-cam (puzzle/toggle-camera-preset state)
     :hint (puzzle/apply-hint state)
+    :cancel-drag (puzzle/cancel-drag state)
     :reset (puzzle/reset-game state {:seed a})))
 
 (defspec prop-prng-determinism-and-safe-integer-bounds 60
@@ -340,3 +342,44 @@
         (is (= {:placed-pieces 25 :total-pieces 25
                 :placed-letters 26 :total-letters 26 :won? true}
                prog))))))
+
+(deftest test-malformed-board-dims-and-pointer-guards
+  (let [bad-m (assoc synth-manifest :puzzle/board {:board/width 0
+                                                   :board/height -10})
+        nan-m (assoc synth-manifest :puzzle/board {:board/width ##NaN
+                                                   :board/height ##Inf})
+        g-bad (puzzle/init-game bad-m {:mode :discovery :seed 42})
+        g-nan (puzzle/init-game nan-m {:mode :discovery :seed 42})
+        drag (puzzle/pick-piece g-bad :p-0-0 [100.0 100.0])]
+    (is (= [2048 2048] (:puzzle/board-size g-bad)))
+    (is (= [2048 2048] (:puzzle/board-size g-nan)))
+    (is (schema/valid-game-state? g-bad))
+    (is (pos? (puzzle/snap-radius :discovery (:puzzle/board-size g-bad))))
+    (is (= g-bad (puzzle/move-piece g-bad [500.0 500.0])))
+    (doseq [pt [[##NaN 0] [##Inf 10] nil [1]]]
+      (is (= g-bad (puzzle/pick-piece g-bad :p-0-0 pt)))
+      (is (= drag (puzzle/move-piece drag pt))))))
+
+(deftest test-placed-rotate-cancel-drag-and-renderer-switch-guards
+  (let [g0 (puzzle/init-game synth-manifest {:mode :discovery :seed 42})
+        gi (puzzle/init-game synth-manifest {:mode :intermediate :seed 42})
+        gc (puzzle/init-game synth-manifest {:mode :challenge :seed 42})
+        placed (:state (puzzle/place-selected-at-slot g0 :p-0-0 :p-0-0))
+        rot (get-in gc [:puzzle/pieces :p-0-0 :piece/rotation])
+        gc-a (nth (iterate #(puzzle/rotate-piece % :p-0-0) gc)
+                  (mod (- 4 rot) 4))
+        gc-p (:state (puzzle/place-selected-at-slot gc-a :p-0-0 :p-0-0))
+        drag (puzzle/pick-piece g0 :p-0-1 [200.0 200.0])
+        cancelled (puzzle/cancel-drag drag)
+        switched (puzzle/set-renderer drag :svg)]
+    (is (= placed (puzzle/pick-piece placed :p-0-0 [100.0 100.0])))
+    (is (= g0 (puzzle/rotate-piece g0 :p-0-0)))
+    (is (= gi (puzzle/rotate-piece gi :p-0-0)))
+    (is (= gc-p (puzzle/rotate-piece gc-p :p-0-0)))
+    (is (= g0 (puzzle/cancel-drag g0)))
+    (is (nil? (:puzzle/dragging cancelled)))
+    (is (= :tray (get-in cancelled [:puzzle/pieces :p-0-1 :piece/status])))
+    (is (= :svg (:puzzle/renderer switched)))
+    (is (nil? (:puzzle/dragging switched)))
+    (is (= :tray (get-in switched [:puzzle/pieces :p-0-1 :piece/status])))))
+

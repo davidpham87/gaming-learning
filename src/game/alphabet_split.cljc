@@ -1,120 +1,55 @@
 (ns game.alphabet-split
   "Pure .cljc recursive Grid-BSP divide-and-conquer puzzle splitter."
   (:require [clojure.math :as math]
-            [clojure.string :as str]))
+            [clojure.string :as str]
+            [game.alphabet-split-geom :as geom]))
 
-(def ^:private eps 1e-6)
+(def ^:private eps geom/eps)
 (def ^:private coord-tol 1e-3)
 (def ^:private hash-mod 2147483647)
 
-(def ^:private tab-profile
-  [[0.0 0.0] [0.35 0.0] [0.40 0.4] [0.45 1.0]
-   [0.55 1.0] [0.60 0.4] [0.65 0.0] [1.0 0.0]])
-
-(defn- pt-close? [[x1 y1] [x2 y2] tol]
-  (and (<= (abs (- (double x1) (double x2))) tol)
-       (<= (abs (- (double y1) (double y2))) tol)))
-
-(defn- round2 [x]
-  (/ (double (math/round (* 100.0 (double x)))) 100.0))
+(def ^:private pt-close? geom/pt-close?)
+(def ^:private round2 geom/round2)
 
 (defn normalize-ring
   "Returns open polygon ring with consecutive and closing duplicates removed."
   [pts]
-  (let [deduped (reduce (fn [acc p]
-                          (if (and (seq acc) (pt-close? (peek acc) p eps))
-                            acc (conj acc p)))
-                        [] pts)]
-    (if (and (> (count deduped) 1)
-             (pt-close? (first deduped) (peek deduped) eps))
-      (pop deduped) deduped)))
-
-(defn- shoelace-sums [ring]
-  (let [n (count ring)]
-    (loop [i 0 a2 0.0 cx 0.0 cy 0.0]
-      (if (= i n)
-        [a2 cx cy]
-        (let [[x1 y1] (mapv double (nth ring i))
-              [x2 y2] (mapv double (nth ring (if (= (inc i) n) 0 (inc i))))
-              cross (- (* x1 y2) (* x2 y1))]
-          (recur (inc i) (+ a2 cross)
-                 (+ cx (* (+ x1 x2) cross)) (+ cy (* (+ y1 y2) cross))))))))
+  (geom/normalize-ring pts))
 
 (defn signed-area
   "Computes shoelace signed area of polygon pts. Returns 0.0 if < 3 vertices."
   [pts]
-  (let [ring (normalize-ring pts)]
-    (if (< (count ring) 3) 0.0 (* 0.5 (first (shoelace-sums ring))))))
+  (geom/signed-area pts))
 
 (defn polygon-area
   "Returns unsigned area of polygon pts."
   [pts]
-  (abs (signed-area pts)))
+  (geom/polygon-area pts))
 
 (defn ensure-ccw
   "Returns normalized open ring oriented so signed-area >= 0.0."
   [pts]
-  (let [ring (normalize-ring pts)]
-    (if (neg? (signed-area ring)) (vec (rseq ring)) ring)))
+  (geom/ensure-ccw pts))
 
 (defn bbox
   "Returns tight [min-x min-y max-x max-y] for pts, or [0.0 0.0 0.0 0.0]."
   [pts]
-  (if (empty? pts)
-    [0.0 0.0 0.0 0.0]
-    (let [xs (map first pts) ys (map second pts)]
-      [(apply min xs) (apply min ys) (apply max xs) (apply max ys)])))
-
-(defn- mean-point [ring]
-  (let [n (double (count ring))]
-    [(/ (reduce (fn [a [x _]] (+ a (double x))) 0.0 ring) n)
-     (/ (reduce (fn [a [_ y]] (+ a (double y))) 0.0 ring) n)]))
+  (geom/bbox pts))
 
 (defn centroid
   "Computes area-weighted shoelace centroid of pts with vertex-mean fallback."
   [pts]
-  (let [ring (normalize-ring pts) n (count ring)]
-    (cond
-      (zero? n) [0.0 0.0]
-      (< n 3) (mean-point ring)
-      :else (let [[a2 cx cy] (shoelace-sums ring)]
-              (if (< (abs a2) 1e-12)
-                (mean-point ring)
-                [(/ cx (* 3.0 a2)) (/ cy (* 3.0 a2))])))))
+  (geom/centroid pts))
 
 (defn infer-tab-dir
   "Infers :up/:down/:left/:right tab direction from edge polyline pts."
   [pts orientation]
-  (let [[[x0 y0] [x1 y1]] [(first pts) (peek (vec pts))]
-        dx (- (double x1) (double x0)) dy (- (double y1) (double y0))
-        score (fn [[x y]] (+ (* (- (double x) (double x0)) (- dy))
-                             (* (- (double y) (double y0)) dx)))
-        best (reduce (fn [cur s] (if (> (abs s) (abs cur)) s cur))
-                     0.0 (map score pts))]
-    (if (= orientation :horizontal)
-      (if (>= best 0.0) :down :up)
-      (if (>= best 0.0) :left :right))))
-
-(defn- tab-sign [orientation tab-dir]
-  (if (= orientation :horizontal)
-    (if (= tab-dir :down) 1.0 -1.0)
-    (if (= tab-dir :left) 1.0 -1.0)))
+  (geom/infer-tab-dir pts orientation))
 
 (defn synth-tab-points
   "Synthesizes a non-self-intersecting tab polyline from p0 to p1."
   [p0 p1 orientation tab-dir amp]
-  (let [a (double (or amp 0.0))]
-    (if (<= a 0.0)
-      [p0 p1]
-      (let [[x0 y0] (mapv double p0) [x1 y1] (mapv double p1)
-            dx (- x1 x0) dy (- y1 y0) sgn (tab-sign orientation tab-dir)]
-        (mapv (fn [[t v]]
-                (cond
-                  (zero? t) p0
-                  (= t 1.0) p1
-                  :else [(+ x0 (* t dx) (* sgn a v (- dy)))
-                         (+ y0 (* t dy) (* sgn a v dx))]))
-              tab-profile)))))
+  (geom/synth-tab-points p0 p1 orientation tab-dir amp))
 
 (defn- default-tab-dir [seed orientation r c]
   (let [s (mod (if (integer? seed) seed 42) hash-mod)
@@ -142,12 +77,16 @@
        :edge/points pts})))
 
 (defn- normalize-provided-edges [raw]
-  (cond
-    (nil? raw) {}
-    (map? raw) (into {} (map (fn [[k v]] [(name k)
-                                          (normalize-edge-entry (name k) v)]))
-                     raw)
-    :else (into {} (map (juxt :edge/id identity)) raw)))
+  (let [entries (cond
+                  (nil? raw) []
+                  (map? raw) (map (fn [[k v]]
+                                    (normalize-edge-entry (name k) v))
+                                  raw)
+                  :else raw)]
+    (into {} (keep (fn [e]
+                     (when (>= (count (:edge/points e)) 2)
+                       [(:edge/id e) e])))
+          entries)))
 
 (defn- build-junctions [rows cols w h provided explicit]
   (let [dx (/ (double w) cols) dy (/ (double h) rows)
@@ -163,23 +102,42 @@
     (merge base from-e explicit)))
 
 (defn- extract-piece-prop-map [spec k1 k2 piece-k]
-  (or (spec k1) (spec k2)
+  (or (get spec k1) (get spec k2)
       (into {} (for [p (:puzzle/pieces spec)
-                     :let [v (p piece-k)] :when v]
+                     :let [v (get p piece-k)] :when v]
                  [[(:piece/row p) (:piece/col p)] v]))))
 
+(defn- parse-board-dims [spec]
+  (let [rows (or (:grid/rows spec) (:puzzle/rows spec) (:rows spec) 5)
+        cols (or (:grid/cols spec) (:puzzle/cols spec) (:cols spec) 5)
+        b (:puzzle/board spec)
+        w (or (:grid/width spec) (:board/width b) (:width spec) 2048.0)
+        h (or (:grid/height spec) (:board/height b) (:height spec) 2048.0)]
+    (when-not (and (pos-int? rows) (pos-int? cols))
+      (throw (ex-info "Grid rows and cols must be positive integers"
+                      {:rows rows :cols cols})))
+    (when-not (and (geom/positive-finite? w) (geom/positive-finite? h))
+      (throw (ex-info "Board width and height must be positive finite numbers"
+                      {:width w :height h})))
+    [rows cols w h]))
+
+(defn- parse-tab-amp [spec]
+  (let [v1 (:grid/tab-amplitude spec)
+        v2 (:tab-amplitude spec)
+        tab-amp (cond (some? v1) v1 (some? v2) v2 :else 0.14)]
+    (when-not (and (geom/finite-number? tab-amp) (not (neg? tab-amp)))
+      (throw (ex-info "Tab amplitude must be a non-negative finite number"
+                      {:tab-amplitude tab-amp})))
+    tab-amp))
+
 (defn- parse-grid-spec [spec]
-  (let [rows (long (or (:grid/rows spec) (:puzzle/rows spec) (:rows spec) 5))
-        cols (long (or (:grid/cols spec) (:puzzle/cols spec) (:cols spec) 5))
-        w (or (:grid/width spec) (get-in spec [:puzzle/board :board/width])
-              (:width spec) 2048.0)
-        h (or (:grid/height spec) (get-in spec [:puzzle/board :board/height])
-              (:height spec) 2048.0)
+  (let [[rows cols w h] (parse-board-dims spec)
+        tab-amp (parse-tab-amp spec)
         provided (normalize-provided-edges
                   (or (:grid/edges spec) (:puzzle/edges spec) (:edges spec)))]
     {:rows rows :cols cols :width w :height h
      :seed (or (:grid/seed spec) (:seed spec) 42)
-     :tab-amp (or (:grid/tab-amplitude spec) (:tab-amplitude spec) 0.14)
+     :tab-amp tab-amp
      :tab-dirs (or (:grid/tab-dirs spec) (:tab-dirs spec) {})
      :provided-edges provided
      :junctions (build-junctions rows cols w h provided
@@ -460,24 +418,25 @@
       (not= (:leaf-pids res) (set (map :piece/id pieces)))
       (conj "leaf piece-ids do not match pieces"))))
 
+(defn- safe-double [v]
+  (if (number? v) (double v) 0.0))
+
 (defn- extract-partition-view [res]
   (if (:split/pieces res)
     (let [{:keys [rows cols width height]} (:split/metrics res)]
-      {:rows rows :cols cols :width (double width) :height (double height)
+      {:rows rows :cols cols
+       :width (safe-double width) :height (safe-double height)
        :pieces (:split/pieces res) :edges (:split/edges res)
        :tree (:split/tree res) :letters nil})
     (let [{:board/keys [width height]} (:puzzle/board res)]
       {:rows (:puzzle/rows res) :cols (:puzzle/cols res)
-       :width (double (or width 0.0)) :height (double (or height 0.0))
+       :width (safe-double width) :height (safe-double height)
        :pieces (:puzzle/pieces res) :edges (:puzzle/edges res)
        :tree (:puzzle/split-tree res) :letters (:puzzle/letters res)})))
 
-(defn validate-partition
-  "Validates a divide-and-conquer-split result or raw puzzle manifest."
-  [result]
-  (let [{:keys [rows cols width height pieces edges tree letters]}
-        (extract-partition-view result)
-        board-a (* width height)
+(defn- validate-partition-view
+  [{:keys [rows cols width height pieces edges tree letters]}]
+  (let [board-a (* width height)
         tot-a (reduce + 0.0 (map #(polygon-area (:piece/contour %)) pieces))
         a-err (if (pos? board-a) (/ (abs (- tot-a board-a)) board-a) 1.0)
         l-cnt (reduce + 0 (map (comp count :piece/letters) pieces))
@@ -491,3 +450,13 @@
     {:valid? (and (empty? errs) (zero? edge-mm))
      :piece-count (count pieces) :letter-count l-cnt
      :area-error a-err :shared-edge-mismatches edge-mm :errors errs}))
+
+(defn validate-partition
+  "Validates a divide-and-conquer-split result or raw puzzle manifest."
+  [result]
+  (let [{:keys [rows cols pieces] :as view} (extract-partition-view result)]
+    (if (and (pos-int? rows) (pos-int? cols))
+      (validate-partition-view view)
+      {:valid? false :piece-count (count pieces) :letter-count 0
+       :area-error 1.0 :shared-edge-mismatches 0
+       :errors ["invalid or missing grid dimensions"]})))

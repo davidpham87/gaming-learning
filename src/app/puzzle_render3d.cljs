@@ -124,9 +124,18 @@
       (apply-camera! camera norm aspect)
       (render-now! ctx))))
 
+(defn- release-drag-pointer! [ctx pid]
+  (let [^js canvas (:canvas ctx)]
+    (reset! (:drag-pointer ctx) nil)
+    (when (and canvas (some? pid))
+      (try (.releasePointerCapture canvas pid)
+           (catch :default _)))))
+
 (defn- sync-state! [ctx state]
   (when (and state (not @(:disposed? ctx)))
     (reset! (:state ctx) state)
+    (when (and (some? @(:drag-pointer ctx)) (nil? (:puzzle/dragging state)))
+      (release-drag-pointer! ctx @(:drag-pointer ctx)))
     (let [wanted (:puzzle/camera-preset state)]
       (when (and wanted (not= wanted @(:camera-preset ctx)))
         (set-camera-preset-impl! ctx wanted)))
@@ -185,8 +194,24 @@
       (when-let [cb (:on-slot-click (:callbacks ctx))]
         (cb slot)))))
 
+(defn- primary-pointer-event? [^js e]
+  (or (nil? (.-button e)) (zero? (.-button e))))
+
+(defn- cancel-drag!
+  ([ctx] (cancel-drag! ctx nil))
+  ([ctx ^js e]
+   (when-let [pid @(:drag-pointer ctx)]
+     (let [eid (when e (.-pointerId e))]
+       (when (or (nil? eid) (= eid pid))
+         (release-drag-pointer! ctx pid)
+         (let [cbs (:callbacks ctx)]
+           (when-let [cb (or (:on-cancel cbs) (:on-drop cbs))]
+             (cb))))))))
+
 (defn- handle-pointer-down! [ctx ^js e]
-  (when-not @(:disposed? ctx)
+  (when (and (not @(:disposed? ctx))
+             (nil? @(:drag-pointer ctx))
+             (primary-pointer-event? e))
     (let [^js raycaster (:raycaster ctx)
           ^js canvas (:canvas ctx)
           ^js camera (:camera ctx)
@@ -208,20 +233,19 @@
         (cb bpt)))))
 
 (defn- handle-pointer-up! [ctx ^js e]
-  (when (and (not @(:disposed? ctx))
-             (some? @(:drag-pointer ctx))
-             (= (.-pointerId e) @(:drag-pointer ctx)))
-    (let [^js canvas (:canvas ctx)]
-      (reset! (:drag-pointer ctx) nil)
-      (try (.releasePointerCapture canvas (.-pointerId e))
-           (catch :default _))
-      (when-let [cb (:on-drop (:callbacks ctx))]
-        (cb)))))
+  (when-not @(:disposed? ctx)
+    (when-let [pid @(:drag-pointer ctx)]
+      (let [eid (when e (.-pointerId e))]
+        (when (or (nil? eid) (= eid pid))
+          (release-drag-pointer! ctx pid)
+          (when-let [cb (:on-drop (:callbacks ctx))]
+            (cb)))))))
 
 (defn- handle-context-lost! [ctx ^js e]
   (when-not @(:disposed? ctx)
     (let [^js canvas (:canvas ctx)]
       (.preventDefault e)
+      (cancel-drag! ctx)
       (reset! (:context-lost? ctx) true)
       (.setAttribute canvas "data-webgl-ready" "false")
       (when-let [id @(:raf-id ctx)]
@@ -245,12 +269,22 @@
         pairs [["pointerdown" #(handle-pointer-down! ctx %)]
                ["pointermove" #(handle-pointer-move! ctx %)]
                ["pointerup" #(handle-pointer-up! ctx %)]
-               ["pointercancel" #(handle-pointer-up! ctx %)]
+               ["pointercancel" #(cancel-drag! ctx %)]
+               ["lostpointercapture" #(cancel-drag! ctx %)]
                ["webglcontextlost" #(handle-context-lost! ctx %)]
                ["webglcontextrestored" #(handle-context-restored! ctx %)]]]
     (doseq [[ev handler] pairs]
       (.addEventListener canvas ev handler))
     pairs))
+
+(defn- attach-win-listeners! [ctx]
+  (when (exists? js/window)
+    (let [pairs [["pointerup" #(handle-pointer-up! ctx %)]
+                 ["pointercancel" #(cancel-drag! ctx %)]
+                 ["blur" (fn [_] (cancel-drag! ctx))]]]
+      (doseq [[ev handler] pairs]
+        (.addEventListener js/window ev handler))
+      pairs)))
 
 (defn- handle-resize! [ctx]
   (when-not @(:disposed? ctx)
@@ -283,8 +317,17 @@
       (when-let [^js sm (.-map shadow)]
         (.dispose sm)))))
 
+(defn- remove-listeners! [ctx]
+  (let [^js canvas (:canvas ctx)]
+    (doseq [[ev handler] (:listeners ctx)]
+      (.removeEventListener canvas ev handler))
+    (when (exists? js/window)
+      (doseq [[ev handler] (:win-listeners ctx)]
+        (.removeEventListener js/window ev handler)))))
+
 (defn- dispose-ctx! [ctx]
   (when-not @(:disposed? ctx)
+    (cancel-drag! ctx)
     (reset! (:disposed? ctx) true)
     (when-let [id @(:raf-id ctx)]
       (js/cancelAnimationFrame id)
@@ -294,8 +337,7 @@
           ^js renderer (:renderer ctx)
           ^js host-el (:host-el ctx)]
       (.setAttribute canvas "data-webgl-ready" "false")
-      (doseq [[ev handler] (:listeners ctx)]
-        (.removeEventListener canvas ev handler))
+      (remove-listeners! ctx)
       (dispose-resources! ctx)
       (.dispose renderer)
       (when (= (.-parentNode canvas) host-el)
@@ -366,6 +408,7 @@
     (.appendChild host-el canvas)
     (assoc ctx
            :listeners (attach-listeners! ctx)
+           :win-listeners (attach-win-listeners! ctx)
            :resize-observer (attach-resize-observer! ctx))))
 
 (defn- texture-callbacks [base ctx-box]

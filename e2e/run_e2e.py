@@ -1,4 +1,4 @@
-"""CLI runner for the 4-tier Alphabet Jigsaw Puzzle E2E test suite."""
+"""CLI runner for the 5-tier Alphabet Jigsaw Puzzle E2E test suite."""
 
 from __future__ import annotations
 
@@ -16,12 +16,14 @@ TIER_FILES: dict[str, tuple[str, ...]] = {
     "2": ("test_tier2_boundaries.py", "test_tier2_levels.py"),
     "3": ("test_tier3_combinations.py",),
     "4": ("test_tier4_scenarios.py",),
+    "5": ("test_tier5_adversarial.py", "test_tier5_lifecycle.py"),
 }
 TIER_FILES["all"] = (
     *TIER_FILES["1"],
     *TIER_FILES["2"],
     *TIER_FILES["3"],
     *TIER_FILES["4"],
+    *TIER_FILES["5"],
 )
 
 
@@ -61,7 +63,7 @@ def build_pytest_env(artifact_dir: Path | None = None) -> dict[str, str]:
 
 
 def resolve_tier_targets(tier: str) -> list[str]:
-    """Resolve tier key ('1'|'2'|'3'|'4'|'all') to test file paths."""
+    """Resolve tier key ('1'|'2'|'3'|'4'|'5'|'all') to test file paths."""
     return [str(E2E_DIR / name) for name in TIER_FILES[tier]]
 
 
@@ -70,10 +72,10 @@ def parse_args(
 ) -> tuple[argparse.Namespace, list[str]]:
     """Parse CLI runner options and pass-through pytest flags."""
     parser = argparse.ArgumentParser(
-        description="Run Alphabet Jigsaw Puzzle 4-tier E2E suite."
+        description="Run Alphabet Jigsaw Puzzle 5-tier E2E suite."
     )
     parser.add_argument(
-        "--tier", choices=("1", "2", "3", "4", "all"), default="all"
+        "--tier", choices=("1", "2", "3", "4", "5", "all"), default="all"
     )
     parser.add_argument("--collect-only", action="store_true")
     parser.add_argument("--artifact-dir", type=Path, default=None)

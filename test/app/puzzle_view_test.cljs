@@ -5,9 +5,10 @@
             [app.keyboard :as keyboard]
             [app.playback :as playback]
             [app.state :as st]
+            [app.tts :as tts]
             [app.views.puzzle :as puzzle-views]
             [cljs.reader :as reader]
-            [cljs.test :refer [deftest is]]
+            [cljs.test :refer [async deftest is]]
             [clojure.string :as str]
             [game.alphabet-puzzle :as puzzle]
             [reagent.dom.server :as server]))
@@ -239,3 +240,162 @@
       (is (nil? (:puzzle/selected-id @puzzle-views/puzzle-state)))
       (finally
         (puzzle-views/reset-puzzle-view-state!)))))
+
+(defn- make-fake-key-evt [k opts]
+  #js {:key k
+       :metaKey (boolean (:meta opts))
+       :ctrlKey (boolean (:ctrl opts))
+       :altKey (boolean (:alt opts))
+       :target #js {:tagName (or (:tag opts) "DIV")}})
+
+(deftest puzzle-keydown-ignores-modifiers-inputs-modal-and-cancels-drag
+  (let [gs0 (puzzle/init-game @real-manifest {:mode :challenge :seed 13})
+        gs-drag (puzzle/pick-piece gs0 :p-0-0 [100.0 100.0])
+        rot0 (get-in gs-drag [:puzzle/pieces :p-0-0 :piece/rotation])
+        handler #'puzzle-views/handle-puzzle-keydown!]
+    (try
+      (reset! st/practice-state (ready-app-state :puzzle))
+      (puzzle-views/reset-puzzle-view-state! {:puzzle-state-val gs-drag})
+      (doseq [opts [{:meta true} {:ctrl true} {:alt true}
+                    {:tag "INPUT"} {:tag "TEXTAREA"} {:tag "SELECT"}]]
+        (handler (make-fake-key-evt "r" opts))
+        (handler (make-fake-key-evt "Escape" opts)))
+      (swap! st/practice-state assoc :parent-modal-open? true)
+      (handler (make-fake-key-evt "r" {}))
+      (handler (make-fake-key-evt "Escape" {}))
+      (swap! st/practice-state assoc :parent-modal-open? false)
+      (is (= rot0 (get-in @puzzle-views/puzzle-state
+                          [:puzzle/pieces :p-0-0 :piece/rotation])))
+      (is (= :p-0-0 (get-in @puzzle-views/puzzle-state
+                            [:puzzle/dragging :piece/id])))
+      (handler (make-fake-key-evt "Escape" {}))
+      (is (nil? (:puzzle/dragging @puzzle-views/puzzle-state)))
+      (is (nil? (:puzzle/selected-id @puzzle-views/puzzle-state)))
+      (is (= :tray (get-in @puzzle-views/puzzle-state
+                           [:puzzle/pieces :p-0-0 :piece/status])))
+      (finally
+        (swap! st/practice-state assoc :parent-modal-open? false)
+        (puzzle-views/reset-puzzle-view-state!)))))
+
+(deftest puzzle-keydown-non-challenge-ignores-rotate
+  (let [handler #'puzzle-views/handle-puzzle-keydown!]
+    (try
+      (reset! st/practice-state (ready-app-state :puzzle))
+      (doseq [mode [:discovery :intermediate]]
+        (let [gs (puzzle/select-piece
+                  (puzzle/init-game @real-manifest {:mode mode :seed 5})
+                  :p-0-0)]
+          (puzzle-views/reset-puzzle-view-state! {:puzzle-state-val gs})
+          (handler (make-fake-key-evt "r" {}))
+          (handler (make-fake-key-evt "R" {}))
+          (is (zero? (get-in @puzzle-views/puzzle-state
+                             [:puzzle/pieces :p-0-0 :piece/rotation])))))
+      (finally
+        (puzzle-views/reset-puzzle-view-state!)))))
+
+(deftest audio-fallback-cross-stop-and-unmount-cancellation
+  (let [events (atom [])
+        pending (atom nil)
+        entries (puzzle-views/piece-letter-entries @real-manifest :p-4-1)
+        stop-fn #'puzzle-views/stop-puzzle-audio!]
+    (with-redefs [audio/stop! #(swap! events conj :audio-stop)
+                  tts/stop! #(swap! events conj :tts-stop)
+                  tts/speak! (fn [txt _] (swap! events conj [:tts txt]))
+                  audio/play! (fn [uri opts]
+                                (swap! events conj [:audio uri])
+                                (reset! pending opts)
+                                :speaking)]
+      (puzzle-views/play-letters-seq! @real-pack entries)
+      (is (= [:audio-stop :tts-stop] (take 2 @events)))
+      (stop-fn)
+      ((:on-end @pending))
+      (is (= 1 (count (filter #(= :audio (first %))
+                              (filter vector? @events)))))
+      (puzzle-views/play-letters-seq! @real-pack [(first entries)])
+      ((:on-error @pending) :err)
+      (is (some #(= :tts (first %)) (filter vector? @events))))
+    (let [tts-calls (atom 0)]
+      (with-redefs [audio/stop! (fn [])
+                    tts/stop! (fn [])
+                    audio/play! (fn [_ _] :unsupported)
+                    tts/speak! (fn [_ _] (swap! tts-calls inc))]
+        (puzzle-views/play-letters-seq! @real-pack [(first entries)])
+        (is (= 1 @tts-calls))))))
+
+(defn- make-fetch-resp [ok? status body]
+  (js/Promise.resolve
+   #js {:ok ok? :status status :text #(js/Promise.resolve body)}))
+
+(defn- install-mock-fetch! [fetch-fn]
+  (let [g js/globalThis
+        orig-win (aget g "window")
+        orig-fetch (aget g "fetch")]
+    (when (nil? orig-win) (aset g "window" #js {}))
+    (aset g "fetch" fetch-fn)
+    (fn []
+      (if (nil? orig-win)
+        (js-delete g "window")
+        (aset g "window" orig-win))
+      (if (nil? orig-fetch)
+        (js-delete g "fetch")
+        (aset g "fetch" orig-fetch)))))
+
+(defn- deferred-promise []
+  (let [box (atom {})
+        p (js/Promise. (fn [res rej]
+                         (swap! box assoc :resolve res :reject rej)))]
+    (assoc @box :promise p)))
+
+(defn- run-manifest-error-steps! [queue raw-edn]
+  (-> (do (reset! queue [(make-fetch-resp false 500 "")])
+          (puzzle-views/load-manifest!))
+      (.then (fn []
+               (is (= :error (:status @puzzle-views/manifest-state)))
+               (is (str/includes? (:error @puzzle-views/manifest-state) "500"))
+               (reset! queue [(make-fetch-resp true 200 "{:broken")])
+               (puzzle-views/load-manifest!)))
+      (.then (fn []
+               (is (= :error (:status @puzzle-views/manifest-state)))
+               (reset! queue [(make-fetch-resp true 200 "{:puzzle/version 1}")])
+               (puzzle-views/load-manifest!)))
+      (.then (fn []
+               (is (= :error (:status @puzzle-views/manifest-state)))
+               (reset! queue [(make-fetch-resp true 200 raw-edn)])
+               (#'puzzle-views/ensure-manifest-loaded!)))))
+
+(deftest load-manifest-errors-recovery-and-stale-race
+  (async done
+    (let [raw-edn (.readFileSync fs "docs/assets/puzzles/alphabet-puzzle.edn"
+                                 "utf8")
+          queue (atom [])
+          restore! (install-mock-fetch!
+                    (fn [_]
+                      (let [p (first @queue)]
+                        (swap! queue subvec 1)
+                        p)))
+          stale (deferred-promise)]
+      (puzzle-views/reset-puzzle-view-state!)
+      (-> (run-manifest-error-steps! queue raw-edn)
+          (.then (fn []
+                   (is (= :ready (:status @puzzle-views/manifest-state)))
+                   (is (some? @puzzle-views/puzzle-state))
+                   (reset! queue [(:promise stale)
+                                  (make-fetch-resp true 200 raw-edn)])
+                   (puzzle-views/load-manifest!)
+                   (puzzle-views/load-manifest!)))
+          (.then (fn []
+                   (is (= :ready (:status @puzzle-views/manifest-state)))
+                   ((:reject stale) (js/Error. "stale-timeout"))
+                   (js/Promise. (fn [r _] (js/setTimeout r 0)))))
+          (.then (fn []
+                   (is (= :ready (:status @puzzle-views/manifest-state)))
+                   (is (nil? (:error @puzzle-views/manifest-state)))
+                   (restore!)
+                   (puzzle-views/reset-puzzle-view-state!)
+                   (done)))
+          (.catch (fn [e]
+                    (restore!)
+                    (puzzle-views/reset-puzzle-view-state!)
+                    (is (nil? e))
+                    (done)))))))
+

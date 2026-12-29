@@ -27,6 +27,7 @@
 (defonce webgl-notice (r/atom nil))
 (defonce last-placed-id (r/atom nil))
 (defonce audio-gen (atom 0))
+(defonce manifest-gen (atom 0))
 (defonce drag-origin (atom nil))
 
 (defn reset-puzzle-view-state!
@@ -39,7 +40,8 @@
    (reset! webgl-notice notice-val)
    (reset! last-placed-id placed-val)
    (reset! drag-origin nil)
-   (swap! audio-gen inc)))
+   (swap! audio-gen inc)
+   (swap! manifest-gen inc)))
 
 (defn resolve-letter-audio
   "Resolve a manifest letter entry to {:uri :duration-ms :speech-text} via
@@ -84,6 +86,8 @@
   "Play manifest letter entries sequentially, chaining :on-end callbacks."
   [pack entries]
   (let [token (swap! audio-gen inc)]
+    (audio/stop!)
+    (tts/stop!)
     (letfn [(step [remaining]
               (when (and (= token @audio-gen) (seq remaining))
                 (play-one-letter! pack (first remaining) token
@@ -154,6 +158,11 @@
              (> (point-distance origin end-pt) min-drag-wrong-px))
         (play-sfx! :wrong)))))
 
+(defn- handle-cancel-drag! []
+  (reset! drag-origin nil)
+  (when (and @puzzle-state (:puzzle/dragging @puzzle-state))
+    (swap! puzzle-state puzzle/cancel-drag)))
+
 (defn- handle-tray-select! [piece-id]
   (when @puzzle-state
     (swap! puzzle-state puzzle/select-piece piece-id)
@@ -219,6 +228,7 @@
     (play-sfx! :tap)))
 
 (defn- handle-back! []
+  (handle-cancel-drag!)
   (stop-puzzle-audio!)
   (st/set-section! :learning))
 
@@ -241,29 +251,37 @@
       (throw (ex-info "Manifeste du puzzle invalide"
                       {:errors (schema/explain-manifest manifest)})))))
 
+(defn- commit-manifest-error! [token ^js err]
+  (when (= token @manifest-gen)
+    (reset! manifest-state
+            {:status :error
+             :manifest nil
+             :error (or (when err (.-message err)) (str err))})))
+
 (defn load-manifest!
   "Fetch, parse, and validate alphabet-puzzle.edn."
   []
   (when (and (exists? js/window) (exists? js/fetch))
-    (reset! manifest-state {:status :loading :manifest nil :error nil})
-    (-> (js/fetch manifest-url)
-        (.then (fn [^js resp]
-                 (if (.-ok resp)
-                   (.text resp)
-                   (throw (js/Error. (str "HTTP " (.-status resp)))))))
-        (.then parse-and-commit-manifest!)
-        (.catch (fn [^js err]
-                  (reset! manifest-state
-                          {:status :error
-                           :manifest nil
-                           :error (or (.-message err) (str err))}))))))
+    (let [token (swap! manifest-gen inc)]
+      (reset! manifest-state {:status :loading :manifest nil :error nil})
+      (-> (js/fetch manifest-url)
+          (.then (fn [^js resp]
+                   (if (.-ok resp)
+                     (.text resp)
+                     (throw (js/Error. (str "HTTP " (.-status resp)))))))
+          (.then (fn [edn-text]
+                   (when (= token @manifest-gen)
+                     (parse-and-commit-manifest! edn-text))))
+          (.catch #(commit-manifest-error! token %))))))
 
 (defn- ensure-manifest-loaded! []
   (let [{:keys [status manifest]} @manifest-state]
     (cond
-      (= :idle status) (load-manifest!)
+      (contains? #{:idle :error} status) (load-manifest!)
       (and (= :ready status) manifest (nil? @puzzle-state))
-      (let [mode (or (:kid-mode @st/practice-state) :discovery)]
+      (let [kid-mode (or (:kid-mode @st/practice-state) :discovery)
+            mode (if (#{:discovery :intermediate :challenge} kid-mode)
+                   kid-mode :discovery)]
         (reset! puzzle-state
                 (puzzle/init-game manifest {:mode mode :renderer :webgl}))))))
 
@@ -278,8 +296,10 @@
     (case (.-key e)
       ("r" "R") (when (= :challenge (:puzzle/mode @puzzle-state))
                   (handle-rotate!))
-      "Escape" (when (:puzzle/selected-id @puzzle-state)
-                 (swap! puzzle-state puzzle/select-piece nil))
+      "Escape" (do
+                 (handle-cancel-drag!)
+                 (when (:puzzle/selected-id @puzzle-state)
+                   (swap! puzzle-state puzzle/select-piece nil)))
       nil)))
 
 (defn- mount-webgl-handle! [host-el props]
@@ -291,6 +311,7 @@
       :on-pick (:on-pick props)
       :on-move (:on-move props)
       :on-drop (:on-drop props)
+      :on-cancel (:on-cancel props)
       :on-slot-click (:on-slot-click props)
       :on-context-lost (:on-context-lost props)})
     (catch :default _
@@ -325,7 +346,8 @@
   (let [renderer (:puzzle/renderer gs)
         board-props {:manifest manifest :state gs
                      :on-pick handle-pick! :on-move handle-move!
-                     :on-drop handle-drop! :on-slot-click handle-slot-click!}]
+                     :on-drop handle-drop! :on-cancel handle-cancel-drag!
+                     :on-slot-click handle-slot-click!}]
     [:div {:class (str "puzzle-stage" (when (= :split renderer) " is-split"))}
      (when (#{:webgl :split} renderer)
        ^{:key "puzzle-webgl"}
@@ -416,6 +438,7 @@
        (render-puzzle-card @manifest-state @puzzle-state
                            @webgl-notice @last-placed-id))
      (finally
+       (handle-cancel-drag!)
        (stop-puzzle-audio!)
        (detach-puzzle-keys!))))
   ([_app-state overrides]

@@ -131,7 +131,9 @@
                [pid (build-piece-entry p idx (get rots pid 0) board-size)]))
            shuffled))))
 
-(defn- cancel-drag [state]
+(defn cancel-drag
+  "Cancels any active drag, returning the dragged piece cleanly to tray."
+  [state]
   (if-let [pid (get-in state [:puzzle/dragging :piece/id])]
     (let [[bw bh] (board-size-of state)
           piece (get-in state [:puzzle/pieces pid])]
@@ -174,6 +176,9 @@
                  (boolean (:show-split-tree? defaults)))]
     {:mode mode :renderer ren :camera cam :hints? hints? :split? split?}))
 
+(defn- positive-dim [v]
+  (if (schema/positive-finite? v) v 2048))
+
 (defn init-game
   "Initializes a pure puzzle game-state from manifest and options."
   ([manifest] (init-game manifest {}))
@@ -182,8 +187,8 @@
          {:keys [mode renderer camera hints? split?]}
          (sanitize-opts opts {:mode :discovery :renderer :webgl
                               :camera-preset :angled :show-split-tree? false})
-         bw (or (get-in manifest [:puzzle/board :board/width]) 2048)
-         bh (or (get-in manifest [:puzzle/board :board/height]) 2048)
+         bw (positive-dim (get-in manifest [:puzzle/board :board/width]))
+         bh (positive-dim (get-in manifest [:puzzle/board :board/height]))
          bsize [bw bh]]
      {:puzzle/mode mode :puzzle/renderer renderer :puzzle/seed seed
       :puzzle/show-hints? hints? :puzzle/show-split-tree? split?
@@ -321,7 +326,7 @@
   "Switches renderer mode (:webgl | :svg | :split), preserving progress."
   [state renderer]
   (if (valid-renderers renderer)
-    (assoc state :puzzle/renderer renderer)
+    (assoc (cancel-drag state) :puzzle/renderer renderer)
     state))
 
 (defn toggle-hints

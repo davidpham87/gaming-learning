@@ -237,3 +237,51 @@
     (is (= [0 0 6 6] (split/bbox tri)))
     (is (= [2.0 2.0] (split/centroid tri)))
     (is (= [[0 0] [6 0] [0 6]] (split/normalize-ring tri)))))
+
+(defn- throws-ex-info? [f]
+  (try
+    (f)
+    false
+    (catch #?(:clj clojure.lang.ExceptionInfo :cljs ExceptionInfo) _
+      true)))
+
+(deftest test-degenerate-grid-and-malformed-partition-guards
+  (doseq [bad [{:grid/rows 0 :grid/cols 5}
+               {:grid/rows 5 :grid/cols 0}
+               {:grid/rows -1 :grid/cols 2}
+               {:grid/rows 2 :grid/cols -3}
+               {:grid/rows 2.5 :grid/cols 2}]]
+    (is (throws-ex-info? #(split/divide-and-conquer-split bad))))
+  (is (= :down (split/infer-tab-dir [] :horizontal)))
+  (is (= :left (split/infer-tab-dir [] :vertical)))
+  (is (true? (:valid? (split/validate-partition
+                       (split/divide-and-conquer-split nil)))))
+  (is (true? (:valid? (split/validate-partition
+                       (split/divide-and-conquer-split
+                        {:grid/rows 2 :grid/cols 2
+                         :grid/edges {"h-0-0" []}})))))
+  (doseq [mal [nil {} {:split/pieces []} {:puzzle/rows 0 :puzzle/cols 5}]]
+    (let [v (split/validate-partition mal)]
+      (is (false? (:valid? v)))
+      (is (= ["invalid or missing grid dimensions"] (:errors v))))))
+
+(deftest test-degenerate-board-dims-and-tab-amplitude-guards
+  (doseq [bad [0 -200 ##NaN ##Inf "bad"]]
+    (is (throws-ex-info?
+         #(split/divide-and-conquer-split
+           {:rows 2 :cols 2 :grid/width bad :grid/height 2048})))
+    (is (throws-ex-info?
+         #(split/divide-and-conquer-split
+           {:rows 2 :cols 2 :grid/width 2048 :grid/height bad}))))
+  (doseq [bad [-0.1 ##NaN ##Inf "bad"]]
+    (is (throws-ex-info?
+         #(split/divide-and-conquer-split
+           {:rows 2 :cols 2 :tab-amplitude bad})))
+    (is (throws-ex-info?
+         #(split/divide-and-conquer-split
+           {:rows 2 :cols 2 :grid/tab-amplitude bad}))))
+  (doseq [spec [{:rows 2 :cols 2 :tab-amplitude 0.0}
+                {:rows 2 :cols 2 :grid/tab-amplitude nil}]]
+    (is (true? (:valid? (split/validate-partition
+                         (split/divide-and-conquer-split spec)))))))
+
