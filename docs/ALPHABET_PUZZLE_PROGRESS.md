@@ -2,7 +2,7 @@
 
 - **Branch**: `feat/alphabet-puzzle` (branched from `main` @ `786d926`)
 - **Repository**: `https://github.com/davidpham87/gaming-learning`
-- **Last Updated**: `2026-12-28T23:05Z`
+- **Last Updated**: `2026-12-29T00:35Z`
 - **Purpose**: Self-contained resumable handoff ledger so any fresh clone of
   `feat/alphabet-puzzle` can resume or verify every milestone and worker stream
   with **zero** dependency on local `/tmp` or `.agents/` metadata.
@@ -269,7 +269,8 @@ Produced by `src/game/alphabet_puzzle.cljc`; consumed read-only by M3 & M4:
 | **M3** | Faithful SVG renderer + PNG previews (F7) | `sub_orch_m3` | **DONE** (`39e60c0`) | **5/5 UNANIMOUS PASS** (incl. `m3_iter2_chal1` APPROVE); `12` tests / `118` assertions PASS; AST `3/3` PASS (0 warn); LSP `0/0`; RGB similarity `0.9618` |
 | **M4** | Faithful Three.js WebGL 3D renderer + PNG previews (F8) | `sub_orch_m4_iter2` | **DONE** (`781607f`) | **5/5 UNANIMOUS PASS** (`iter2_audit` CLEAN, `iter2_rev1` 95/100, `iter2_rev2` 94/100, `iter2_chal1`/`iter2_chal2` APPROVE); `13` tests / `1066` assertions PASS; full JVM `161/7212` PASS; AST `4/4` PASS (0 warn); LSP `0/0`; upright Pearson `r=0.9790`; isolated `:advanced` `0` warn/err |
 | **M5** | App integration, French UI, 3-level controls, audio, build (F9) | `sub_orch_m5` | **DONE** (`3dee850`) | **5/5 UNANIMOUS PASS** (Iter 2: `iter2_audit` CLEAN, `iter2_rev1` 93/100, `iter2_rev2` 94/100, `iter2_chal1`/`iter2_chal2` APPROVE); AST `8/8` PASS; LSP `0/0`; JVM `161/7212` + Node `237/1884` (22 nses) PASS; `:advanced` `0` warn; WCAG AA `6.25:1`/`6.09:1`; mobile `0px` overflow & `>= 44x44px`; SW `gaming-learning-v4`; Tier 3 E2E `10/10` PASS |
-| **M6** | E2E Tiers 1–4 pass + 3-level E2E coverage + Tier 5 hardening (F11) | `sub_orch_m6` (TBD) | **READY** | Ready to start now that M1–M5 and E2E are all DONE |
+| **M6 Phase 1** | Sequential E2E Tiers 1–4 pass + 3-level `:intermediate` E2E coverage + whole-project audit (F11) | `sub_orch_m6_phase1` | **DONE** (`b06b200`) | **5/5 UNANIMOUS PASS** (Iter 2: Whole-Project Auditor `iter2_p1_audit` CLEAN, `iter2_p1_rev1` 94/100, `iter2_p1_rev2` 95/100, `iter2_p1_chal1`/`iter2_p1_chal2` APPROVE); **80/80 E2E PASS** (`32/28/13/7`) incl. +15 `:intermediate` tests & 1px SVG micro-jitter fix; JVM `161/7212` + Node `237/1884` PASS; M1 pytest `16/16` PASS (7 runs/seeds); `:advanced` `0` warn; AST `36/36` PASS; LSP `0/0` |
+| **M6 Phase 2** | Tier 5 white-box adversarial hardening & final Victory Audit (F11) | `sub_orch_m6_phase2` (TBD) | **READY** | Ready to launch immediately next from `b06b200` |
 
 ### 4.2 Per-Worker Progress Entries
 
@@ -426,15 +427,57 @@ Produced by `src/game/alphabet_puzzle.cljc`; consumed read-only by M3 & M4:
   - Optional polish: 1px micro-jitter on SVG tray click (`puzzle_svg.cljs`
     tray-position vs SVG viewBox coordinate space).
 
-#### Milestone M6 — Final E2E Pass & Tier 5 Hardening — READY
-- **Owned Files**: E2E 3-level coverage extension + Tier 5 adversarial tests +
-  final defect fixes across repo as needed.
-- **Status**: **READY** to start immediately now that M1–M5 and E2E are all
-  **DONE**.
-- **Remaining**: Reconcile `e2e/expected_data.py` `:A` hex, add `:intermediate`
-  level E2E coverage, execute sequential E2E Tiers 1 -> 2 -> 3 -> 4 (`100%`
-  pass), run full unit/PBT/build/AST gate, complete whole-repo Forensic Audit,
-  and run Tier 5 white-box adversarial hardening.
+#### Milestone M6 Phase 1 — Sequential E2E Tiers 1–4, 3-Level `:intermediate` Coverage & Whole-Project Audit (`sub_orch_m6_phase1`) — DONE (`b06b200`)
+- **Owned Files** (12 files: 2 new + 10 modified; 16/16 M6 files AST PASS `0`
+  err / `0` warn; whole-project AST `36/36` PASS; `clojure-lsp` `0/0`):
+  - New (2):
+    - `e2e/test_tier1_levels.py` (`128L`, 5 `:intermediate` Tier 1 tests)
+    - `e2e/test_tier2_levels.py` (`176L`, 5 `:intermediate`/3-level boundary
+      tests + 1 SVG tray 1px micro-jitter regression test)
+  - Modified (10):
+    - `src/app/puzzle_svg.cljs` (`242L`, fixed 1px SVG tray micro-jitter and
+      cross-space grab offset)
+    - `scripts/inpaint_board.py` (`318L`, added uniform-ROI luminance variance
+      guard in `seed_cardboard_core`; bit-identical on `IMG_2934.HEIC`)
+    - `scripts/test_extract_alphabet_puzzle.py` (`495L`, pinned deterministic
+      regression `@example` for flat `rgb=(147, 163, 150)`)
+    - `e2e/expected_data.py` (`250L`, reconciled 26/26 cursive ink hex codes
+      to empirically verified true sRGB matching locked `alphabet-puzzle.edn`;
+      added 3-level mode constants & selectors)
+    - `e2e/helpers.py` (`360L`, 3-mode helpers `is_pressed`,
+      `ghost_guide_visible`, `unplaced_rotations`)
+    - `e2e/run_e2e.py` (`100L`, registered `test_tier1_levels.py` &
+      `test_tier2_levels.py`)
+    - `e2e/test_tier1_features.py` (`478L`, 3-mode selector check)
+    - `e2e/test_tier2_boundaries.py` (`428L`, 3-mode mobile `>= 44px` check)
+    - `e2e/test_tier3_combinations.py` (`326L`, +3 pairwise `:intermediate` /
+      3-level tests -> 13 total)
+    - `e2e/test_tier4_scenarios.py` (`279L`, +1 full 25-piece / 26-letter
+      `:intermediate` victory scenario -> 7 total; `AUDIT_PALETTE` aligned to
+      true sRGB)
+- **Completed**:
+  - **5/5 UNANIMOUS PASS (Iteration 2)**: Whole-Project Forensic Auditor
+    `iter2_p1_audit` **CLEAN** (no sub-scope paths; locked
+    `alphabet-puzzle.edn` SHA-256 `de0d60b6...`, `docs/clojure.md` 0 diff),
+    `iter2_p1_rev1` **APPROVE (`94/100`)**, `iter2_p1_rev2` **APPROVE
+    (`95/100`)**, `iter2_p1_chal1` **APPROVE**, `iter2_p1_chal2` **APPROVE**.
+  - **Sequential E2E Tiers 1–4**: **80 / 80 PASS** (`32 / 28 / 13 / 7`) incl.
+    +15 `:intermediate` 3rd-level tests & 1px SVG micro-jitter fix.
+  - **Full Regression & Build Gates**: JVM `clojure -X:test` `161` tests /
+    `7212` assertions PASS; Shadow-CLJS Node `npm run test:cljs` `237` tests /
+    `1884` assertions (22 nses) PASS; M1 pytest `16/16` PASS across 7
+    independent runs/seeds; `npm run build:pages` `:advanced` `0` warnings;
+    whole-project AST `36/36` PASS; `clojure-lsp` `0/0`; desktop (`1280x800`)
+    & mobile (`375x812`/`390x844`) live SwiftShader WebGL2 playthroughs `0`
+    errors & `0px` overflow.
+- **Remaining**: Proceed to M6 Phase 2 (Tier 5 Hardening).
+
+#### Milestone M6 Phase 2 — Tier 5 White-Box Adversarial Hardening — READY
+- **Owned Files**: Tier 5 white-box adversarial tests (`e2e/test_tier5_*.py`),
+  any targeted hardening fixes, and final independent Victory Audit.
+- **Status**: **READY** to launch immediately next from `b06b200`.
+- **Remaining**: Execute Tier 5 white-box adversarial hardening suite and
+  complete the mandatory independent Victory Audit.
 
 ### 4.3 Commit Checkpoint Log
 
@@ -450,7 +493,9 @@ Produced by `src/game/alphabet_puzzle.cljc`; consumed read-only by M3 & M4:
 | #7 (M4) | `feat/alphabet-puzzle` | `781607f` | `src/game/alphabet_webgl_geom.cljc`, `src/app/puzzle_render3d{_mesh,}.cljs`, `test/game/alphabet_webgl_geom_test.cljc` | **M4 DONE — 5/5 PASS** (`13` tests / `1066` assertions; full JVM `161/7212` PASS; Pearson `r=0.9790`; `:advanced` 0 warn/err) |
 | #8 (Ledger) | `feat/alphabet-puzzle` | `56c089a` | `docs/ALPHABET_PUZZLE_PROGRESS.md` | Records M1, M3, and M4 DONE closures; M5 READY |
 | #9 (M5) | `feat/alphabet-puzzle` | `3dee850` | `src/app/views/puzzle{_controls,}.cljs`, `test/app/puzzle_view_test.cljs`, `src/app/{state,core,keyboard}.cljs`, `src/app/views/{home,parent}.cljs`, `docs/assets/app.css`, `docs/sw.js`, `shadow-cljs.edn` | **M5 DONE — 5/5 PASS** (Iter 2: Rev1 93, Rev2 94; JVM `161/7212`, Node `237/1884` / 22 nses; `:advanced` 0 warn; WCAG AA `6.25:1`/`6.09:1`; Tier 3 E2E `10/10` PASS) |
-| #10 (Ledger) | `feat/alphabet-puzzle` | *(this commit — see `git log -n 1`)* | `docs/ALPHABET_PUZZLE_PROGRESS.md` | Records M5 DONE closure (`3dee850`) and M6 READY status |
+| #10 (Ledger) | `feat/alphabet-puzzle` | `92db6ce` | `docs/ALPHABET_PUZZLE_PROGRESS.md` | Records M5 DONE closure (`3dee850`) and M6 READY status |
+| #11 (M6 Phase 1) | `feat/alphabet-puzzle` | `b06b200` | `e2e/test_tier{1,2}_levels.py`, `e2e/{expected_data,helpers,run_e2e,test_tier1_features,test_tier2_boundaries,test_tier3_combinations,test_tier4_scenarios}.py`, `src/app/puzzle_svg.cljs`, `scripts/{inpaint_board,test_extract_alphabet_puzzle}.py` | **M6 Phase 1 DONE — 5/5 PASS** (Whole-Project Auditor CLEAN, Rev1 94, Rev2 95, Chal1/Chal2 APPROVE; **80/80 E2E PASS** `32/28/13/7` incl. +15 `:intermediate` tests & 1px SVG fix; JVM `161/7212`, Node `237/1884`, M1 pytest `16/16`, `:advanced` 0 warn, AST `36/36`, LSP `0/0`) |
+| #12 (Ledger) | `feat/alphabet-puzzle` | *(this commit — see `git log -n 1`)* | `docs/ALPHABET_PUZZLE_PROGRESS.md` | Records M6 Phase 1 DONE closure (`b06b200`) and M6 Phase 2 READY status |
 
 ---
 
@@ -477,13 +522,14 @@ uv run --with pytest --with hypothesis --with pillow-heif --with pillow \
 bb -e '(let [m (clojure.edn/read-string (slurp "docs/assets/puzzles/alphabet-puzzle.edn"))] (assert (= 25 (count (:puzzle/pieces m)))) (assert (= 26 (count (:puzzle/letters m)))) (assert (= 40 (count (:puzzle/edges m)))) (println "EDN OK"))'
 python3 -c 'from PIL import Image; im = Image.open("docs/assets/puzzles/alphabet-board.webp"); assert im.size == (2048, 2048); print("WEBP OK:", im.size, im.mode)'
 
-# 5. Verify E2E harness, collection (65 tests), and 4-tier E2E execution
+# 5. Verify E2E harness, collection (80 tests), and 4-tier E2E execution
 python3 e2e/serve_docs.py --self-test
 python3 e2e/run_e2e.py --tier all --collect-only
 python3 e2e/run_e2e.py --tier all
 
 # 6. Enforce AST & readability code limits (<=20L/fn, <=500L/file; one path per invocation)
 for f in scripts/extract_alphabet_puzzle.py scripts/inpaint_board.py scripts/test_extract_alphabet_puzzle.py \
+         e2e/*.py \
          src/game/alphabet_*.cljc src/app/puzzle_*.cljs src/app/views/puzzle*.cljs \
          src/app/state.cljs src/app/core.cljs src/app/views/home.cljs src/app/views/parent.cljs src/app/keyboard.cljs \
          test/game/alphabet_*_test.cljc test/app/puzzle_view_test.cljs; do
