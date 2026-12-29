@@ -1,4 +1,4 @@
-const CACHE_NAME = "gaming-learning-v5";
+const CACHE_NAME = "gaming-learning-v6";
 const SHELL_ASSETS = [
   "./",
   "./manifest.webmanifest",

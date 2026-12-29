@@ -113,22 +113,33 @@
      [action-btn {:action "rotate" :label "Tourner 90°"
                   :on-click (:on-rotate handlers)}])])
 
-(defn- letter-pill [entry on-speak]
+(defn- letter-pill-copy [entry]
   (let [upper (:letter/upper entry)
         lower (:letter/lower entry)
-        heading (if (seq lower) (str upper " " lower) upper)
-        words (str/join " · " (:letter/words entry))
+        obj (:letter/image-object entry)
+        words (:letter/words entry)]
+    {:heading (cond-> (if (seq lower) (str upper " " lower) upper)
+                (seq obj) (str " — " obj))
+     :extra (when (or (nil? obj) (> (count words) 1))
+              (str/join " · " words))
+     :aria (str "Écouter la lettre " upper
+                (when (seq obj) (str ", comme " obj)))}))
+
+(defn- letter-pill [entry on-speak]
+  (let [{:keys [heading extra aria]} (letter-pill-copy entry)
         color (or (:letter/cursive-hex entry) "#225786")]
     [:button.puzzle-letter-pill
      {:type "button"
-      :aria-label (str "Écouter la lettre " upper)
+      :data-image-object (:letter/image-object entry)
+      :data-audio-phrase (:letter/audio-phrase entry)
+      :aria-label aria
       :on-click #(on-speak entry)}
      [:span.puzzle-letter-swatch {:style {:background color}
                                   :aria-hidden "true"}
-      (or (:letter/cursive entry) upper)]
+      (or (:letter/cursive entry) (:letter/upper entry))]
      [:span.puzzle-letter-info
       [:strong heading]
-      (when (seq words) [:small words])]]))
+      (when (seq extra) [:small extra])]]))
 
 (defn letter-detail-strip [entries on-speak]
   (when (seq entries)

@@ -5,6 +5,7 @@
             [clojure.java.io :as io]
             [clojure.java.shell :as shell]
             [clojure.string :as str]
+            [game.alphabet-objects :as alphabet-objects]
             [pack-edit :as pack])
   (:import (java.nio.file Files StandardCopyOption)
            (javax.sound.sampled AudioSystem)))
@@ -136,32 +137,7 @@
                     "gaming-learning-mediapipe" "cache"))))
 
 (def letter-speech-phrases
-  {"a" "a, comme avion"
-   "bé" "bé, comme ballon"
-   "cé" "cé, comme chat"
-   "dé" "dé, comme dauphin"
-   "e" "e, comme escargot"
-   "effe" "èf, comme fleur"
-   "gé" "gé, comme girafe"
-   "ache" "ache, comme hibou"
-   "i" "i, comme île"
-   "ji" "ji, comme jardin"
-   "ka" "ka, comme kangourou"
-   "elle" "elle, comme lune"
-   "emme" "emme, comme maison"
-   "enne" "enne, comme nuage"
-   "o" "o, comme orange"
-   "pé" "pé, comme pomme"
-   "ku" "ku, comme quatre"
-   "erre" "erre, comme robot"
-   "esse" "esse, comme soleil"
-   "té" "té, comme tortue"
-   "u" "u, comme univers"
-   "vé" "vé, comme vélo"
-   "double vé" "double vé, comme wagon"
-   "ixe" "ixe, comme xylophone"
-   "i grec" "i grec, comme yaourt"
-   "zède" "zède, comme zèbre"})
+  (alphabet-objects/letter-speech-phrases))
 
 (defn- synthesis-text [text]
   (get letter-speech-phrases text text))

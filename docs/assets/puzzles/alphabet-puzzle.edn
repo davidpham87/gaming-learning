@@ -867,6 +867,8 @@
      :letter/cursive "a"
      :letter/cursive-hex "#b21b00"
      :letter/words ["abeille" "avion" "arbre"]
+     :letter/image-object "avion"
+     :letter/audio-phrase "a, comme avion"
      :letter/piece-id :p-0-0
      :letter/sub-region [0 0 490 412]
      :letter/audio-id "ex-fr-alphabet-01-a"} {:letter/id :B
@@ -875,6 +877,8 @@
      :letter/cursive "b"
      :letter/cursive-hex "#00699b"
      :letter/words ["botte" "baleine"]
+     :letter/image-object "baleine"
+     :letter/audio-phrase "bé, comme baleine"
      :letter/piece-id :p-0-1
      :letter/sub-region [404 0 826 478]
      :letter/audio-id "ex-fr-alphabet-02-b"} {:letter/id :C
@@ -883,6 +887,8 @@
      :letter/cursive "c"
      :letter/cursive-hex "#cd5300"
      :letter/words ["cerises" "canard" "carotte"]
+     :letter/image-object "canard"
+     :letter/audio-phrase "cé, comme canard"
      :letter/piece-id :p-0-2
      :letter/sub-region [726 0 1242 408]
      :letter/audio-id "ex-fr-alphabet-03-c"} {:letter/id :D
@@ -891,6 +897,8 @@
      :letter/cursive "d"
      :letter/cursive-hex "#58750e"
      :letter/words ["dé" "dauphin"]
+     :letter/image-object "dauphin"
+     :letter/audio-phrase "dé, comme dauphin"
      :letter/piece-id :p-0-3
      :letter/sub-region [1152 0 1720 484]
      :letter/audio-id "ex-fr-alphabet-04-d"} {:letter/id :E
@@ -899,6 +907,8 @@
      :letter/cursive "e"
      :letter/cursive-hex "#ca3509"
      :letter/words ["escargot" "éléphant"]
+     :letter/image-object "escargot"
+     :letter/audio-phrase "e, comme escargot"
      :letter/piece-id :p-0-4
      :letter/sub-region [1626 0 2048 504]
      :letter/audio-id "ex-fr-alphabet-05-e"} {:letter/id :F
@@ -907,6 +917,8 @@
      :letter/cursive "f"
      :letter/cursive-hex "#c32158"
      :letter/words ["feuille" "fromage" "faon"]
+     :letter/image-object "fromage"
+     :letter/audio-phrase "èf, comme fromage"
      :letter/piece-id :p-1-0
      :letter/sub-region [0 312 504 826]
      :letter/audio-id "ex-fr-alphabet-06-f"} {:letter/id :G
@@ -915,6 +927,8 @@
      :letter/cursive "g"
      :letter/cursive-hex "#c72500"
      :letter/words ["genêt" "grenouille" "girafe"]
+     :letter/image-object "girafe"
+     :letter/audio-phrase "gé, comme girafe"
      :letter/piece-id :p-1-1
      :letter/sub-region [396 400 908 890]
      :letter/audio-id "ex-fr-alphabet-07-g"} {:letter/id :H
@@ -923,6 +937,8 @@
      :letter/cursive "h"
      :letter/cursive-hex "#c71700"
      :letter/words ["hélicoptère" "hippopotame"]
+     :letter/image-object "hippopotame"
+     :letter/audio-phrase "ache, comme hippopotame"
      :letter/piece-id :p-1-2
      :letter/sub-region [812 320 1338 908]
      :letter/audio-id "ex-fr-alphabet-08-h"} {:letter/id :I
@@ -931,6 +947,8 @@
      :letter/cursive "i"
      :letter/cursive-hex "#0072a5"
      :letter/words ["iris" "igloo"]
+     :letter/image-object "igloo"
+     :letter/audio-phrase "i, comme igloo"
      :letter/piece-id :p-1-3
      :letter/sub-region [1226 398 1656 908]
      :letter/audio-id "ex-fr-alphabet-09-i"} {:letter/id :J
@@ -939,6 +957,8 @@
      :letter/cursive "j"
      :letter/cursive-hex "#cd220d"
      :letter/words ["jambon" "jockey"]
+     :letter/image-object "jambon"
+     :letter/audio-phrase "ji, comme jambon"
      :letter/piece-id :p-1-4
      :letter/sub-region [1550 400 2048 910]
      :letter/audio-id "ex-fr-alphabet-10-j"} {:letter/id :K
@@ -947,6 +967,8 @@
      :letter/cursive "k"
      :letter/cursive-hex "#c42600"
      :letter/words ["kart" "koala"]
+     :letter/image-object "koala"
+     :letter/audio-phrase "ka, comme koala"
      :letter/piece-id :p-2-0
      :letter/sub-region [0 734 518 1320]
      :letter/audio-id "ex-fr-alphabet-11-k"} {:letter/id :L
@@ -955,6 +977,8 @@
      :letter/cursive "l"
      :letter/cursive-hex "#2f5c18"
      :letter/words ["lapin" "lune" "lion"]
+     :letter/image-object "lune"
+     :letter/audio-phrase "elle, comme lune"
      :letter/piece-id :p-2-1
      :letter/sub-region [402 798 826 1332]
      :letter/audio-id "ex-fr-alphabet-12-l"} {:letter/id :M
@@ -963,6 +987,8 @@
      :letter/cursive "m"
      :letter/cursive-hex "#ce1c00"
      :letter/words ["mouton" "marin"]
+     :letter/image-object "mouton"
+     :letter/audio-phrase "emme, comme mouton"
      :letter/piece-id :p-2-2
      :letter/sub-region [712 808 1322 1322]
      :letter/audio-id "ex-fr-alphabet-13-m"} {:letter/id :N
@@ -971,6 +997,8 @@
      :letter/cursive "n"
      :letter/cursive-hex "#5d7c0b"
      :letter/words ["nuages" "navet"]
+     :letter/image-object "nuage"
+     :letter/audio-phrase "enne, comme nuage"
      :letter/piece-id :p-2-3
      :letter/sub-region [1228 808 1654 1242]
      :letter/audio-id "ex-fr-alphabet-14-n"} {:letter/id :O
@@ -979,6 +1007,8 @@
      :letter/cursive "o"
      :letter/cursive-hex "#1c5c31"
      :letter/words ["ours" "orange"]
+     :letter/image-object "orange"
+     :letter/audio-phrase "o, comme orange"
      :letter/piece-id :p-2-4
      :letter/sub-region [1564 806 2048 1240]
      :letter/audio-id "ex-fr-alphabet-15-o"} {:letter/id :P
@@ -987,6 +1017,8 @@
      :letter/cursive "p"
      :letter/cursive-hex "#c33f6a"
      :letter/words ["papillon" "poire"]
+     :letter/image-object "papillon"
+     :letter/audio-phrase "pé, comme papillon"
      :letter/piece-id :p-3-0
      :letter/sub-region [0 1234 484 1726]
      :letter/audio-id "ex-fr-alphabet-16-p"} {:letter/id :Q
@@ -995,6 +1027,8 @@
      :letter/cursive "q"
      :letter/cursive-hex "#a01e53"
      :letter/words ["queue" "quai"]
+     :letter/image-object "quai"
+     :letter/audio-phrase "ku, comme quai"
      :letter/piece-id :p-3-1
      :letter/sub-region [394 1234 930 1656]
      :letter/audio-id "ex-fr-alphabet-17-q"} {:letter/id :R
@@ -1003,6 +1037,8 @@
      :letter/cursive "r"
      :letter/cursive-hex "#29735c"
      :letter/words ["raisin" "rat"]
+     :letter/image-object "raisin"
+     :letter/audio-phrase "erre, comme raisin"
      :letter/piece-id :p-3-2
      :letter/sub-region [818 1222 1334 1734]
      :letter/audio-id "ex-fr-alphabet-18-r"} {:letter/id :S
@@ -1011,6 +1047,8 @@
      :letter/cursive "s"
      :letter/cursive-hex "#7f3317"
      :letter/words ["salade" "soleil"]
+     :letter/image-object "soleil"
+     :letter/audio-phrase "esse, comme soleil"
      :letter/piece-id :p-3-3
      :letter/sub-region [1226 1160 1652 1740]
      :letter/audio-id "ex-fr-alphabet-19-s"} {:letter/id :T
@@ -1019,6 +1057,8 @@
      :letter/cursive "t"
      :letter/cursive-hex "#d6456a"
      :letter/words ["train" "tambour"]
+     :letter/image-object "train"
+     :letter/audio-phrase "té, comme train"
      :letter/piece-id :p-3-4
      :letter/sub-region [1562 1136 2048 1722]
      :letter/audio-id "ex-fr-alphabet-20-t"} {:letter/id :U
@@ -1027,6 +1067,8 @@
      :letter/cursive "u"
      :letter/cursive-hex "#005d54"
      :letter/words ["uniforme" "usine"]
+     :letter/image-object "usine"
+     :letter/audio-phrase "u, comme usine"
      :letter/piece-id :p-4-0
      :letter/sub-region [0 1632 406 2048]
      :letter/audio-id "ex-fr-alphabet-21-u"} {:letter/id :V
@@ -1035,6 +1077,8 @@
      :letter/cursive "v"
      :letter/cursive-hex "#9a3563"
      :letter/words ["vache"]
+     :letter/image-object "vache"
+     :letter/audio-phrase "vé, comme vache"
      :letter/piece-id :p-4-1
      :letter/sub-region [310 1542 918 1845.93]
      :letter/audio-id "ex-fr-alphabet-22-v"} {:letter/id :W
@@ -1043,6 +1087,8 @@
      :letter/cursive "w"
      :letter/cursive-hex "#c63200"
      :letter/words ["wagon"]
+     :letter/image-object "wagon"
+     :letter/audio-phrase "double vé, comme wagon"
      :letter/piece-id :p-4-1
      :letter/sub-region [310 1845.93 918 2048]
      :letter/audio-id "ex-fr-alphabet-23-w"} {:letter/id :X
@@ -1051,6 +1097,8 @@
      :letter/cursive "x"
      :letter/cursive-hex "#196ca1"
      :letter/words ["xylophone"]
+     :letter/image-object "xylophone"
+     :letter/audio-phrase "ixe, comme xylophone"
      :letter/piece-id :p-4-2
      :letter/sub-region [816 1644 1248 2048]
      :letter/audio-id "ex-fr-alphabet-24-x"} {:letter/id :Y
@@ -1059,6 +1107,8 @@
      :letter/cursive "y"
      :letter/cursive-hex "#ca1409"
      :letter/words ["yo-yo" "yacht"]
+     :letter/image-object "yo-yo"
+     :letter/audio-phrase "i grec, comme yo-yo"
      :letter/piece-id :p-4-3
      :letter/sub-region [1156 1636 1654 2048]
      :letter/audio-id "ex-fr-alphabet-25-y"} {:letter/id :Z
@@ -1067,6 +1117,8 @@
      :letter/cursive "z"
      :letter/cursive-hex "#dc7200"
      :letter/words ["zèbre"]
+     :letter/image-object "zèbre"
+     :letter/audio-phrase "zède, comme zèbre"
      :letter/piece-id :p-4-4
      :letter/sub-region [1552 1638 2048 2048]
      :letter/audio-id "ex-fr-alphabet-26-z"}]}

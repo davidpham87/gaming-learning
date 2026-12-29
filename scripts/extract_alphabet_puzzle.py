@@ -37,32 +37,32 @@ V_TRUTH = ("><<>", ">>><", "><><", ">>><", "<><<")
 TAB_SYMS = {"^": "up", "v": "down", "<": "left", ">": "right"}
 DEPTH_COLORS = ((220, 38, 38), (37, 99, 235), (22, 163, 74), (217, 119, 6), (147, 51, 234))
 LETTER_SPECS = (
-    (0, 0, "A", "#a32c15", ("abeille", "avion", "arbre")),
-    (0, 1, "B", "#116797", ("botte", "baleine")),
-    (0, 2, "C", "#be5b14", ("cerises", "canard", "carotte")),
-    (0, 3, "D", "#5e7425", ("dé", "dauphin")),
-    (0, 4, "E", "#ba4221", ("escargot", "éléphant")),
-    (1, 0, "F", "#b33359", ("feuille", "fromage", "faon")),
-    (1, 1, "G", "#b73617", ("genêt", "grenouille", "girafe")),
-    (1, 2, "H", "#b72e17", ("hélicoptère", "hippopotame")),
-    (1, 3, "I", "#1e70a1", ("iris", "igloo")),
-    (1, 4, "J", "#bc3521", ("jambon", "jockey")),
-    (2, 0, "K", "#b43619", ("kart", "koala")),
-    (2, 1, "L", "#3a5b23", ("lapin", "lune", "lion")),
-    (2, 2, "M", "#bd3218", ("mouton", "marin")),
-    (2, 3, "N", "#637b26", ("nuages", "navet")),
-    (2, 4, "O", "#2f5b35", ("ours", "orange")),
-    (3, 0, "P", "#b4496a", ("papillon", "poire")),
-    (3, 1, "Q", "#932b53", ("queue", "quai")),
-    (3, 2, "R", "#3e715d", ("raisin", "rat")),
-    (3, 3, "S", "#76381f", ("salade", "soleil")),
-    (3, 4, "T", "#c6506b", ("train", "tambour")),
-    (4, 0, "U", "#0d5b54", ("uniforme", "usine")),
-    (4, 1, "V", "#8e3c62", ("vache",)),
-    (4, 1, "W", "#b63f1c", ("wagon",)),
-    (4, 2, "X", "#346a9d", ("xylophone",)),
-    (4, 3, "Y", "#b92d1e", ("yo-yo", "yacht")),
-    (4, 4, "Z", "#ce781d", ("zèbre",)),
+    (0, 0, "A", "#a32c15", ("abeille", "avion", "arbre"), "avion", "a"),
+    (0, 1, "B", "#116797", ("botte", "baleine"), "baleine", "bé"),
+    (0, 2, "C", "#be5b14", ("cerises", "canard", "carotte"), "canard", "cé"),
+    (0, 3, "D", "#5e7425", ("dé", "dauphin"), "dauphin", "dé"),
+    (0, 4, "E", "#ba4221", ("escargot", "éléphant"), "escargot", "e"),
+    (1, 0, "F", "#b33359", ("feuille", "fromage", "faon"), "fromage", "èf"),
+    (1, 1, "G", "#b73617", ("genêt", "grenouille", "girafe"), "girafe", "gé"),
+    (1, 2, "H", "#b72e17", ("hélicoptère", "hippopotame"), "hippopotame", "ache"),
+    (1, 3, "I", "#1e70a1", ("iris", "igloo"), "igloo", "i"),
+    (1, 4, "J", "#bc3521", ("jambon", "jockey"), "jambon", "ji"),
+    (2, 0, "K", "#b43619", ("kart", "koala"), "koala", "ka"),
+    (2, 1, "L", "#3a5b23", ("lapin", "lune", "lion"), "lune", "elle"),
+    (2, 2, "M", "#bd3218", ("mouton", "marin"), "mouton", "emme"),
+    (2, 3, "N", "#637b26", ("nuages", "navet"), "nuage", "enne"),
+    (2, 4, "O", "#2f5b35", ("ours", "orange"), "orange", "o"),
+    (3, 0, "P", "#b4496a", ("papillon", "poire"), "papillon", "pé"),
+    (3, 1, "Q", "#932b53", ("queue", "quai"), "quai", "ku"),
+    (3, 2, "R", "#3e715d", ("raisin", "rat"), "raisin", "erre"),
+    (3, 3, "S", "#76381f", ("salade", "soleil"), "soleil", "esse"),
+    (3, 4, "T", "#c6506b", ("train", "tambour"), "train", "té"),
+    (4, 0, "U", "#0d5b54", ("uniforme", "usine"), "usine", "u"),
+    (4, 1, "V", "#8e3c62", ("vache",), "vache", "vé"),
+    (4, 1, "W", "#b63f1c", ("wagon",), "wagon", "double vé"),
+    (4, 2, "X", "#346a9d", ("xylophone",), "xylophone", "ixe"),
+    (4, 3, "Y", "#b92d1e", ("yo-yo", "yacht"), "yo-yo", "i grec"),
+    (4, 4, "Z", "#ce781d", ("zèbre",), "zèbre", "zède"),
 )
 
 class Kw(str):
@@ -377,12 +377,13 @@ def piece_to_edn(p: dict) -> dict:
     return prefix_keys(upd, "piece", ("id",))
 
 def letter_to_edn(idx: int, spec: tuple, by_id: dict, src_icc) -> dict:
-    r, c, up, p3, words = spec
+    r, c, up, p3, words, img_obj, spoken = spec
     pc = by_id[f"p-{r}-{c}"]
     sub = next((s["bounds"] for s in pc["sub_splits"] or () if s["letter"] == up), pc["bbox"])
     return prefix_keys({
         "id": up, "upper": up, "lower": None if up in ("V", "W") else up.lower(),
         "cursive": up.lower(), "cursive_hex": hex_p3_to_srgb(p3, src_icc), "words": list(words),
+        "image_object": img_obj, "audio_phrase": f"{spoken}, comme {img_obj}",
         "piece_id": pc["id"], "sub_region": sub, "audio_id": f"ex-fr-alphabet-{idx:02d}-{up.lower()}",
     }, "letter", ("id", "piece_id"))
 

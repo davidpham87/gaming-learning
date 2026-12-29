@@ -4,6 +4,7 @@
             [clojure.string :as str]
             [clojure.test :refer [deftest is]]
             [clojure.walk :as walk]
+            [game.alphabet-objects :as alphabet-objects]
             [learning.animation :as animation]
             [learning.cli :as cli]
             [learning.content :as content]
@@ -222,7 +223,7 @@
         references (filter #(= :audio-asset/id (:key %))
                            (content/collect-asset-references (dissoc pack :assets)))]
     (is (= 129 (count assets)))
-    (is (= 1401216 (reduce + (map :media/bytes assets))))
+    (is (= 1406976 (reduce + (map :media/bytes assets))))
     (is (= {1 129} (frequencies (map :media/rate assets))))
     (is (= 66 (count (filter :media/emphasis assets))))
     (is (= (set (keys assets-by-id)) (set (map :asset/id references))))
@@ -342,6 +343,8 @@
                       "vé" "double vé" "ixe" "i grec" "zède"]]
     (is (= 26 (count exercises)))
     (is (= letter-names (mapv #(get-in % [:prompt :speech-text]) exercises)))
+    (is (= (set letter-names)
+           (set (keys (alphabet-objects/letter-speech-phrases)))))
     (is (= (range 26) (map :position (:exercise-refs lesson))))
     (is (= 26 (get-in lesson [:completion-rule :required-correct])))
     (doseq [[index exercise] (map-indexed vector exercises)]

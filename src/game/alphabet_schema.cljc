@@ -136,6 +136,8 @@
    [:letter/cursive non-empty-str]
    [:letter/cursive-hex hex-color]
    [:letter/words [:vector {:min 1 :gen/max 3} non-empty-str]]
+   [:letter/image-object {:optional true} non-empty-str]
+   [:letter/audio-phrase {:optional true} non-empty-str]
    [:letter/piece-id :keyword]
    [:letter/sub-region rect-2d]
    [:letter/audio-id non-empty-str]])

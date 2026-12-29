@@ -53,7 +53,8 @@
         asset (some #(when (= asset-id (:asset/id %)) %) (:assets pack))]
     {:uri (:media/uri asset)
      :duration-ms (:duration-ms asset)
-     :speech-text (or (get-in ex [:prompt :speech-text])
+     :speech-text (or (:letter/audio-phrase letter-entry)
+                      (get-in ex [:prompt :speech-text])
                       (:letter/upper letter-entry))}))
 
 (defn piece-letter-entries
