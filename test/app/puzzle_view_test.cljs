@@ -6,11 +6,13 @@
             [app.playback :as playback]
             [app.state :as st]
             [app.tts :as tts]
+            [app.views.jigsaw-view :as jv]
             [app.views.puzzle :as puzzle-views]
             [cljs.reader :as reader]
             [cljs.test :refer [async deftest is]]
             [clojure.string :as str]
             [game.alphabet-puzzle :as puzzle]
+            [game.alphabet-split :as split]
             [reagent.dom.server :as server]))
 
 (def ^:private fs (js/require "fs"))
@@ -432,4 +434,37 @@
       (is (false? (:puzzle/fullscreen? @puzzle-views/puzzle-state)))
       (finally
         (puzzle-views/reset-puzzle-view-state!)))))
+
+(deftest reusable-jigsaw-view-hosts-non-alphabet-puzzle
+  (let [res (game.alphabet-split/divide-and-conquer-split
+             {:grid/rows 2 :grid/cols 3 :grid/width 1200 :grid/height 800
+              :grid/seed 5 :grid/tab-amplitude 0.1})
+        manifest {:puzzle/version 1 :puzzle/id :shapes-2x3
+                  :puzzle/title "Puzzle Formes"
+                  :puzzle/rows 2 :puzzle/cols 3
+                  :puzzle/board {:board/width 1200 :board/height 800
+                                 :board/image-url "./assets/shapes.webp"
+                                 :board/source-crop [0 0 1200 800]
+                                 :board/paper-hex "#f5efe6"
+                                 :board/cardboard-hex "#8d7b60"
+                                 :board/table-hex "#9e6f41"
+                                 :board/print-hex "#225786"}
+                  :puzzle/split-tree (:split/tree res)
+                  :puzzle/edges (:split/edges res)
+                  :puzzle/pieces
+                  (mapv #(-> (dissoc % :piece/letters)
+                             (assoc :piece/label (name (:piece/id %))))
+                        (:split/pieces res))}
+        gs (puzzle/init-game manifest {:mode :discovery :renderer :svg})
+        spec {:puzzle/id :shapes-2x3 :puzzle/title "Puzzle Formes"
+              :puzzle/victory-title "Bravo Formes !"}
+        store (app.views.jigsaw-view/make-store)
+        html (server/render-to-static-markup
+              [app.views.jigsaw-view/jigsaw-view spec store
+               {:manifest-state {:status :ready :manifest manifest :error nil}
+                :puzzle-state gs}])]
+    (is (str/includes? html "Puzzle Formes"))
+    (is (str/includes? html "Plateau (2 × 3)"))
+    (is (str/includes? html "0 / 6 pièces"))
+    (is (not (str/includes? html "lettres")))))
 

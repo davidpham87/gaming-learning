@@ -16,6 +16,8 @@
    :elevation/placed 0.020
    :elevation/tray 0.020
    :elevation/selected 0.13
+   :elevation/free 0.21
+   :elevation/free-selected 0.28
    :elevation/dragging 0.54
    :elevation/split-ribbon 0.232
    :split/ribbon-half-width 0.042
@@ -221,6 +223,20 @@
      :highlighted? true
      :status :dragging}))
 
+(defn- free-piece-transform
+  [board piece-id manifest-piece state-piece highlighted? cfg]
+  (let [bpos (or (:piece/pos state-piece) (:piece/centroid manifest-piece))
+        base (double (if highlighted?
+                       (:elevation/free-selected cfg)
+                       (:elevation/free cfg)))
+        z-step (* 0.002 (min 60 (long (or (:piece/z-order state-piece) 0))))]
+    {:piece/id piece-id
+     :position (board-px->world board bpos (+ base z-step) cfg)
+     :rotation-y (quarter-turn->rad-y (:piece/rotation state-piece))
+     :scale 1.0
+     :highlighted? highlighted?
+     :status :free}))
+
 (defn piece-world-transform
   "Compute pure 3D transform map for a piece from manifest & game state."
   ([board manifest-piece state-piece game-state]
@@ -235,6 +251,8 @@
        :placed (placed-piece-transform board pid manifest-piece c)
        :dragging (dragging-piece-transform board pid manifest-piece
                                            state-piece c)
+       :free (free-piece-transform board pid manifest-piece
+                                   state-piece hi? c)
        (tray-piece-transform pid state-piece hi? c)))))
 
 (defn- safe-aspect [aspect]

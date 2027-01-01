@@ -357,13 +357,14 @@
         pstate (get-in state [:puzzle/pieces pid])
         status (or (:piece/status pstate) :tray)
         selected? (= pid (:puzzle/selected-id state))
+        z (int (or (:piece/z-order pstate) 0))
         tidx (int (or (:piece/tray-index pstate) 0))]
     [(case status
        :placed 0
-       :dragging 3
-       (if selected? 2 1))
-     tidx
-     (id-str pid)]))
+       :dragging 4
+       :free (if selected? 3 2)
+       (if selected? 3 1))
+     z tidx (id-str pid)]))
 
 (defn- piece-ring-path
   [d placed? selected? hinted?]
@@ -390,7 +391,7 @@
       placed? (assoc :pointer-events "none")
       (or dragging? selected?)
       (assoc :filter (str "url(#" prefix "-shadow-lift)"))
-      (and (= status :tray) (not selected?))
+      (and (or (= status :tray) (= status :free)) (not selected?))
       (assoc :filter (str "url(#" prefix "-shadow-tray)"))
       selected? (assoc :data-selected "true")
       hinted? (assoc :data-hinted "true"))))
@@ -467,24 +468,22 @@
              :pointer-events "none" :data-ghost-guide "true"}]))
 
 (defn- svg-root-attrs
-  [vb]
-  {:xmlns "http://www.w3.org/2000/svg"
-   :viewBox vb
-   :preserveAspectRatio "xMidYMid meet"
-   :data-puzzle-svg "true"
-   :role "img"
-   :aria-label "Puzzle Alphabet"})
+  [vb label]
+  {:xmlns "http://www.w3.org/2000/svg" :viewBox vb
+   :preserveAspectRatio "xMidYMid meet" :data-puzzle-svg "true"
+   :role "img" :aria-label label})
 
 (defn render-board-svg
-  "Renders the full Alphabet Jigsaw Puzzle as pure SVG Hiccup."
+  "Renders any conforming jigsaw puzzle manifest as pure SVG Hiccup."
   ([manifest state]
    (render-board-svg manifest state nil))
   ([manifest state opts]
    (let [prefix (safe-prefix opts)
          [w h] (board-dims manifest)
          vb (board-view-box manifest state opts)
+         label (or (:aria-label opts) (:puzzle/title manifest) "Puzzle Alphabet")
          show-tray? (not (all-placed? manifest state))]
-     (cond-> [:svg (svg-root-attrs vb)
+     (cond-> [:svg (svg-root-attrs vb label)
               (board-defs prefix manifest)
               (tabletop-layer prefix vb)
               (frame-and-tray-layer prefix w h show-tray?)]

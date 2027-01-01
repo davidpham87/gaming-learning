@@ -178,12 +178,19 @@
                    puzzle/drop-piece)
           far (-> g0 (puzzle/pick-piece pid [tx ty])
                   (puzzle/move-piece [(+ tx (* 1.1 r)) ty])
-                  puzzle/drop-piece)]
+                  puzzle/drop-piece)
+          off-board (-> g0 (puzzle/pick-piece pid [tx ty])
+                        (puzzle/move-piece [(* -0.3 bw) ty])
+                        puzzle/drop-piece)]
       (and (> (puzzle/snap-radius :discovery [bw bh])
               (puzzle/snap-radius :intermediate [bw bh])
               (puzzle/snap-radius :challenge [bw bh]) 0.0)
            (= :placed (:event near))
-           (= :returned (:event far))))))
+           (= :free (:event far))
+           (= :free (get-in (:state far) [:puzzle/pieces pid :piece/status]))
+           (= :returned (:event off-board))
+           (= :tray (get-in (:state off-board)
+                            [:puzzle/pieces pid :piece/status]))))))
 
 (defspec prop-malli-generated-game-state-survives-ui-toggles 40
   (prop/for-all [st (mg/generator schema/game-state-schema)

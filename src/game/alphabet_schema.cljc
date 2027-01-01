@@ -118,7 +118,8 @@
    [:piece/id :keyword]
    [:piece/row [:int {:min 0}]]
    [:piece/col [:int {:min 0}]]
-   [:piece/letters [:vector {:min 1 :gen/max 2} :keyword]]
+   [:piece/letters {:optional true} [:vector {:min 1 :gen/max 2} :keyword]]
+   [:piece/items {:optional true} [:vector {:gen/max 3} :keyword]]
    [:piece/label non-empty-str]
    [:piece/bbox rect-2d]
    [:piece/centroid point-2d]
@@ -146,29 +147,33 @@
   [:map
    [:puzzle/version [:int {:min 1}]]
    [:puzzle/id :keyword]
+   [:puzzle/title {:optional true} non-empty-str]
    [:puzzle/rows [:int {:min 1}]]
    [:puzzle/cols [:int {:min 1}]]
    [:puzzle/board board-schema]
    [:puzzle/split-tree split-tree-schema]
    [:puzzle/edges [:vector {:gen/max 4} edge-schema]]
    [:puzzle/pieces [:vector {:min 1 :gen/max 4} manifest-piece-schema]]
-   [:puzzle/letters [:vector {:min 1 :gen/max 4} letter-schema]]])
+   [:puzzle/letters {:optional true} [:vector {:min 1 :gen/max 4} letter-schema]]])
 
 (def dragging-schema
   [:map
    [:piece/id :keyword]
    [:pointer point-2d]
-   [:offset point-2d]])
+   [:offset point-2d]
+   [:origin-status {:optional true} [:enum :tray :free]]
+   [:origin-pos {:optional true} point-2d]])
 
 (def game-piece-schema
   [:map
    [:piece/id :keyword]
-   [:piece/status [:enum :tray :dragging :placed]]
+   [:piece/status [:enum :tray :free :dragging :placed]]
    [:piece/pos point-2d]
    [:piece/target-pos point-2d]
    [:piece/rotation [:enum 0 1 2 3]]
    [:piece/tray-index [:int {:min 0}]]
-   [:piece/letters [:vector {:min 1 :gen/max 2} :keyword]]])
+   [:piece/z-order {:optional true} [:int {:min 0}]]
+   [:piece/letters {:optional true} [:vector {:gen/max 2} :keyword]]])
 
 (def game-state-schema
   [:map
@@ -183,6 +188,7 @@
    [:puzzle/dragging [:maybe dragging-schema]]
    [:puzzle/hint-piece-id [:maybe :keyword]]
    [:puzzle/board-size {:optional true} [:tuple pos-num pos-num]]
+   [:puzzle/z-counter {:optional true} [:int {:min 0}]]
    [:puzzle/pieces [:map-of {:gen/max 4} :keyword game-piece-schema]]])
 
 (def ^:private manifest-validator

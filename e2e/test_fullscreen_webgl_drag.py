@@ -163,3 +163,63 @@ def test_fullscreen_svg_fills_viewport_and_drag_places_piece(
     puzzle_page.locator(sel_action("exit-fullscreen")).click()
     wait_frames(puzzle_page, 3)
     assert read_progress(puzzle_page)["placed_pieces"] == 1
+
+
+def _drag_xy(page: Page, x0: float, y0: float, x1: float, y1: float) -> None:
+    page.mouse.move(x0, y0)
+    page.mouse.down()
+    page.mouse.move(x1, y1, steps=8)
+    wait_frames(page, 2)
+    page.mouse.up()
+    wait_frames(page, 3)
+
+
+def test_free_board_sorting_in_svg_and_resnap(puzzle_page: Page) -> None:
+    """Verify pieces stay freely placed on board for sorting, then snap."""
+    switch_renderer(puzzle_page, "svg")
+    slot_center = puzzle_page.locator('[data-slot-id="p-2-2"]').bounding_box()
+    p0_box = puzzle_page.locator('[data-piece-id="p-0-0"]').bounding_box()
+    assert slot_center is not None and p0_box is not None
+    _drag_xy(
+        puzzle_page,
+        p0_box["x"] + p0_box["width"] * 0.5,
+        p0_box["y"] + p0_box["height"] * 0.5,
+        slot_center["x"] + slot_center["width"] * 0.5,
+        slot_center["y"] + slot_center["height"] * 0.5,
+    )
+    p0 = puzzle_page.locator('[data-piece-id="p-0-0"]')
+    assert p0.get_attribute("data-state") == "free"
+    assert read_progress(puzzle_page)["placed_pieces"] == 0
+    _maybe_save(puzzle_page, "svg_free_sorted_on_board.png")
+    drag_svg_piece_to_slot(puzzle_page, "p-0-0")
+    assert p0.get_attribute("data-state") == "placed"
+    assert read_progress(puzzle_page)["placed_pieces"] == 1
+
+
+def _enter_top_fullscreen(page: Page) -> tuple[str, dict[str, float]]:
+    switch_renderer(page, "webgl")
+    page.locator(sel_action("toggle-camera")).click()
+    wait_frames(page, 3)
+    pid = page.locator("[data-tray-piece]").first.get_attribute("data-tray-piece")
+    assert pid is not None
+    page.locator(sel_action("fullscreen")).click()
+    wait_frames(page, 4)
+    box = page.locator(SELECTORS["webgl_canvas"]).bounding_box()
+    assert box is not None
+    return pid, box
+
+
+def test_free_board_sorting_in_fullscreen_webgl(puzzle_page: Page) -> None:
+    """Verify a 3D piece dropped anywhere on board stays there for sorting."""
+    pid, box = _enter_top_fullscreen(puzzle_page)
+    sx, sy = _project_top_px(box, *_tray_world_xz(0), wy=0.10)
+    wx, wz = (3.0, 3.0) if pid != "p-4-4" else (-3.0, -3.0)
+    fx, fy = _project_top_px(box, wx, wz, wy=0.54)
+    before = capture_webgl_image(puzzle_page)
+    _drag_xy(puzzle_page, sx, sy, fx, fy)
+    after = capture_webgl_image(puzzle_page)
+    _maybe_save(puzzle_page, "fullscreen_webgl_free_sorted.png")
+    assert frame_diff_ratio(before, after) > 0.005
+    puzzle_page.locator(sel_action("exit-fullscreen")).click()
+    wait_frames(puzzle_page, 3)
+    assert read_progress(puzzle_page)["placed_pieces"] == 0

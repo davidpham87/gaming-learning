@@ -13,22 +13,31 @@
    {:id :svg :label "2D SVG"}
    {:id :split :label "3D + SVG"}])
 
-(defn puzzle-header [on-back]
-  [:div.puzzle-header
-   [:h2#puzzle-title "Puzzle Alphabet"]
-   [button/button {:skin config/component-skin
-                   :variant :tonal :size :sm
-                   :class "puzzle-ctrl-btn"
-                   :data-puzzle-action "back"
-                   :on-click on-back}
-    "← Retour"]])
+(defn puzzle-header
+  ([on-back] (puzzle-header "Puzzle Alphabet" on-back))
+  ([title on-back]
+   [:div.puzzle-header
+    [:h2#puzzle-title (or title "Puzzle")]
+    [button/button {:skin config/component-skin
+                    :variant :tonal :size :sm
+                    :class "puzzle-ctrl-btn"
+                    :data-puzzle-action "back"
+                    :on-click on-back}
+     "← Retour"]]))
 
 (defn drag-hint-banner [mode]
   [:p.puzzle-drag-hint
    {:data-drag-hint "true"}
    (if (= :challenge mode)
-     "Glisse et dépose les pièces des côtés sur le plateau (touche R pour tourner)."
-     "Glisse et dépose les pièces des côtés sur le plateau.")])
+     "Glisse les pièces où tu veux sur le plateau pour les trier ou les emboîter (R pour tourner)."
+     "Glisse les pièces où tu veux sur le plateau pour les trier ou les emboîter.")])
+
+(defn- progress-copy [{:keys [placed-pieces total-pieces
+                              placed-letters total-letters]}]
+  (if (pos? (or total-letters 0))
+    (str placed-pieces " / " total-pieces " pièces · "
+         placed-letters " / " total-letters " lettres")
+    (str placed-pieces " / " total-pieces " pièces")))
 
 (defn progress-bar [summary]
   (let [{:keys [placed-pieces total-pieces
@@ -45,9 +54,7 @@
       :data-status (if won? "won" "playing")
       :role "status"
       :aria-live "polite"}
-     [:span.puzzle-progress-text
-      (str placed-pieces " / " total-pieces " pièces · "
-           placed-letters " / " total-letters " lettres")]
+     [:span.puzzle-progress-text (progress-copy summary)]
      [:div.puzzle-progress-track {:aria-hidden "true"}
       [:div.puzzle-progress-fill {:style {:width (str pct "%")}}]]]))
 
@@ -168,20 +175,21 @@
        ^{:key (:letter/id entry)}
        [letter-pill entry on-speak])]))
 
-(defn victory-banner [summary on-shuffle]
-  (when (:won? summary)
-    [:div.puzzle-victory {:data-puzzle-victory "true"
-                          :role "status" :aria-live "polite"}
-     [:div.puzzle-victory-copy
-      [:strong "Bravo ! Alphabet complet !"]
-      [:span (str (:placed-pieces summary) " / " (:total-pieces summary)
-                  " pièces · " (:placed-letters summary) " / "
-                  (:total-letters summary) " lettres")]]
-     [button/button {:skin config/component-skin
-                     :variant :primary :size :sm
-                     :class "puzzle-ctrl-btn"
-                     :on-click on-shuffle}
-      "Rejouer"]]))
+(defn victory-banner
+  ([summary on-shuffle]
+   (victory-banner summary on-shuffle "Bravo ! Alphabet complet !"))
+  ([summary on-shuffle title]
+   (when (:won? summary)
+     [:div.puzzle-victory {:data-puzzle-victory "true"
+                           :role "status" :aria-live "polite"}
+      [:div.puzzle-victory-copy
+       [:strong (or title "Bravo ! Puzzle complet !")]
+       [:span (progress-copy summary)]]
+      [button/button {:skin config/component-skin
+                      :variant :primary :size :sm
+                      :class "puzzle-ctrl-btn"
+                      :on-click on-shuffle}
+       "Rejouer"]])))
 
 (defn- tray-btn-attrs [pid state pstate on-select]
   (let [placed? (= :placed (:piece/status pstate))
@@ -244,10 +252,12 @@
      (if show-label? (:piece/label piece) coord)]))
 
 (defn accessible-slots [manifest state on-slot-click]
-  [:div.puzzle-access-block
-   [:h3.puzzle-access-title "Plateau (5 × 5)"]
-   [:div.puzzle-slots-grid {:role "group"
-                            :aria-label "Emplacements du plateau"}
-    (for [piece (:puzzle/pieces manifest)]
-      ^{:key (:piece/id piece)}
-      [board-slot-btn piece state on-slot-click])]])
+  (let [rows (or (:puzzle/rows manifest) 5)
+        cols (or (:puzzle/cols manifest) 5)]
+    [:div.puzzle-access-block
+     [:h3.puzzle-access-title (str "Plateau (" rows " × " cols ")")]
+     [:div.puzzle-slots-grid {:role "group"
+                              :aria-label "Emplacements du plateau"}
+      (for [piece (:puzzle/pieces manifest)]
+        ^{:key (:piece/id piece)}
+        [board-slot-btn piece state on-slot-click])]]))
