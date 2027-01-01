@@ -192,6 +192,7 @@
          bsize [bw bh]]
      {:puzzle/mode mode :puzzle/renderer renderer :puzzle/seed seed
       :puzzle/show-hints? hints? :puzzle/show-split-tree? split?
+      :puzzle/fullscreen? (boolean (:fullscreen? opts))
       :puzzle/camera-preset camera :puzzle/selected-id nil
       :puzzle/dragging nil :puzzle/hint-piece-id nil :puzzle/board-size bsize
       :puzzle/pieces (build-pieces (:puzzle/pieces manifest) mode
@@ -352,6 +353,16 @@
   (if (valid-cameras preset)
     (assoc state :puzzle/camera-preset preset)
     state))
+
+(defn set-fullscreen
+  "Sets :puzzle/fullscreen? boolean cleanly."
+  [state flag]
+  (assoc state :puzzle/fullscreen? (boolean flag)))
+
+(defn toggle-fullscreen
+  "Toggles :puzzle/fullscreen?."
+  [state]
+  (assoc state :puzzle/fullscreen? (not (boolean (:puzzle/fullscreen? state)))))
 
 (defn- index-of [coll target]
   (first (keep-indexed (fn [i x] (when (= x target) i)) coll)))

@@ -399,3 +399,37 @@
                     (is (nil? e))
                     (done)))))))
 
+(deftest fullscreen-mode-hides-chrome-and-keeps-stage-only
+  (let [base (puzzle/init-game @real-manifest {:mode :discovery :seed 7})
+        normal-html (render-puzzle (ready-overrides base {}))
+        fs-webgl (render-puzzle
+                  (ready-overrides (puzzle/set-fullscreen base true) {}))
+        fs-svg (render-puzzle
+                (ready-overrides (-> base
+                                     (puzzle/set-renderer :svg)
+                                     (puzzle/set-fullscreen true))
+                                 {}))]
+    (is (str/includes? normal-html "data-puzzle-action=\"fullscreen\""))
+    (is (str/includes? normal-html "data-puzzle-progress=\"true\""))
+    (is (str/includes? fs-webgl "data-puzzle-fullscreen=\"true\""))
+    (is (str/includes? fs-webgl "data-puzzle-action=\"exit-fullscreen\""))
+    (is (str/includes? fs-webgl "puzzle-webgl-host"))
+    (is (not (str/includes? fs-webgl "data-puzzle-progress")))
+    (is (not (str/includes? fs-webgl "puzzle-accessible-panel")))
+    (is (not (str/includes? fs-webgl "puzzle-toolbar")))
+    (is (str/includes? fs-svg "data-puzzle-svg=\"true\""))
+    (is (not (str/includes? fs-svg "puzzle-header")))))
+
+(deftest fullscreen-f-and-escape-key-shortcuts
+  (let [gs (puzzle/init-game @real-manifest {:mode :discovery :seed 9})
+        handler #'puzzle-views/handle-puzzle-keydown!]
+    (try
+      (reset! st/practice-state (ready-app-state :puzzle))
+      (puzzle-views/reset-puzzle-view-state! {:puzzle-state-val gs})
+      (handler (make-fake-key-evt "f" {}))
+      (is (true? (:puzzle/fullscreen? @puzzle-views/puzzle-state)))
+      (handler (make-fake-key-evt "Escape" {}))
+      (is (false? (:puzzle/fullscreen? @puzzle-views/puzzle-state)))
+      (finally
+        (puzzle-views/reset-puzzle-view-state!)))))
+

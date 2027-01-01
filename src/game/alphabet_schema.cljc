@@ -177,6 +177,7 @@
    [:puzzle/seed :int]
    [:puzzle/show-hints? :boolean]
    [:puzzle/show-split-tree? :boolean]
+   [:puzzle/fullscreen? {:optional true} :boolean]
    [:puzzle/camera-preset [:enum :angled :top]]
    [:puzzle/selected-id [:maybe :keyword]]
    [:puzzle/dragging [:maybe dragging-schema]]

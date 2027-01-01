@@ -385,3 +385,16 @@
     (is (nil? (:puzzle/dragging switched)))
     (is (= :tray (get-in switched [:puzzle/pieces :p-0-1 :piece/status])))))
 
+(deftest test-fullscreen-toggle-and-set-preserve-invariants
+  (let [g0 (puzzle/init-game synth-manifest {:mode :discovery :seed 42})
+        g1 (puzzle/toggle-fullscreen g0)
+        g2 (puzzle/toggle-fullscreen g1)
+        g3 (puzzle/set-fullscreen g0 true)
+        g4 (puzzle/set-fullscreen g3 false)]
+    (is (false? (:puzzle/fullscreen? g0)))
+    (is (true? (:puzzle/fullscreen? g1)))
+    (is (false? (:puzzle/fullscreen? g2)))
+    (is (true? (:puzzle/fullscreen? g3)))
+    (is (false? (:puzzle/fullscreen? g4)))
+    (is (every? state-invariants? [g0 g1 g2 g3 g4]))))
+

@@ -138,6 +138,7 @@
 (defn- release-drag-pointer! [ctx pid]
   (let [^js canvas (:canvas ctx)]
     (reset! (:drag-pointer ctx) nil)
+    (reset! (:drag-offset ctx) [0.0 0.0])
     (when canvas
       (set! (.-cursor (.-style canvas)) "grab")
       (when (some? pid)
@@ -168,46 +169,75 @@
     (.set out-vec2 nx ny)
     out-vec2))
 
-(defn- raycast-plane [ctx ^js e elevation]
+(defn- raycast-world-pt [ctx ^js e elevation]
   (let [^js raycaster (:raycaster ctx)
-        ^js canvas (:canvas ctx)
-        ^js camera (:camera ctx)
-        ^js ndc (pointer->ndc canvas e (:ndc ctx))
+        ^js ndc (pointer->ndc (:canvas ctx) e (:ndc ctx))
         ^js plane (:drag-plane ctx)
-        ^js hit (:hit-vec ctx)
-        ^js ray (.-ray raycaster)]
-    (.setFromCamera raycaster ndc camera)
+        ^js hit (:hit-vec ctx)]
+    (.setFromCamera raycaster ndc (:camera ctx))
     (.setComponents plane 0.0 1.0 0.0 (- (double elevation)))
-    (when (.intersectPlane ray plane hit)
-      (geom/world->board-px (:puzzle/board (:manifest ctx))
-                            [(.-x hit) (.-y hit) (.-z hit)]
-                            (:config ctx)))))
+    (when (.intersectPlane (.-ray raycaster) plane hit)
+      [(.-x hit) (.-y hit) (.-z hit)])))
 
-(defn- interactive-meshes [ctx]
+(defn- raycast-plane [ctx ^js e elevation]
+  (when-let [wpt (raycast-world-pt ctx e elevation)]
+    (geom/world->board-px (:puzzle/board (:manifest ctx)) wpt (:config ctx))))
+
+(defn- meshes-by-placed [ctx placed?]
   (let [state-pieces (:puzzle/pieces @(:state ctx))]
     (clj->js
      (keep (fn [[pid mesh]]
-             (when (not= :placed (get-in state-pieces [pid :piece/status]))
-               mesh))
+             (let [p? (= :placed (get-in state-pieces [pid :piece/status]))]
+               (when (= placed? p?) mesh)))
            (:piece-meshes ctx)))))
 
-(defn- pick-hit-piece! [ctx ^js e ^js hit0]
-  (let [^js obj (.-object hit0)
-        ^js ud (when obj (.-userData obj))
-        raw-pid (when ud (aget ud "pieceId"))
-        pid (when raw-pid (keyword raw-pid))
-        ^js canvas (:canvas ctx)]
-    (when pid
-      (let [bpt (raycast-plane ctx e (:elevation/dragging (:config ctx)))]
-        (reset! (:drag-pointer ctx) (.-pointerId e))
-        (set! (.-cursor (.-style canvas)) "grabbing")
-        (try (.setPointerCapture canvas (.-pointerId e))
-             (catch :default _))
-        (when-let [cb (:on-pick (:callbacks ctx))] (cb pid bpt))))))
+(defn- hit-piece-id [ctx ^js e placed?]
+  (let [^js raycaster (:raycaster ctx)
+        ndc (pointer->ndc (:canvas ctx) e (:ndc ctx))
+        _ (.setFromCamera raycaster ndc (:camera ctx))
+        meshes (meshes-by-placed ctx placed?)
+        ^js hits (.intersectObjects raycaster meshes false)]
+    (when (pos? (.-length hits))
+      (let [^js ud (.-userData (.-object (aget hits 0)))
+            raw (when ud (aget ud "pieceId"))]
+        (when raw (keyword raw))))))
+
+(defn- find-movable-piece-id [ctx ^js e]
+  (or (hit-piece-id ctx e false)
+      (let [cfg (:config ctx)]
+        (when-let [[wx _ wz] (raycast-world-pt ctx e (:elevation/tray cfg))]
+          (geom/nearest-tray-piece-id @(:state ctx) [wx wz] cfg 0.98)))))
+
+(defn- piece-board-center [ctx pid]
+  (when-let [^js mesh (get (:piece-meshes ctx) pid)]
+    (let [^js p (.-position mesh)]
+      (geom/world->board-px (:puzzle/board (:manifest ctx))
+                            [(.-x p) (.-y p) (.-z p)]
+                            (:config ctx)))))
+
+(defn- pick-piece-id! [ctx ^js e pid]
+  (let [^js canvas (:canvas ctx)
+        bpt (raycast-plane ctx e (:elevation/dragging (:config ctx)))
+        center (piece-board-center ctx pid)
+        off (if (and bpt center)
+              (geom/clamp-drag-offset [(- (first center) (first bpt))
+                                       (- (second center) (second bpt))] 180.0)
+              [0.0 0.0])
+        pick-pt (if bpt
+                  [(+ (first bpt) (first off)) (+ (second bpt) (second off))]
+                  center)]
+    (.preventDefault e)
+    (reset! (:drag-pointer ctx) (.-pointerId e))
+    (reset! (:drag-offset ctx) off)
+    (set! (.-cursor (.-style canvas)) "grabbing")
+    (try (.setPointerCapture canvas (.-pointerId e)) (catch :default _))
+    (when (and pick-pt (:on-pick (:callbacks ctx)))
+      ((:on-pick (:callbacks ctx)) pid pick-pt))))
 
 (defn- click-board-slot! [ctx ^js e]
   (when-let [bpt (raycast-plane ctx e 0.0)]
     (when-let [slot (geom/nearest-slot-id (:manifest ctx) bpt)]
+      (.preventDefault e)
       (when-let [cb (:on-slot-click (:callbacks ctx))]
         (cb slot)))))
 
@@ -229,25 +259,34 @@
   (when (and (not @(:disposed? ctx))
              (nil? @(:drag-pointer ctx))
              (primary-pointer-event? e))
-    (let [^js raycaster (:raycaster ctx)
-          ^js canvas (:canvas ctx)
-          ^js camera (:camera ctx)
-          ndc (pointer->ndc canvas e (:ndc ctx))
-          _ (.setFromCamera raycaster ndc camera)
-          ^js hits (.intersectObjects raycaster (interactive-meshes ctx) false)
-          state @(:state ctx)]
-      (if (pos? (.-length hits))
-        (pick-hit-piece! ctx e (aget hits 0))
-        (when (:puzzle/selected-id state)
-          (click-board-slot! ctx e))))))
+    (if-let [pid (find-movable-piece-id ctx e)]
+      (pick-piece-id! ctx e pid)
+      (if (:puzzle/selected-id @(:state ctx))
+        (click-board-slot! ctx e)
+        (when-let [placed-id (hit-piece-id ctx e true)]
+          (when-let [cb (:on-placed-click (:callbacks ctx))]
+            (cb placed-id)))))))
 
-(defn- handle-pointer-move! [ctx ^js e]
+(defn- handle-drag-move! [ctx ^js e]
   (when (and (not @(:disposed? ctx))
              (some? @(:drag-pointer ctx))
              (= (.-pointerId e) @(:drag-pointer ctx)))
     (when-let [bpt (raycast-plane ctx e (:elevation/dragging (:config ctx)))]
-      (when-let [cb (:on-move (:callbacks ctx))]
-        (cb bpt)))))
+      (let [[ox oy] @(:drag-offset ctx)
+            adj [(+ (first bpt) ox) (+ (second bpt) oy)]]
+        (when-let [cb (:on-move (:callbacks ctx))]
+          (cb adj))))))
+
+(defn- handle-hover-move! [ctx ^js e]
+  (when (and (not @(:disposed? ctx)) (nil? @(:drag-pointer ctx)))
+    (let [^js style (.-style (:canvas ctx))
+          cursor (cond
+                   (find-movable-piece-id ctx e) "grab"
+                   (or (:puzzle/selected-id @(:state ctx))
+                       (hit-piece-id ctx e true)) "pointer"
+                   :else "default")]
+      (when (not= cursor (.-cursor style))
+        (set! (.-cursor style) cursor)))))
 
 (defn- handle-pointer-up! [ctx ^js e]
   (when-not @(:disposed? ctx)
@@ -284,7 +323,7 @@
 (defn- attach-listeners! [ctx]
   (let [^js canvas (:canvas ctx)
         pairs [["pointerdown" #(handle-pointer-down! ctx %)]
-               ["pointermove" #(handle-pointer-move! ctx %)]
+               ["pointermove" #(handle-hover-move! ctx %)]
                ["pointerup" #(handle-pointer-up! ctx %)]
                ["pointercancel" #(cancel-drag! ctx %)]
                ["lostpointercapture" #(cancel-drag! ctx %)]
@@ -296,7 +335,8 @@
 
 (defn- attach-win-listeners! [ctx]
   (when (exists? js/window)
-    (let [pairs [["pointerup" #(handle-pointer-up! ctx %)]
+    (let [pairs [["pointermove" #(handle-drag-move! ctx %)]
+                 ["pointerup" #(handle-pointer-up! ctx %)]
                  ["pointercancel" #(cancel-drag! ctx %)]
                  ["blur" (fn [_] (cancel-drag! ctx))]]]
       (doseq [[ev handler] pairs]
@@ -409,7 +449,7 @@
      :disposables (atom []) :callbacks opts :state (atom init-state)
      :camera-preset (atom preset) :disposed? (atom false)
      :context-lost? (atom false) :tex-ready? (atom false)
-     :raf-id (atom nil) :drag-pointer (atom nil)
+     :raf-id (atom nil) :drag-pointer (atom nil) :drag-offset (atom [0.0 0.0])
      :raycaster (three/Raycaster.) :ndc (three/Vector2.)
      :drag-plane (three/Plane.) :hit-vec (three/Vector3.)}))
 

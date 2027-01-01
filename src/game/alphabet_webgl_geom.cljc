@@ -10,7 +10,7 @@
    :piece/bevel-thickness 0.020
    :piece/bevel-size 0.012
    :piece/bevel-segments 2
-   :piece/tray-scale 0.62
+   :piece/tray-scale 0.65
    :elevation/table 0.0
    :elevation/ghost 0.014
    :elevation/placed 0.020
@@ -244,11 +244,11 @@
 
 (defn- won-camera-params [preset a]
   (if (= preset :top)
-    (let [y (max 14.0 (/ 14.0 a))]
+    (let [y (max 13.7 (/ 13.7 a))]
       {:preset :top :position [0.0 y 0.0] :target [0.0 0.0 0.0]
        :up [0.0 0.0 -1.0] :fov 42.0 :near 0.1 :far 260.0})
-    (let [pull (max 1.0 (/ 1.0 a))]
-      {:preset :angled :position [0.0 (* 11.2 pull) (* 8.0 pull)]
+    (let [pull (max 0.95 (/ 0.95 a))]
+      {:preset :angled :position [0.0 (* 11.4 pull) (* 6.8 pull)]
        :target [0.0 0.0 0.0] :up [0.0 1.0 0.0]
        :fov 42.0 :near 0.1 :far 260.0})))
 
@@ -261,12 +261,12 @@
      (cond
        won? (won-camera-params preset a)
        (= preset :top)
-       (let [y (max 14.8 (/ 31.8 a))]
+       (let [y (max 14.3 (/ 31.3 a))]
          {:preset :top :position [0.0 y 0.0] :target [0.0 0.0 0.0]
           :up [0.0 0.0 -1.0] :fov 42.0 :near 0.1 :far 260.0})
        :else
-       (let [pull (max 1.0 (+ (/ 2.10 a) 0.22))]
-         {:preset :angled :position [0.0 (* 12.5 pull) (* 9.0 pull)]
+       (let [pull (max 1.03 (+ (/ 2.13 a) 0.19))]
+         {:preset :angled :position [0.0 (* 12.6 pull) (* 7.4 pull)]
           :target [0.0 0.0 0.0] :up [0.0 1.0 0.0]
           :fov 42.0 :near 0.1 :far 260.0})))))
 
@@ -375,3 +375,31 @@
             (filter #(<= (second %) limit))
             (sort-by second)
             ffirst)))))
+
+(defn nearest-tray-piece-id
+  "Find nearest unplaced tray :piece/id within max-dist world units of [wx wz]."
+  ([game-state world-xz]
+   (nearest-tray-piece-id game-state world-xz default-config 0.98))
+  ([game-state world-xz cfg max-dist]
+   (when (and (some? world-xz) (finite-double? max-dist)
+              (not (neg? (double max-dist))))
+     (let [c (merge-config cfg)
+           lim (* (double max-dist) (double max-dist))]
+       (->> (vals (:puzzle/pieces game-state))
+            (filter #(= :tray (:piece/status %)))
+            (map (fn [sp]
+                   (let [[tx _ tz] (tray-slot-world-pos
+                                    (:piece/tray-index sp) c)]
+                     [(:piece/id sp) (dist-sq-2d world-xz [tx tz])])))
+            (filter #(<= (second %) lim))
+            (sort-by second)
+            ffirst)))))
+
+(defn clamp-drag-offset
+  "Clamp a 2D drag grab offset [ox oy] within [-max-px, max-px] per axis."
+  [[ox oy] max-px]
+  (let [lim (max 0.0 (double max-px))
+        dx (if (finite-double? ox) (double ox) 0.0)
+        dy (if (finite-double? oy) (double oy) 0.0)]
+    [(max (- lim) (min lim dx))
+     (max (- lim) (min lim dy))]))

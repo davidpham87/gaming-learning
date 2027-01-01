@@ -299,3 +299,28 @@
            (is (every? :in-frustum?
                        (map #(project-ndc cam a %)
                             (framing-bounds-points max-tray)))))))))
+
+(deftest nearest-tray-piece-id-test
+  (let [gs {:puzzle/pieces
+            {:p-0-0 {:piece/id :p-0-0 :piece/status :tray :piece/tray-index 0}
+             :p-0-1 {:piece/id :p-0-1 :piece/status :placed :piece/tray-index 1}
+             :p-0-2 {:piece/id :p-0-2 :piece/status :tray :piece/tray-index 13}}}
+        [x0 _ z0] (geom/tray-slot-world-pos 0)
+        [x1 _ z1] (geom/tray-slot-world-pos 1)
+        [x13 _ z13] (geom/tray-slot-world-pos 13)]
+    (is (= :p-0-0 (geom/nearest-tray-piece-id gs [(+ x0 0.4) (- z0 0.3)])))
+    (is (nil? (geom/nearest-tray-piece-id gs [x1 z1])))
+    (is (= :p-0-2 (geom/nearest-tray-piece-id gs [x13 z13])))
+    (is (nil? (geom/nearest-tray-piece-id gs [0.0 0.0])))
+    (is (nil? (geom/nearest-tray-piece-id gs nil)))))
+
+(defspec clamp-drag-offset-bounds-spec 60
+  (prop/for-all [ox (gen/double* {:min -2000.0 :max 2000.0 :NaN? false
+                                  :infinite? false})
+                 oy (gen/double* {:min -2000.0 :max 2000.0 :NaN? false
+                                  :infinite? false})
+                 lim (gen/double* {:min 0.0 :max 500.0 :NaN? false
+                                   :infinite? false})]
+    (let [[cx cy] (geom/clamp-drag-offset [ox oy] lim)]
+      (and (<= (- lim) cx lim)
+           (<= (- lim) cy lim)))))

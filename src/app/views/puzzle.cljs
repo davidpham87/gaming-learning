@@ -1,13 +1,12 @@
 (ns app.views.puzzle
   (:require [app.audio :as audio]
             [app.config :as config]
-            [app.puzzle-render3d :as render3d]
-            [app.puzzle-svg :as puzzle-svg]
+            [app.puzzle-fullscreen :as fs]
             [app.sfx :as sfx]
             [app.state :as st]
             [app.tts :as tts]
             [app.views.puzzle-controls :as controls]
-            [cljs-components.ui.button :as button]
+            [app.views.puzzle-stage :as stage]
             [cljs-components.ui.card :as card]
             [cljs.reader :as reader]
             [game.alphabet-puzzle :as puzzle]
@@ -29,6 +28,9 @@
 (defonce audio-gen (atom 0))
 (defonce manifest-gen (atom 0))
 (defonce drag-origin (atom nil))
+(defonce stage-shell-el (atom nil))
+(defonce native-fs-active? (atom false))
+(defonce fs-unsub (atom nil))
 
 (defn reset-puzzle-view-state!
   "Reset or seed puzzle view atoms (used by tests and clean restarts)."
@@ -228,8 +230,27 @@
     (swap! puzzle-state puzzle/toggle-camera-preset)
     (play-sfx! :tap)))
 
+(defn- handle-enter-fullscreen! []
+  (when @puzzle-state
+    (swap! puzzle-state puzzle/set-fullscreen true)
+    (fs/enter-native! @stage-shell-el)
+    (play-sfx! :tap)))
+
+(defn- handle-exit-fullscreen! []
+  (fs/exit-native!)
+  (when @puzzle-state
+    (swap! puzzle-state puzzle/set-fullscreen false)
+    (play-sfx! :tap)))
+
+(defn- handle-toggle-fullscreen! []
+  (if (:puzzle/fullscreen? @puzzle-state)
+    (handle-exit-fullscreen!)
+    (handle-enter-fullscreen!)))
+
 (defn- handle-back! []
   (handle-cancel-drag!)
+  (fs/exit-native!)
+  (when @puzzle-state (swap! puzzle-state puzzle/set-fullscreen false))
   (stop-puzzle-audio!)
   (st/set-section! :learning))
 
@@ -297,75 +318,27 @@
     (case (.-key e)
       ("r" "R") (when (= :challenge (:puzzle/mode @puzzle-state))
                   (handle-rotate!))
-      "Escape" (do
-                 (handle-cancel-drag!)
-                 (when (:puzzle/selected-id @puzzle-state)
-                   (swap! puzzle-state puzzle/select-piece nil)))
+      ("f" "F") (handle-toggle-fullscreen!)
+      "Escape" (cond
+                 (:puzzle/dragging @puzzle-state)
+                 (do (handle-cancel-drag!)
+                     (when (:puzzle/selected-id @puzzle-state)
+                       (swap! puzzle-state puzzle/select-piece nil)))
+                 (:puzzle/fullscreen? @puzzle-state)
+                 (handle-exit-fullscreen!)
+                 (:puzzle/selected-id @puzzle-state)
+                 (swap! puzzle-state puzzle/select-piece nil))
       nil)))
 
-(defn- mount-webgl-handle! [host-el props]
-  (try
-    (render3d/mount!
-     host-el
-     {:manifest (:manifest props)
-      :state (:state props)
-      :on-pick (:on-pick props)
-      :on-move (:on-move props)
-      :on-drop (:on-drop props)
-      :on-cancel (:on-cancel props)
-      :on-slot-click (:on-slot-click props)
-      :on-context-lost (:on-context-lost props)})
-    (catch :default _
-      (when-let [f (:on-mount-error props)] (f))
-      nil)))
-
-(defn- dispose-handle! [handle-ref]
-  (when-let [h @handle-ref]
-    (reset! handle-ref nil)
-    ((:dispose! h))))
-
-(defn- mount-from-component! [host-ref handle-ref this]
-  (when (and @host-ref (exists? js/window) (exists? js/document))
-    (let [props (second (r/argv this))]
-      (reset! handle-ref (mount-webgl-handle! @host-ref props)))))
-
-(defn- webgl-board [_]
-  (let [host-ref (atom nil)
-        handle-ref (atom nil)
-        set-host! (fn [el] (reset! host-ref el) nil)]
-    (r/create-class
-     {:display-name "puzzle-webgl-board"
-      :component-did-mount #(mount-from-component! host-ref handle-ref %)
-      :component-did-update
-      (fn [this _]
-        (when-let [h @handle-ref]
-          ((:sync! h) (:state (second (r/argv this))))))
-      :component-will-unmount (fn [_] (dispose-handle! handle-ref))
-      :reagent-render (fn [_] [:div.puzzle-webgl-host {:ref set-host!}])})))
-
-(defn- stage-class [gs]
-  (str "puzzle-stage"
-       (when (= :split (:puzzle/renderer gs)) " is-split")
-       (when (:won? (puzzle/progress-summary gs)) " is-won")))
-
-(defn- puzzle-stage [manifest gs]
-  (let [renderer (:puzzle/renderer gs)
-        board-props {:manifest manifest :state gs
-                     :on-pick handle-pick! :on-move handle-move!
-                     :on-drop handle-drop! :on-cancel handle-cancel-drag!
-                     :on-slot-click handle-slot-click!}]
-    [:div {:class (stage-class gs)}
-     (when (#{:webgl :split} renderer)
-       ^{:key "puzzle-webgl"}
-       [:div.puzzle-stage-pane.puzzle-webgl-pane
-        [webgl-board (assoc board-props
-                            :on-context-lost handle-webgl-fallback!
-                            :on-mount-error handle-webgl-fallback!)]])
-     (when (#{:svg :split} renderer)
-       ^{:key "puzzle-svg"}
-       [:div.puzzle-stage-pane.puzzle-svg-pane
-        [:div.puzzle-svg-host
-         [puzzle-svg/svg-board board-props]]])]))
+(def ^:private stage-handlers
+  {:on-pick handle-pick!
+   :on-move handle-move!
+   :on-drop handle-drop!
+   :on-cancel handle-cancel-drag!
+   :on-slot-click handle-slot-click!
+   :on-placed-click speak-piece-letters!
+   :on-context-lost handle-webgl-fallback!
+   :on-mount-error handle-webgl-fallback!})
 
 (defn- active-letter-entries [manifest gs last-id]
   (let [focus-id (or (:puzzle/selected-id gs)
@@ -374,62 +347,91 @@
     (piece-letter-entries manifest focus-id)))
 
 (def ^:private action-handlers
-  {:on-shuffle handle-shuffle!
+  {:on-toggle-fullscreen handle-toggle-fullscreen!
+   :on-exit-fullscreen handle-exit-fullscreen!
+   :on-shuffle handle-shuffle!
    :on-hint handle-hint!
    :on-toggle-hints handle-toggle-hints!
    :on-toggle-split-tree handle-toggle-split-tree!
    :on-toggle-camera handle-toggle-camera!
    :on-rotate handle-rotate!})
 
-(defn- puzzle-ready-body [manifest gs notice last-id]
-  (let [summary (puzzle/progress-summary gs)]
-    [:div.puzzle-body
-     [controls/progress-bar summary]
-     [:div.puzzle-toolbar
-      [controls/mode-selector (:puzzle/mode gs) handle-mode!]
-      [controls/renderer-selector (:puzzle/renderer gs) handle-renderer!]
-      [controls/action-bar gs action-handlers]]
-     (when (seq notice)
-       [:p.puzzle-notice {:role "status" :data-webgl-fallback "true"} notice])
-     [controls/victory-banner summary handle-shuffle!]
-     [controls/drag-hint-banner (:puzzle/mode gs)]
-     [puzzle-stage manifest gs]
-     [controls/letter-detail-strip (active-letter-entries manifest gs last-id)
-      speak-single-letter!]
-     [:div.puzzle-accessible-panel
-      [controls/accessible-tray manifest gs handle-tray-select!]
-      [controls/accessible-slots manifest gs handle-slot-click!]]]))
+(defn- puzzle-chrome-top [gs summary notice]
+  [:div.puzzle-chrome-top
+   [controls/progress-bar summary]
+   [:div.puzzle-toolbar
+    [controls/mode-selector (:puzzle/mode gs) handle-mode!]
+    [controls/renderer-selector (:puzzle/renderer gs) handle-renderer!]
+    [controls/action-bar gs action-handlers]]
+   (when (seq notice)
+     [:p.puzzle-notice {:role "status" :data-webgl-fallback "true"} notice])
+   [controls/victory-banner summary handle-shuffle!]
+   [controls/drag-hint-banner (:puzzle/mode gs)]])
 
-(defn- puzzle-status-body [ms]
-  (if (= :error (:status ms))
-    [:div.puzzle-status-box {:role "alert"}
-     [:p "Impossible de charger le puzzle Alphabet."]
-     (when (:error ms) [:p.puzzle-error-detail (:error ms)])
-     [button/button {:skin config/component-skin :variant :primary :size :sm
-                     :class "puzzle-ctrl-btn"
-                     :on-click load-manifest!}
-      "Réessayer"]]
-    [:div.puzzle-status-box {:role "status"}
-     [:p "Chargement du puzzle Alphabet…"]]))
+(defn- puzzle-chrome-bottom [manifest gs last-id]
+  [:div.puzzle-chrome-bottom
+   [controls/letter-detail-strip (active-letter-entries manifest gs last-id)
+    speak-single-letter!]
+   [:div.puzzle-accessible-panel
+    [controls/accessible-tray manifest gs handle-tray-select!]
+    [controls/accessible-slots manifest gs handle-slot-click!]]])
+
+(defn- set-stage-shell! [el]
+  (reset! stage-shell-el el)
+  nil)
+
+(defn- puzzle-ready-body [manifest gs notice last-id]
+  (let [summary (puzzle/progress-summary gs)
+        fs? (boolean (:puzzle/fullscreen? gs))]
+    [:div {:class (str "puzzle-body" (when fs? " is-fullscreen"))
+           :data-puzzle-fullscreen (if fs? "true" "false")}
+     (when-not fs?
+       ^{:key "puzzle-chrome-top"}
+       [puzzle-chrome-top gs summary notice])
+     ^{:key "puzzle-stage-shell"}
+     [:div {:class (str "puzzle-stage-shell" (when fs? " is-fullscreen"))
+            :data-stage-fullscreen (if fs? "true" "false")
+            :ref set-stage-shell!}
+      (when fs?
+        [controls/fullscreen-overlay-controls gs action-handlers])
+      [stage/puzzle-stage manifest gs stage-handlers]]
+     (when-not fs?
+       ^{:key "puzzle-chrome-bottom"}
+       [puzzle-chrome-bottom manifest gs last-id])]))
 
 (defn- render-puzzle-card [ms gs notice last-id]
-  [card/card {:skin config/component-skin
-              :class "app-status puzzle-view"
-              :data-puzzle-view "true"
-              :lang "fr"
-              :aria-labelledby "puzzle-title"}
-   [controls/puzzle-header handle-back!]
-   (if (and (= :ready (:status ms)) (:manifest ms) gs)
-     [puzzle-ready-body (:manifest ms) gs notice last-id]
-     [puzzle-status-body ms])])
+  (let [fs? (boolean (and gs (:puzzle/fullscreen? gs)))]
+    [card/card {:skin config/component-skin
+                :class (str "app-status puzzle-view"
+                            (when fs? " is-fullscreen"))
+                :data-puzzle-view "true"
+                :data-puzzle-fullscreen (if fs? "true" "false")
+                :lang "fr"
+                :aria-labelledby (when-not fs? "puzzle-title")
+                :aria-label (when fs? "Puzzle Alphabet en plein écran")}
+     (when-not fs? [controls/puzzle-header handle-back!])
+     (if (and (= :ready (:status ms)) (:manifest ms) gs)
+       [puzzle-ready-body (:manifest ms) gs notice last-id]
+       [stage/puzzle-status-body ms load-manifest!])]))
 
-(defn- attach-puzzle-keys! []
+(defn- on-native-fs-change! [active?]
+  (let [was? @native-fs-active?]
+    (reset! native-fs-active? active?)
+    (when (and was? (not active?) (:puzzle/fullscreen? @puzzle-state))
+      (swap! puzzle-state puzzle/set-fullscreen false))))
+
+(defn- attach-puzzle-listeners! []
   (when (and (exists? js/window) (fn? (.-addEventListener js/window)))
-    (.addEventListener js/window "keydown" handle-puzzle-keydown!)))
+    (.addEventListener js/window "keydown" handle-puzzle-keydown!))
+  (reset! fs-unsub (fs/attach-change-listener! on-native-fs-change!)))
 
-(defn- detach-puzzle-keys! []
+(defn- detach-puzzle-listeners! []
   (when (and (exists? js/window) (fn? (.-removeEventListener js/window)))
-    (.removeEventListener js/window "keydown" handle-puzzle-keydown!)))
+    (.removeEventListener js/window "keydown" handle-puzzle-keydown!))
+  (when-let [unsub @fs-unsub]
+    (reset! fs-unsub nil)
+    (unsub))
+  (reset! native-fs-active? false))
 
 (defn- scroll-to-top! []
   (when (and (exists? js/window) (fn? (.-scrollTo js/window)))
@@ -440,14 +442,15 @@
   ([app-state]
    (r/with-let [_ (do (scroll-to-top!)
                       (ensure-manifest-loaded!)
-                      (attach-puzzle-keys!))]
+                      (attach-puzzle-listeners!))]
      (let [_ app-state]
        (render-puzzle-card @manifest-state @puzzle-state
                            @webgl-notice @last-placed-id))
      (finally
        (handle-cancel-drag!)
+       (fs/exit-native!)
        (stop-puzzle-audio!)
-       (detach-puzzle-keys!))))
+       (detach-puzzle-listeners!))))
   ([_app-state overrides]
    (render-puzzle-card (:manifest-state overrides)
                        (:puzzle-state overrides)

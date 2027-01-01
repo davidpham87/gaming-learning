@@ -98,6 +98,9 @@
 
 (defn action-bar [state handlers]
   [:div.puzzle-group {:role "group" :aria-label "Actions du puzzle"}
+   [action-btn {:action "fullscreen" :label "Plein écran"
+                :active? (boolean (:puzzle/fullscreen? state))
+                :on-click (:on-toggle-fullscreen handlers)}]
    [action-btn {:action "shuffle" :label "Mélanger"
                 :on-click (:on-shuffle handlers)}]
    [action-btn {:action "hint" :label "Indice"
@@ -112,6 +115,22 @@
    (when (= :challenge (:puzzle/mode state))
      [action-btn {:action "rotate" :label "Tourner 90°"
                   :on-click (:on-rotate handlers)}])])
+
+(defn fullscreen-overlay-controls [state handlers]
+  [:div.puzzle-fs-controls {:role "group" :aria-label "Contrôles plein écran"}
+   (when (= :challenge (:puzzle/mode state))
+     [:button.puzzle-fs-btn
+      {:type "button"
+       :data-puzzle-action "rotate"
+       :aria-label "Tourner la pièce de 90 degrés"
+       :on-click (:on-rotate handlers)}
+      "↻ 90°"])
+   [:button.puzzle-fs-btn
+    {:type "button"
+     :data-puzzle-action "exit-fullscreen"
+     :aria-label "Quitter le plein écran"
+     :on-click (:on-exit-fullscreen handlers)}
+    "✕ Quitter"]])
 
 (defn- letter-pill-copy [entry]
   (let [upper (:letter/upper entry)
