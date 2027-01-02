@@ -2,6 +2,7 @@ const CACHE_NAME = "gaming-learning-v8";
 const SHELL_ASSETS = [
   "./",
   "./manifest.webmanifest",
+  "./assets/favicon.svg",
   "./assets/app.css",
   "./assets/cljs-components/tokens.css",
   "./assets/cljs-components/semantic.css",
