@@ -22,6 +22,7 @@ from shapely.geometry import Polygon
 
 if (sd := str(Path(__file__).resolve().parent)) not in sys.path:
     sys.path.insert(0, sd)
+from fix_lowercase_j import restore_lowercase_j  # noqa: E402
 from inpaint_board import restore_qr_tear, save_qr_before_after  # noqa: E402
 
 SCRATCH = "/home/antigravity/.gemini/jetski/scratch/teamwork_tmp"
@@ -471,6 +472,7 @@ def run_pipeline(args: argparse.Namespace) -> dict[str, Any]:
         raise RuntimeError(f"Extraction validation failed: {rep['errors']}")
     q_cnt = next((p["contour"] for p in pieces if p["id"] == "p-3-1"), None)
     export_board = restore_qr_tear(board, q_cnt) if q_cnt else board
+    export_board = restore_lowercase_j(export_board)
     for out_p in (args.out_webp, args.out_edn):
         Path(out_p).parent.mkdir(parents=True, exist_ok=True)
     export_board.save(args.out_webp, format="WEBP", quality=92, method=6, icc_profile=srgb_icc)
