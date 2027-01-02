@@ -212,6 +212,16 @@
     (swap! (:puzzle-state store) jigsaw/reset-game)
     (play-sfx! :tap)))
 
+(defn- shuffle-tray-positions! [spec store]
+  (when @(:puzzle-state store)
+    (swap! (:puzzle-state store) jigsaw/shuffle-tray)
+    (play-sfx! :tap)
+    (let [has-letters? (seq (:puzzle/letters
+                             (:manifest @(:manifest-state store))))]
+      (st/announce! (if (or has-letters? (:puzzle/shuffle-tray-label spec))
+                      "Lettres mélangées."
+                      "Pièces mélangées.")))))
+
 (defn- hint-puzzle! [spec store]
   (when @(:puzzle-state store)
     (let [s (swap! (:puzzle-state store) jigsaw/apply-hint)]
@@ -224,10 +234,16 @@
     (swap! ps jigsaw/rotate-piece sel)
     (play-sfx! :tap)))
 
-(defn- make-action-handlers [spec store]
-  (let [ps (:puzzle-state store)]
+(defn- make-action-handlers [spec store manifest]
+  (let [ps (:puzzle-state store)
+        tray-label (or (:puzzle/shuffle-tray-label spec)
+                       (if (seq (:puzzle/letters manifest))
+                         "Mélanger les lettres"
+                         "Mélanger les pièces"))]
     {:on-toggle-fullscreen #(toggle-fs! store)
      :on-exit-fullscreen #(exit-fs! store)
+     :on-shuffle-tray #(shuffle-tray-positions! spec store)
+     :shuffle-tray-label tray-label
      :on-shuffle #(shuffle-puzzle! spec store)
      :on-hint #(hint-puzzle! spec store)
      :on-toggle-hints #(toggle-and-tap! ps jigsaw/toggle-hints)
@@ -260,9 +276,9 @@
                    (swap! ps jigsaw/select-piece nil))
         nil))))
 
-(defn- chrome-top [spec store gs summary notice]
+(defn- chrome-top [spec store manifest gs summary notice]
   (let [ps (:puzzle-state store)
-        acts (make-action-handlers spec store)]
+        acts (make-action-handlers spec store manifest)]
     [:div.puzzle-chrome-top
      [controls/progress-bar summary]
      [:div.puzzle-toolbar
@@ -299,13 +315,13 @@
 (defn- ready-body [spec store manifest gs notice last-id]
   (let [summary (jigsaw/progress-summary gs)
         fs? (boolean (:puzzle/fullscreen? gs))
-        acts (make-action-handlers spec store)
+        acts (make-action-handlers spec store manifest)
         set-shell! (fn [el] (reset! (:stage-shell-el store) el) nil)]
     [:div {:class (str "puzzle-body" (when fs? " is-fullscreen"))
            :data-puzzle-fullscreen (if fs? "true" "false")}
      (when-not fs?
        ^{:key "puzzle-chrome-top"}
-       [chrome-top spec store gs summary notice])
+       [chrome-top spec store manifest gs summary notice])
      ^{:key "puzzle-stage-shell"}
      [:div {:class (str "puzzle-stage-shell" (when fs? " is-fullscreen"))
             :data-stage-fullscreen (if fs? "true" "false")

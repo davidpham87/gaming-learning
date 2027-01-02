@@ -103,15 +103,19 @@
                    :active? top?
                    :on-click (:on-toggle-camera handlers)}])))
 
+(defn- tray-shuffle-label [handlers]
+  (or (:shuffle-tray-label handlers) "Mélanger les lettres"))
+
 (defn action-bar [state handlers]
   [:div.puzzle-group {:role "group" :aria-label "Actions du puzzle"}
    [action-btn {:action "fullscreen" :label "Plein écran"
                 :active? (boolean (:puzzle/fullscreen? state))
                 :on-click (:on-toggle-fullscreen handlers)}]
+   [action-btn {:action "shuffle-tray" :label (tray-shuffle-label handlers)
+                :on-click (:on-shuffle-tray handlers)}]
    [action-btn {:action "shuffle" :label "Mélanger"
                 :on-click (:on-shuffle handlers)}]
-   [action-btn {:action "hint" :label "Indice"
-                :on-click (:on-hint handlers)}]
+   [action-btn {:action "hint" :label "Indice" :on-click (:on-hint handlers)}]
    [action-btn {:action "toggle-hints" :label "Modèle"
                 :active? (boolean (:puzzle/show-hints? state))
                 :on-click (:on-toggle-hints handlers)}]
@@ -123,21 +127,21 @@
      [action-btn {:action "rotate" :label "Tourner 90°"
                   :on-click (:on-rotate handlers)}])])
 
+(defn- fs-btn [action aria label on-click]
+  [:button.puzzle-fs-btn
+   {:type "button" :data-puzzle-action action
+    :aria-label aria :on-click on-click}
+   label])
+
 (defn fullscreen-overlay-controls [state handlers]
   [:div.puzzle-fs-controls {:role "group" :aria-label "Contrôles plein écran"}
+   [fs-btn "shuffle-tray" (tray-shuffle-label handlers)
+    "⇄ Mélanger" (:on-shuffle-tray handlers)]
    (when (= :challenge (:puzzle/mode state))
-     [:button.puzzle-fs-btn
-      {:type "button"
-       :data-puzzle-action "rotate"
-       :aria-label "Tourner la pièce de 90 degrés"
-       :on-click (:on-rotate handlers)}
-      "↻ 90°"])
-   [:button.puzzle-fs-btn
-    {:type "button"
-     :data-puzzle-action "exit-fullscreen"
-     :aria-label "Quitter le plein écran"
-     :on-click (:on-exit-fullscreen handlers)}
-    "✕ Quitter"]])
+     [fs-btn "rotate" "Tourner la pièce de 90 degrés"
+      "↻ 90°" (:on-rotate handlers)])
+   [fs-btn "exit-fullscreen" "Quitter le plein écran"
+    "✕ Quitter" (:on-exit-fullscreen handlers)]])
 
 (defn- letter-pill-copy [entry]
   (let [upper (:letter/upper entry)

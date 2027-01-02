@@ -223,3 +223,24 @@ def test_free_board_sorting_in_fullscreen_webgl(puzzle_page: Page) -> None:
     puzzle_page.locator(sel_action("exit-fullscreen")).click()
     wait_frames(puzzle_page, 3)
     assert read_progress(puzzle_page)["placed_pieces"] == 0
+
+
+def test_shuffle_tray_button_permutes_letters_and_keeps_placed(
+    puzzle_page: Page,
+) -> None:
+    """Verify shuffle-tray rearranges tray letters without losing progress."""
+    switch_renderer(puzzle_page, "svg")
+    drag_svg_piece_to_slot(puzzle_page, "p-0-0")
+    before = puzzle_page.locator('[data-tray-piece]').evaluate_all(
+        "els => els.map(e => e.getAttribute('data-tray-piece'))"
+    )
+    puzzle_page.locator(sel_action("shuffle-tray")).click()
+    wait_frames(puzzle_page, 3)
+    after = puzzle_page.locator('[data-tray-piece]').evaluate_all(
+        "els => els.map(e => e.getAttribute('data-tray-piece'))"
+    )
+    assert before != after
+    assert read_progress(puzzle_page)["placed_pieces"] == 1
+    assert puzzle_page.locator(sel_board_slot("p-0-0")).get_attribute(
+        "data-slot-filled"
+    ) == "true"

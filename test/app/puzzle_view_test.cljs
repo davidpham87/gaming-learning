@@ -412,8 +412,11 @@
                                      (puzzle/set-fullscreen true))
                                  {}))]
     (is (str/includes? normal-html "data-puzzle-action=\"fullscreen\""))
+    (is (str/includes? normal-html "data-puzzle-action=\"shuffle-tray\""))
+    (is (str/includes? normal-html "Mélanger les lettres"))
     (is (str/includes? normal-html "data-puzzle-progress=\"true\""))
     (is (str/includes? fs-webgl "data-puzzle-fullscreen=\"true\""))
+    (is (str/includes? fs-webgl "data-puzzle-action=\"shuffle-tray\""))
     (is (str/includes? fs-webgl "data-puzzle-action=\"exit-fullscreen\""))
     (is (str/includes? fs-webgl "puzzle-webgl-host"))
     (is (not (str/includes? fs-webgl "data-puzzle-progress")))
@@ -464,6 +467,7 @@
                {:manifest-state {:status :ready :manifest manifest :error nil}
                 :puzzle-state gs}])]
     (is (str/includes? html "Puzzle Formes"))
+    (is (str/includes? html "Mélanger les pièces"))
     (is (str/includes? html "Plateau (2 × 3)"))
     (is (str/includes? html "0 / 6 pièces"))
     (is (not (str/includes? html "lettres")))))

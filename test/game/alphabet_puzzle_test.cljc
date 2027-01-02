@@ -405,3 +405,40 @@
     (is (false? (:puzzle/fullscreen? g4)))
     (is (every? state-invariants? [g0 g1 g2 g3 g4]))))
 
+(deftest test-shuffle-tray-preserves-placed-and-free-pieces
+  (let [g0 (puzzle/init-game synth-manifest {:mode :discovery :seed 42})
+        p0 (:state (puzzle/place-selected-at-slot g0 :p-0-0 :p-0-0))
+        freed (:state (-> p0 (puzzle/pick-piece :p-0-1 [1200.0 1200.0])
+                          (puzzle/move-piece [1200.0 1200.0])
+                          puzzle/drop-piece))
+        tray-before (into {} (for [[k v] (:puzzle/pieces freed)
+                                   :when (= :tray (:piece/status v))]
+                               [k (:piece/tray-index v)]))
+        shuffled (puzzle/shuffle-tray freed)
+        tray-after (into {} (for [[k v] (:puzzle/pieces shuffled)
+                                  :when (= :tray (:piece/status v))]
+                              [k (:piece/tray-index v)]))]
+    (is (state-invariants? shuffled))
+    (is (= :placed (get-in shuffled [:puzzle/pieces :p-0-0 :piece/status])))
+    (is (= :free (get-in shuffled [:puzzle/pieces :p-0-1 :piece/status])))
+    (is (= [1200.0 1200.0]
+           (get-in shuffled [:puzzle/pieces :p-0-1 :piece/pos])))
+    (is (= (set (vals tray-before)) (set (vals tray-after))))
+    (is (not= tray-before tray-after))))
+
+(defspec prop-shuffle-tray-preserves-bijection-and-progress 50
+  (prop/for-all [seed (gen/choose 1 10000)
+                 place-n (gen/choose 0 24)]
+    (let [g0 (puzzle/init-game synth-manifest {:mode :discovery :seed seed})
+          placed (reduce (fn [s pid]
+                           (:state (puzzle/place-selected-at-slot s pid pid)))
+                         g0 (take place-n all-pids))
+          s1 (puzzle/shuffle-tray placed)
+          s2 (puzzle/shuffle-tray placed)]
+      (and (state-invariants? s1)
+           (= s1 s2)
+           (= (puzzle/progress-summary placed) (puzzle/progress-summary s1))
+           (every? #(= (get-in placed [:puzzle/pieces % :piece/pos])
+                       (get-in s1 [:puzzle/pieces % :piece/pos]))
+                   (take place-n all-pids))))))
+

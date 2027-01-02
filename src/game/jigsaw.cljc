@@ -2,7 +2,8 @@
   "Pure, reusable .cljc jigsaw puzzle state machine supporting any grid size,
   3 difficulty levels, free placement anywhere on the board for sorting,
   magnetic target snapping, and fullscreen toggling."
-  (:require [game.alphabet-schema :as schema]))
+  (:require [game.alphabet-schema :as schema]
+            [game.jigsaw-rng :as rng]))
 
 (def valid-modes #{:discovery :intermediate :challenge})
 (def valid-renderers #{:webgl :svg :split})
@@ -13,39 +14,11 @@
    :intermediate 125.0
    :challenge 85.0})
 
-(def ^:private prng-mod 2147483647)
-(def ^:private prng-mul 48271)
-
-(defn normalize-seed
-  "Normalizes any int (or non-int) seed into [1, prng-mod - 1]."
-  [seed]
-  (inc (mod (if (int? seed) seed 42) (dec prng-mod))))
-
-(defn next-rand
-  "Advances Park-Miller MINSTD PRNG safely within JS 53-bit integer range."
-  [rng-state]
-  (let [s (mod (* prng-mul rng-state) prng-mod)] [s s]))
-
-(defn init-rng
-  "Initializes deterministic PRNG state from seed with 2-step warmup."
-  [seed]
-  (let [[s1 _] (next-rand (normalize-seed seed))
-        [s2 _] (next-rand s1)]
-    s2))
-
-(defn rand-int-bounded
-  "Returns [next-rng int-in-0..bound-1]."
-  [rng-state bound]
-  (let [[s1 v] (next-rand rng-state)] [s1 (mod v bound)]))
-
-(defn deterministic-shuffle
-  "Pure Fisher-Yates shuffle returning [shuffled-vec next-rng]."
-  [items rng-state]
-  (loop [v (vec items) i (dec (count v)) s rng-state]
-    (if (<= i 0)
-      [v s]
-      (let [[s2 j] (rand-int-bounded s (inc i))]
-        (recur (assoc v i (v j) j (v i)) (dec i) s2)))))
+(def normalize-seed rng/normalize-seed)
+(def next-rand rng/next-rand)
+(def init-rng rng/init-rng)
+(def rand-int-bounded rng/rand-int-bounded)
+(def deterministic-shuffle rng/deterministic-shuffle)
 
 (defn- dist-sq [[x1 y1] [x2 y2]]
   (let [dx (- (double x1) (double x2)) dy (- (double y1) (double y2))]
@@ -468,6 +441,36 @@
             :puzzle/camera-preset camera :puzzle/selected-id nil
             :puzzle/dragging nil :puzzle/hint-piece-id nil
             :puzzle/z-counter 0 :puzzle/pieces pcs))))
+
+(defn- reassign-tray-slots [pieces tray-pieces new-slots [bw bh]]
+  (reduce (fn [acc [piece idx]]
+            (assoc-in acc [(:piece/id piece)]
+                      (assoc piece
+                             :piece/tray-index idx
+                             :piece/pos (tray-position idx bw bh))))
+          pieces
+          (map vector tray-pieces new-slots)))
+
+(defn shuffle-tray
+  "Shuffles positions of pieces currently in :tray without resetting :placed
+  or :free pieces on the board. Preserves the tray-index bijection."
+  ([state] (shuffle-tray state nil))
+  ([state seed-override]
+   (let [s1 (cancel-drag state)
+         tray-pcs (->> (vals (:puzzle/pieces s1))
+                       (filter #(= :tray (:piece/status %)))
+                       (sort-by :piece/tray-index)
+                       vec)]
+     (if (< (count tray-pcs) 2)
+       s1
+       (let [seed (if (int? seed-override)
+                    seed-override
+                    (first (next-rand (init-rng (:puzzle/seed s1)))))
+             slots (mapv :piece/tray-index tray-pcs)
+             [new-slots _] (rng/shuffle-distinct slots (init-rng seed))
+             pcs (reassign-tray-slots (:puzzle/pieces s1) tray-pcs new-slots
+                                      (board-size-of s1))]
+         (assoc s1 :puzzle/seed seed :puzzle/pieces pcs))))))
 
 (defn progress-summary
   "Computes piece/sub-item completion counts and :won? status."

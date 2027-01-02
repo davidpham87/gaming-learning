@@ -35,5 +35,6 @@
 (def toggle-fullscreen jigsaw/toggle-fullscreen)
 (def apply-hint jigsaw/apply-hint)
 (def reset-game jigsaw/reset-game)
+(def shuffle-tray jigsaw/shuffle-tray)
 (def progress-summary jigsaw/progress-summary)
 (def board-counts jigsaw/board-counts)
