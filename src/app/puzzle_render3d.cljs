@@ -206,7 +206,7 @@
   (or (hit-piece-id ctx e false)
       (let [cfg (:config ctx)]
         (when-let [[wx _ wz] (raycast-world-pt ctx e (:elevation/tray cfg))]
-          (geom/nearest-tray-piece-id @(:state ctx) [wx wz] cfg 0.98)))))
+          (geom/nearest-tray-piece-id @(:state ctx) [wx wz] cfg 1.45)))))
 
 (defn- piece-board-center [ctx pid]
   (when-let [^js mesh (get (:piece-meshes ctx) pid)]

@@ -176,14 +176,14 @@
                     :let [[x1 y1] (nth centers i)
                           [x2 y2] (nth centers j)]]
                 (Math/hypot (- x2 x1) (- y2 y1)))]
-    (is (>= svg/tray-scale 0.6))
+    (is (>= svg/tray-scale 1.0))
     (is (= 13 (count lefts)))
     (is (= 12 (count rights)))
     (is (every? (fn [[x y]]
-                  (and (or (< -1448.0 x -88.0) (< 2136.0 x 3496.0))
-                       (< 0.0 y 2048.0)))
+                  (and (or (< -2032.0 x -64.0) (< 2112.0 x 4080.0))
+                       (< -608.0 y 2656.0)))
                 centers))
-    (is (> (apply min dists) 400.0))))
+    (is (> (apply min dists) 600.0))))
 
 (deftest split-tree-overlay-lines-test
   (let [manifest (load-manifest)
@@ -205,9 +205,9 @@
                  {:status-fn (fn [i _] (if (zero? i) :dragging :placed))
                   :dragging {:piece/id :p-0-0 :pointer [100 100]
                              :offset [0 0]}})]
-    (is (= "-1520 -96 5088 2240" (svg/board-view-box manifest tray-st)))
+    (is (= "-2088 -664 6224 3376" (svg/board-view-box manifest tray-st)))
     (is (= "-96 -96 2240 2240" (svg/board-view-box manifest placed-st)))
-    (is (= "-1520 -96 5088 2240" (svg/board-view-box manifest drag-st)))
+    (is (= "-2088 -664 6224 3376" (svg/board-view-box manifest drag-st)))
     (is (= "0 0 500 500"
            (svg/board-view-box manifest placed-st {:view-box "0 0 500 500"})))))
 

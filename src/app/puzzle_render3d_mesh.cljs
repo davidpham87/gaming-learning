@@ -176,10 +176,10 @@
     (.set map-size 2048 2048)
     (set! (.-bias shadow) -0.0004)
     (set! (.-normalBias shadow) 0.02)
-    (set! (.-left cam) -14.0)
-    (set! (.-right cam) 14.0)
-    (set! (.-top cam) 9.0)
-    (set! (.-bottom cam) -9.0)
+    (set! (.-left cam) -18.0)
+    (set! (.-right cam) 18.0)
+    (set! (.-top cam) 12.0)
+    (set! (.-bottom cam) -12.0)
     (set! (.-near cam) 1.0)
     (set! (.-far cam) 38.0)
     (.updateProjectionMatrix cam)))
@@ -212,9 +212,9 @@
      {:geo geo :mesh mesh})))
 
 (defn- add-side-tray-mats!
-  [^js scene mat ws disposables]
-  (let [left (make-flat-plane 6.5 (+ ws 0.6) mat -8.50 0.005)
-        right (make-flat-plane 6.5 (+ ws 0.6) mat 8.50 0.005)]
+  [^js scene mat _ws disposables]
+  (let [left (make-flat-plane 9.9 16.4 mat -10.27 0.005)
+        right (make-flat-plane 9.9 16.4 mat 10.27 0.005)]
     (.add scene (:mesh left))
     (.add scene (:mesh right))
     (swap! disposables into [(:geo left) (:geo right)])))

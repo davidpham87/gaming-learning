@@ -10,7 +10,7 @@
    :piece/bevel-thickness 0.020
    :piece/bevel-size 0.012
    :piece/bevel-segments 2
-   :piece/tray-scale 0.65
+   :piece/tray-scale 1.0
    :elevation/table 0.0
    :elevation/ghost 0.014
    :elevation/placed 0.020
@@ -165,8 +165,8 @@
       0.0
       (- (* (double q) 0.5 pi)))))
 
-(def ^:private tray-z5 [-4.28 -2.14 0.0 2.14 4.28])
-(def ^:private tray-z4 [-3.90 -1.30 1.30 3.90])
+(def ^:private tray-z5 [-6.52 -3.26 0.0 3.26 6.52])
+(def ^:private tray-z4 [-6.42 -2.14 2.14 6.42])
 
 (defn tray-slot-world-pos
   "Deterministic non-overlapping side tabletop [wx wy wz] for slot 0..24."
@@ -176,12 +176,12 @@
          y (double (:elevation/tray c))
          idx (mod (long (or tray-index 0)) 25)]
      (cond
-       (< idx 5) [-6.36 y (nth tray-z5 idx)]
-       (< idx 9) [-8.50 y (nth tray-z4 (- idx 5))]
-       (< idx 13) [-10.64 y (nth tray-z4 (- idx 9))]
-       (< idx 17) [6.36 y (nth tray-z4 (- idx 13))]
-       (< idx 21) [8.50 y (nth tray-z4 (- idx 17))]
-       :else [10.64 y (nth tray-z4 (- idx 21))]))))
+       (< idx 5) [-7.01 y (nth tray-z5 idx)]
+       (< idx 9) [-10.27 y (nth tray-z4 (- idx 5))]
+       (< idx 13) [-13.53 y (nth tray-z4 (- idx 9))]
+       (< idx 17) [7.01 y (nth tray-z4 (- idx 13))]
+       (< idx 21) [10.27 y (nth tray-z4 (- idx 17))]
+       :else [13.53 y (nth tray-z4 (- idx 21))]))))
 
 (defn- highlighted-piece?
   [piece-id status game-state]
@@ -279,11 +279,11 @@
      (cond
        won? (won-camera-params preset a)
        (= preset :top)
-       (let [y (max 14.3 (/ 31.3 a))]
+       (let [y (max 21.8 (/ 40.5 a))]
          {:preset :top :position [0.0 y 0.0] :target [0.0 0.0 0.0]
           :up [0.0 0.0 -1.0] :fov 42.0 :near 0.1 :far 260.0})
        :else
-       (let [pull (max 1.03 (+ (/ 2.13 a) 0.19))]
+       (let [pull (max 1.56 (+ (/ 2.78 a) 0.28))]
          {:preset :angled :position [0.0 (* 12.6 pull) (* 7.4 pull)]
           :target [0.0 0.0 0.0] :up [0.0 1.0 0.0]
           :fov 42.0 :near 0.1 :far 260.0})))))
@@ -397,7 +397,7 @@
 (defn nearest-tray-piece-id
   "Find nearest unplaced tray :piece/id within max-dist world units of [wx wz]."
   ([game-state world-xz]
-   (nearest-tray-piece-id game-state world-xz default-config 0.98))
+   (nearest-tray-piece-id game-state world-xz default-config 1.45))
   ([game-state world-xz cfg max-dist]
    (when (and (some? world-xz) (finite-double? max-dist)
               (not (neg? (double max-dist))))

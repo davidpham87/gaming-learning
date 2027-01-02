@@ -5,13 +5,16 @@
 
 (def tray-scale
   "Uniform scale applied to jigsaw pieces resting in the side trays."
-  0.65)
+  1.0)
 
 (def ^:private board-pad 96.0)
-(def ^:private tray-gap 88.0)
-(def ^:private tray-width 1360.0)
-(def ^:private side-y5 [196.0 610.0 1024.0 1438.0 1852.0])
-(def ^:private side-y4 [268.0 772.0 1276.0 1780.0])
+(def ^:private tray-pad 56.0)
+(def ^:private tray-gap 64.0)
+(def ^:private tray-width 1968.0)
+(def ^:private tray-height 3264.0)
+(def ^:private tray-y0 -608.0)
+(def ^:private side-y5 [-272.0 376.0 1024.0 1672.0 2320.0])
+(def ^:private side-y4 [-272.0 592.0 1456.0 2320.0])
 
 (def ^:private depth-styles
   [{:color "#e63946" :width 11.0}
@@ -105,12 +108,12 @@
   [tray-index]
   (let [idx (mod (max 0 (int (or tray-index 0))) 25)]
     (cond
-      (< idx 5) [-318.0 (nth side-y5 idx)]
-      (< idx 9) [-763.0 (nth side-y4 (- idx 5))]
-      (< idx 13) [-1208.0 (nth side-y4 (- idx 9))]
-      (< idx 17) [2366.0 (nth side-y4 (- idx 13))]
-      (< idx 21) [2811.0 (nth side-y4 (- idx 17))]
-      :else [3256.0 (nth side-y4 (- idx 21))])))
+      (< idx 5) [-400.0 (nth side-y5 idx)]
+      (< idx 9) [-1048.0 (nth side-y4 (- idx 5))]
+      (< idx 13) [-1696.0 (nth side-y4 (- idx 9))]
+      (< idx 17) [2448.0 (nth side-y4 (- idx 13))]
+      (< idx 21) [3096.0 (nth side-y4 (- idx 17))]
+      :else [3744.0 (nth side-y4 (- idx 21))])))
 
 (defn piece-render-layout
   "Returns {:center [rcx rcy] :scale s :rotation deg :target [tx ty]}
@@ -186,12 +189,13 @@
    (if-let [custom (:view-box opts)]
      (str custom)
      (let [[w h] (board-dims manifest)
-           side (+ tray-gap tray-width 72.0)
+           side (+ tray-gap tray-width tray-pad)
            placed? (all-placed? manifest state)
            x0 (if placed? (- board-pad) (- side))
+           y0 (if placed? (- board-pad) (- tray-y0 tray-pad))
            vw (if placed? (+ w (* 2.0 board-pad)) (+ w (* 2.0 side)))
-           vh (+ h (* 2.0 board-pad))]
-       (str (fmt-num x0) " " (fmt-num (- board-pad)) " "
+           vh (if placed? (+ h (* 2.0 board-pad)) (+ tray-height (* 2.0 tray-pad)))]
+       (str (fmt-num x0) " " (fmt-num y0) " "
             (fmt-num vw) " " (fmt-num vh))))))
 
 (defn- parse-view-box
@@ -286,13 +290,15 @@
      [:rect (assoc rect-attrs :fill (str "url(#" prefix "-wood-grain)"))]]))
 
 (defn- side-tray-well
-  [prefix x h]
-  [[:rect {:x (fmt-num (- x 8.0)) :y "-8"
-           :width (fmt-num (+ tray-width 16.0)) :height (fmt-num (+ h 16.0))
+  [prefix x _h]
+  [[:rect {:x (fmt-num (- x 8.0)) :y (fmt-num (- tray-y0 8.0))
+           :width (fmt-num (+ tray-width 16.0))
+           :height (fmt-num (+ tray-height 16.0))
            :rx "22" :fill (str "url(#" prefix "-tray-grad)")
            :stroke "#593b20" :stroke-width "5"}]
-   [:rect {:x (fmt-num (- x 2.0)) :y "-2"
-           :width (fmt-num (+ tray-width 4.0)) :height (fmt-num (+ h 4.0))
+   [:rect {:x (fmt-num (- x 2.0)) :y (fmt-num (- tray-y0 2.0))
+           :width (fmt-num (+ tray-width 4.0))
+           :height (fmt-num (+ tray-height 4.0))
            :rx "18" :fill "none"
            :stroke "rgba(255,232,202,0.18)" :stroke-width "2.5"}]])
 
